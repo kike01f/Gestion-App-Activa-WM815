@@ -8773,6 +8773,12 @@
             touch-action: none;
         }
         body.carga-bloqueada { overflow: hidden; }
+
+.modulo-carga.is-out { pointer-events: none; }
+.modulo-carga .carga-barra.carga-barra--fija span { left: 0; animation: none; transition: width .25s ease; }
+.modulo-carga .carga-salir { margin-top: 1rem; padding: .45rem .9rem; border-radius: 999px; border: 1px solid rgba(159,224,74,.55); background: rgba(15,23,42,.85); color: #e2e8f0; font: inherit; font-size: .8rem; font-weight: 600; cursor: pointer; }
+.modulo-carga .carga-salir[hidden] { display: none; }
+body.carga-bloqueada { overflow: hidden; }
         .modulo-carga.is-out { animation: bienvenidaOverlayOut 0.28s ease forwards; }
         .modulo-carga-card { width: min(16rem, 88vw); text-align: center; }
         .mini-carga {
@@ -10903,6 +10909,7 @@
 
             <div class="table-section">
                 <h3>Registros de Espacios Comunes</h3>
+                <div id="avisoRecuperarEspacios" style="display:none;margin:0 0 0.75rem;padding:0.7rem 0.9rem;border:1px solid #f59e0b;border-radius:8px;background:rgba(245,158,11,0.1);font-size:0.85rem;"></div>
                 <table id="tablaEspacios">
                     <thead>
                         <tr>
@@ -14645,6 +14652,664 @@
         </div>
     </div>
 
+<script>
+window.ARTURO_CARGA_CFG = {
+  fondo: ["registrarMovimiento", "actualizarBadgeNotif", "latidoPresenciaUsuario", "marcarPresenciaOffline", "iniciarPresenciaUsuario", "pintarAvatarMenu", "continuarTrasLoginAutorizado", "cargarEstadisticasDashboard", "mostrarTendenciasMensuales", "cargarMensajesArturito", "iniciarEscuchaDashboardTiempoReal", "renderPanelControl2", "pcshResumenGestionAsegurarHoy", "sincronizarMultasDesdeConserjeria", "sincronizarReclamosDesdeConserjeria", "multaEscucharColaConserjeria", "reclamosEscucharColaConserjeria", "sincronizarEstadoBienvenidaHaciaConserjeria", "procesarColaBienvenidaConserjeria", "iniciarEscuchaColaBienvenidaConserjeria", "iniciarEscuchaHuellasBienvenidaPuente", "iniciarEscuchaHuellasBienvenida", "iniciarMotorBienvenidaEnNube", "refrescarEstadoBienvenidaUnidades", "procesarCorreosBienvenidaResidentesNuevos", "autocompletarFormularioPorDepto", "loginMostrarAvatarCorreo", "bienvenidaUsuarioRefrescarNombre", "bienvenidaUsuarioIniciar", "sincronizarRegistroOcupacionDesdeVinculacion", "cargarHistorialMultasUnidades"],
+  excluir: '#chatDock, #chatBtn, #bienvenidaUsuario',
+  suprimir: function () { var c = document.body && document.body.classList; return !!c && (c.contains('permisos-cargando') || c.contains('bienvenida-usuario-on')); },
+  error: function (m) { if (typeof mostrarToast === 'function') mostrarToast(m, 'error', 'Aviso', 6000); }
+};
+(function () {
+  'use strict';
+  var CFG = window.ARTURO_CARGA_CFG || {};
+  var origThen = Promise.prototype.then;
+  var origAdd = EventTarget.prototype.addEventListener;
+  var origRemove = EventTarget.prototype.removeEventListener;
+  var origTimeout = window.setTimeout;
+  var nativos = {};
+  Object.getOwnPropertyNames(window).forEach(function (k) { nativos[k] = 1; });
+  var fondo = {};
+  (CFG.fondo || []).forEach(function (k) { fondo[k] = 1; });
+
+  var ctx = null;
+  var acciones = [];
+  var gesto = null;
+  var velo = null;
+  var tMostrar = 0;
+  var tOcultar = 0;
+  var tLento = 0;
+  var visible = false;
+  var ultimoTexto = '';
+  var deFondo = new WeakSet();
+  var LIBS = /^(firebase|html2pdf|html2canvas|jsPDF|jspdf|XLSX|ExcelJS|Chart|pdfjsLib|heic2any|define|require|google|gapi|__)/;
+
+  function esPromesa(p) { return !!p && (typeof p === 'object' || typeof p === 'function') && typeof p.then === 'function'; }
+  function correr(acc, fn, self, args) {
+    var prev = ctx;
+    ctx = acc;
+    try { return fn.apply(self, args); } finally { ctx = prev; }
+  }
+
+  function nueva(titulo, sub, manual) {
+    var acc = { n: 0, fin: false, pausa: 0, titulo: titulo || 'Cargando', sub: sub || 'Arturito ordena tus fichas…', vistas: new WeakSet(), manual: !!manual, pct: null, desde: Date.now(), cierre: 0 };
+    acciones.push(acc);
+    return acc;
+  }
+  function retener(acc) { acc.n++; if (acc.cierre) { clearTimeout(acc.cierre); acc.cierre = 0; } pintar(); }
+  function soltar(acc) {
+    acc.n--;
+    if (acc.n <= 0 && !acc.fin && !acc.cierre) {
+      acc.cierre = origTimeout.call(window, function () {
+        acc.cierre = 0;
+        if (acc.n <= 0) terminar(acc);
+      }, 30);
+    }
+  }
+  function terminar(acc) {
+    if (acc.fin) return;
+    acc.fin = true;
+    if (acc.cierre) clearTimeout(acc.cierre);
+    if (acc.limite) clearTimeout(acc.limite);
+    acciones = acciones.filter(function (a) { return a !== acc; });
+    pintar();
+  }
+  function seguir(acc, p, avisar) {
+    if (!acc || acc.fin || !esPromesa(p)) return;
+    if (deFondo.has(p) || acc.vistas.has(p)) return;
+    acc.vistas.add(p);
+    retener(acc);
+    var ok = function () { soltar(acc); };
+    var ko = function (err) {
+      soltar(acc);
+      if (CFG.rechazo && CFG.rechazo(err)) return;
+      if (avisar) {
+        console.error('[carga]', err);
+        if (CFG.error) CFG.error('No se pudo completar la operación. ' + ((err && err.message) || 'Revise la conexión e intente de nuevo.'));
+      }
+    };
+    try {
+      if (p instanceof Promise) origThen.call(p, ok, ko);
+      else correr(null, p.then, p, [ok, ko]);
+    } catch (e) { soltar(acc); }
+  }
+
+  Promise.prototype.then = function (ok, ko) {
+    var acc = ctx;
+    if (!acc || acc.fin) return origThen.apply(this, arguments);
+    if (deFondo.has(this)) {
+      var fb = origThen.apply(this, arguments);
+      deFondo.add(fb);
+      return fb;
+    }
+    retener(acc);
+    var hecho = false;
+    function fin() { if (!hecho) { hecho = true; soltar(acc); } }
+    function paso(cb, v, falla) {
+      try {
+        if (typeof cb !== 'function') { if (falla) throw v; return v; }
+        var out = correr(acc, cb, undefined, [v]);
+        if (esPromesa(out)) seguir(acc, out);
+        return out;
+      } finally { fin(); }
+    }
+    try {
+      return origThen.call(this, function (v) { return paso(ok, v, false); }, function (e) { return paso(ko, e, true); });
+    } catch (err) { fin(); throw err; }
+  };
+
+  ['race', 'any'].forEach(function (m) {
+    var orig = Promise[m];
+    if (typeof orig !== 'function') return;
+    Promise[m] = function () {
+      var acc = ctx;
+      var out = correr(null, orig, this, arguments);
+      if (acc && !acc.fin) seguir(acc, out);
+      return out;
+    };
+  });
+
+  function activas() { return acciones.filter(function (a) { return !a.fin && a.n > 0 && a.pausa <= 0; }); }
+  function bloqueado() { return activas().length > 0; }
+
+  function html(acc) {
+    var barra = acc.pct == null
+      ? '<div class="carga-barra" aria-hidden="true"><span></span></div>'
+      : '<div class="carga-barra carga-barra--fija" aria-hidden="true"><span style="width:' + acc.pct + '%"></span></div>';
+    return '<div class="modulo-carga-card">' +
+      '<div class="mini-carga" aria-hidden="true"><span class="mini-ficha"></span><span class="mini-ficha mini-ficha--2"></span><span class="mini-ficha mini-ficha--3"></span>' +
+      '<div class="mini-arturito"><svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg">' +
+      '<line x1="32" y1="12" x2="32" y2="5" stroke="#5a8501" stroke-width="2.4"/>' +
+      '<circle class="mini-antena" cx="32" cy="4.5" r="3.2" fill="#FFD700"/>' +
+      '<rect x="10" y="14" width="44" height="42" rx="12" fill="#7FBA02"/>' +
+      '<rect x="15" y="20" width="34" height="24" rx="6" fill="#1a1a1a"/>' +
+      '<ellipse class="mini-ojo" cx="26" cy="31" rx="3.1" ry="3.1" fill="#7FBA02"/>' +
+      '<ellipse class="mini-ojo" cx="38" cy="31" rx="3.1" ry="3.1" fill="#7FBA02"/>' +
+      '<path d="M26 39 Q32 44 38 39" stroke="#7FBA02" stroke-width="2.2" fill="none" stroke-linecap="round"/>' +
+      '</svg></div></div>' +
+      '<p class="carga-titulo"><span class="carga-titulo-txt"></span><span class="carga-puntos" aria-hidden="true"><i>.</i><i>.</i><i>.</i></span></p>' +
+      '<p class="carga-sub"></p>' + barra +
+      '<button type="button" class="carga-salir" hidden>Seguir en segundo plano</button>' +
+      '</div>';
+  }
+  function texto(acc) {
+    var clave = acc.titulo + '|' + acc.sub + '|' + acc.pct;
+    if (clave === ultimoTexto) return;
+    ultimoTexto = clave;
+    velo.querySelector('.carga-titulo-txt').textContent = String(acc.titulo).replace(/[.…\s]+$/, '');
+    velo.querySelector('.carga-sub').textContent = acc.sub;
+    var b = velo.querySelector('.carga-barra');
+    if (acc.pct == null) { b.classList.remove('carga-barra--fija'); b.firstChild.style.width = ''; }
+    else { b.classList.add('carga-barra--fija'); b.firstChild.style.width = acc.pct + '%'; }
+  }
+  function mostrar() {
+    tMostrar = 0;
+    var lista = activas();
+    if (!lista.length || !document.body) return;
+    if (CFG.suprimir && CFG.suprimir()) { ocultar(); tMostrar = origTimeout.call(window, mostrar, 300); return; }
+    clearTimeout(tOcultar);
+    if (!velo || !velo.parentNode) {
+      velo = document.createElement('div');
+      velo.id = 'cargaBloqueante';
+      velo.className = 'modulo-carga';
+      velo.setAttribute('role', 'alertdialog');
+      velo.setAttribute('aria-modal', 'true');
+      velo.setAttribute('aria-busy', 'true');
+      velo.setAttribute('aria-label', 'Espere, hay un proceso en curso');
+      velo.innerHTML = html(lista[lista.length - 1]);
+      ultimoTexto = '';
+      var salir = velo.querySelector('.carga-salir');
+      salir._ac = true;
+      origAdd.call(salir, 'click', function () { acciones.slice().forEach(terminar); });
+      document.body.appendChild(velo);
+    }
+    velo.classList.remove('is-out');
+    texto(lista[lista.length - 1]);
+    document.body.classList.add('carga-bloqueada');
+    if (!visible) {
+      visible = true;
+      clearTimeout(tLento);
+      tLento = origTimeout.call(window, function () {
+        if (!visible || !velo) return;
+        velo.querySelector('.carga-salir').hidden = false;
+        if (navigator.onLine === false) velo.querySelector('.carga-sub').textContent = 'Sin conexión a internet. Revise la red…';
+      }, 20000);
+    }
+  }
+  function ocultar() {
+    clearTimeout(tMostrar); tMostrar = 0;
+    clearTimeout(tLento);
+    if (!visible) return;
+    visible = false;
+    if (document.body) document.body.classList.remove('carga-bloqueada');
+    if (!velo) return;
+    var v = velo;
+    v.classList.add('is-out');
+    tOcultar = origTimeout.call(window, function () {
+      if (visible) return;
+      if (v.parentNode) v.remove();
+      if (velo === v) velo = null;
+    }, 220);
+  }
+  function pintar() {
+    var lista = activas();
+    if (!lista.length) { ocultar(); return; }
+    var acc = lista[lista.length - 1];
+    if (visible) { if (CFG.suprimir && CFG.suprimir()) { ocultar(); tMostrar = origTimeout.call(window, mostrar, 300); return; } texto(acc); return; }
+    if (acc.manual) { clearTimeout(tMostrar); mostrar(); return; }
+    if (!tMostrar) tMostrar = origTimeout.call(window, mostrar, acc.inmediata ? 60 : 220);
+  }
+
+  function etiqueta(ev) {
+    var t = ev.target && ev.target.nodeType === 1 ? ev.target : null;
+    var el = t && t.closest ? t.closest('button, a, [role="button"], input[type="submit"], input[type="button"]') : null;
+    var s = '';
+    if (t && t.id === 'loginForm') return ['Ingresando', 'Arturito revisa tus credenciales…'];
+    if (ev.type === 'submit' && t) el = ev.submitter || t.querySelector('button[type="submit"], input[type="submit"]');
+    if (el) s = ((el.textContent || '') + ' ' + (el.value || '') + ' ' + (el.getAttribute('title') || '') + ' ' + (el.getAttribute('aria-label') || '') + ' ' + (el.id || '')).toLowerCase();
+    if (t && (t.id === 'confirmYes' || t.classList.contains('confirm-yes'))) {
+      var dlg = t.closest('.modal, [role="dialog"]') || t.parentNode.parentNode;
+      s += ' ' + ((dlg && dlg.textContent) || '').toLowerCase();
+    }
+    if (t && t.closest && t.closest('#modalConfirm')) {
+      var mc = document.getElementById('modalConfirm');
+      s += ' ' + ((mc && mc.textContent) || '').toLowerCase();
+    }
+    if (/elimin|borr|delete|remove/.test(s)) return ['Eliminando', 'Arturito retira la ficha…'];
+    if (/envi|send|reenvi/.test(s)) return ['Enviando', 'Arturito despacha el mensaje…'];
+    if (/descarg|export|generar|previsualiz|imprim/.test(s)) return ['Generando', 'Arturito prepara el documento…'];
+    if (/import|subir|upload/.test(s)) return ['Importando', 'Arturito revisa el archivo…'];
+    if (ev.type === 'submit' || /guard|registr|save|asign|aplic/.test(s)) return ['Guardando', 'Arturito archiva la ficha…'];
+    return ['Cargando', 'Arturito ordena tus fichas…'];
+  }
+
+  function excluido(ev) {
+    var t = ev.target;
+    if (!t || !t.closest) return false;
+    return !!t.closest(CFG.excluir || '#chatDock, #chatBtn');
+  }
+  function accionDe(ev) {
+    if (!ev) return null;
+    if (ev._acAcc !== undefined) return ev._acAcc;
+    var acc = null;
+    if (ctx && !ctx.fin) acc = ctx;
+    else if (!excluido(ev) && (ev.isTrusted || (gesto && !gesto.fin) || window.__arturoCargaPrueba)) {
+      if (gesto && !gesto.fin) acc = gesto;
+      else {
+        var e = etiqueta(ev);
+        acc = nueva(e[0], e[1]);
+        acc.inmediata = ev.type === 'submit';
+        acc.origen = ev.type;
+        gesto = acc;
+        var g = acc;
+        origTimeout.call(window, function () {
+          if (gesto === g) gesto = null;
+          if (g.n <= 0 && !g.cierre) terminar(g);
+        }, 0);
+      }
+      if (ev.type === 'submit' && !acc.manual) { acc.inmediata = true; var e2 = etiqueta(ev); acc.titulo = e2[0]; acc.sub = e2[1]; }
+    }
+    try { ev._acAcc = acc; } catch (x) {}
+    return acc;
+  }
+
+  var TIPOS = { click: 1, submit: 1, change: 1, keydown: 1, keypress: 1 };
+  function rastreable(ev) {
+    if (!ev || !TIPOS[ev.type]) return false;
+    if (ev.type === 'keydown' || ev.type === 'keypress') return ev.key === 'Enter' || (ev.key === ' ' && ev.target && ev.target.getAttribute && ev.target.getAttribute('role') === 'button');
+    if (ev.type === 'change') {
+      var t = ev.target;
+      if (!t || t.nodeType !== 1) return false;
+      var tipo = (t.type || '').toLowerCase();
+      return t.tagName === 'SELECT' || tipo === 'file' || tipo === 'checkbox' || tipo === 'radio' || tipo === 'date' || tipo === 'month' || tipo === 'number';
+    }
+    return true;
+  }
+  function invocar(fn, self, args) {
+    var ev = args[0];
+    if (!rastreable(ev)) return fn.apply(self, args);
+    var acc = accionDe(ev);
+    if (!acc || acc.fin) return fn.apply(self, args);
+    var r = correr(acc, fn, self, args);
+    if (esPromesa(r)) seguir(acc, r, true);
+    return r;
+  }
+  var oyentes = new WeakMap();
+  function envolverOyente(fn) {
+    var w = oyentes.get(fn);
+    if (!w) {
+      w = function () { return invocar(fn, this, arguments); };
+      w._ac = true;
+      oyentes.set(fn, w);
+    }
+    return w;
+  }
+  EventTarget.prototype.addEventListener = function (tipo, fn, opts) {
+    if (TIPOS[tipo] && typeof fn === 'function' && !fn._ac && (this instanceof Node || this === window)) {
+      return origAdd.call(this, tipo, envolverOyente(fn), opts);
+    }
+    return origAdd.call(this, tipo, fn, opts);
+  };
+  EventTarget.prototype.removeEventListener = function (tipo, fn, opts) {
+    if (TIPOS[tipo] && typeof fn === 'function' && oyentes.has(fn) && (this instanceof Node || this === window)) {
+      origRemove.call(this, tipo, oyentes.get(fn), opts);
+    }
+    return origRemove.call(this, tipo, fn, opts);
+  };
+
+  var props = {};
+  Object.keys(TIPOS).forEach(function (tipo) {
+    var nombre = 'on' + tipo;
+    var proto = HTMLElement.prototype;
+    while (proto && !Object.getOwnPropertyDescriptor(proto, nombre)) proto = Object.getPrototypeOf(proto);
+    if (!proto) return;
+    var d = Object.getOwnPropertyDescriptor(proto, nombre);
+    if (!d || !d.set) return;
+    props[tipo] = d;
+    Object.defineProperty(proto, nombre, {
+      configurable: true, enumerable: d.enumerable,
+      get: function () { var f = d.get.call(this); return f && f._orig ? f._orig : f; },
+      set: function (f) { d.set.call(this, typeof f === 'function' && !f._ac ? envolverProp(f) : f); }
+    });
+  });
+  function envolverProp(f) {
+    var w = function () { return invocar(f, this, arguments); };
+    w._ac = true; w._orig = f;
+    return w;
+  }
+
+  function captura(ev) {
+    var t = ev.target;
+    if (t && t._ac) return;
+    if ((ev.isTrusted || window.__arturoCargaPrueba) && bloqueado() && !ctx && !(CFG.suprimir && CFG.suprimir())) {
+      var mismo = gesto && !gesto.fin && (ev.type === 'submit' || ev.type === 'change' || ev.type === 'keypress' || (ev.type === 'click' && (gesto.origen === 'keydown' || gesto.origen === 'keypress')));
+      if (!mismo) {
+        ev.preventDefault();
+        ev.stopImmediatePropagation();
+        return;
+      }
+    }
+    if (!rastreable(ev)) return;
+    envolverGlobales();
+    var d = props[ev.type];
+    if (!d || !ev.composedPath) return;
+    var ruta = ev.composedPath();
+    for (var i = 0; i < ruta.length; i++) {
+      var n = ruta[i];
+      if (!n || !n.hasAttribute || !n.hasAttribute('on' + ev.type)) continue;
+      var h = d.get.call(n);
+      if (typeof h === 'function' && !h._ac) d.set.call(n, envolverProp(h));
+    }
+  }
+  Object.keys(TIPOS).forEach(function (tipo) { origAdd.call(window, tipo, captura, true); });
+  ['pointerdown', 'mousedown', 'touchstart', 'dblclick'].forEach(function (tipo) {
+    origAdd.call(window, tipo, function (ev) {
+      if (ev.target && ev.target._ac) return;
+      if (bloqueado() && !ctx && ev.isTrusted && !(CFG.suprimir && CFG.suprimir())) { ev.stopImmediatePropagation(); if (ev.cancelable) ev.preventDefault(); }
+    }, { capture: true, passive: false });
+  });
+
+  var ultimoScan = 0;
+  function esFondo(k) { return !!fondo[k] || /^(pcshChat|iniciarChat|setChatOpen)/.test(k); }
+  function envolverGlobal(k, fn) {
+    var w;
+    if (esFondo(k)) {
+      w = function () {
+        if (new.target) return Reflect.construct(fn, arguments, new.target === w ? fn : new.target);
+        var r = correr(null, fn, this, arguments);
+        if (esPromesa(r)) deFondo.add(r);
+        return r;
+      };
+    } else {
+      w = function () {
+        if (new.target) return Reflect.construct(fn, arguments, new.target === w ? fn : new.target);
+        var acc = ctx;
+        var r = fn.apply(this, arguments);
+        if (acc && !acc.fin && esPromesa(r)) seguir(acc, r);
+        return r;
+      };
+    }
+    if (fn.prototype) w.prototype = fn.prototype;
+    try { Object.defineProperty(w, 'name', { value: fn.name }); } catch (eN) {}
+    try {
+      Object.getOwnPropertyNames(fn).forEach(function (p) {
+        if (p === 'length' || p === 'name' || p === 'prototype' || p === 'arguments' || p === 'caller') return;
+        Object.defineProperty(w, p, { configurable: true, enumerable: true, get: function () { return fn[p]; }, set: function (v) { fn[p] = v; } });
+      });
+    } catch (e) {}
+    w._acG = true;
+    w._orig = fn;
+    w.toString = function () { return fn.toString(); };
+    return w;
+  }
+  function envolverGlobales(forzar) {
+    var ahora = Date.now();
+    if (!forzar && ahora - ultimoScan < 1500) return;
+    ultimoScan = ahora;
+    var claves = Object.getOwnPropertyNames(window);
+    for (var i = 0; i < claves.length; i++) {
+      var k = claves[i];
+      if (nativos[k] || LIBS.test(k)) continue;
+      var desc = Object.getOwnPropertyDescriptor(window, k);
+      if (!desc || !desc.writable || typeof desc.value !== 'function') continue;
+      var fn = desc.value;
+      if (fn._acG || fn._acNo) continue;
+      var src = '';
+      try { src = Function.prototype.toString.call(fn); } catch (e) {}
+      var asinc = fn.constructor && fn.constructor.name === 'AsyncFunction';
+      if (!esFondo(k) && !asinc && !(/return/.test(src) && /\.then\(|Promise|return\s+[\w$.]+\(/.test(src))) { try { fn._acNo = true; } catch (e2) {} continue; }
+      if (/^class\s/.test(src) || /\[native code\]/.test(src)) { try { fn._acNo = true; } catch (e3) {} continue; }
+      try { window[k] = envolverGlobal(k, fn); } catch (e4) {}
+    }
+  }
+
+  function parcharMetodo(obj, nombre) {
+    var p = obj;
+    while (p && !Object.prototype.hasOwnProperty.call(p, nombre)) p = Object.getPrototypeOf(p);
+    if (!p || typeof p[nombre] !== 'function' || p[nombre]._acM) return;
+    var orig = p[nombre];
+    var w = function () {
+      var acc = ctx;
+      var r = correr(null, orig, this, arguments);
+      if (acc && !acc.fin && esPromesa(r)) {
+        if (!acc.manual && !acc.fija && acc.titulo === 'Cargando' && /^(set|update|add|commit|put|putString)$/.test(nombre)) {
+          acc.titulo = 'Guardando'; acc.sub = 'Arturito archiva la ficha…';
+        } else if (!acc.manual && !acc.fija && acc.titulo === 'Cargando' && nombre === 'delete') {
+          acc.titulo = 'Eliminando'; acc.sub = 'Arturito retira la ficha…';
+        }
+        seguir(acc, r);
+      }
+      return r;
+    };
+    w._acM = true;
+    p[nombre] = w;
+  }
+  function silenciar(obj, nombre) {
+    var p = obj;
+    while (p && !Object.prototype.hasOwnProperty.call(p, nombre)) p = Object.getPrototypeOf(p);
+    if (!p || typeof p[nombre] !== 'function' || p[nombre]._acM) return;
+    var orig = p[nombre];
+    var w = function () { return correr(null, orig, this, arguments); };
+    w._acM = true;
+    p[nombre] = w;
+  }
+  function parcharFirebase() {
+    var fb = window.firebase;
+    if (!fb) return;
+    try {
+      var fs = fb.firestore;
+      if (fs && fs.DocumentReference) {
+        ['get', 'set', 'update', 'delete'].forEach(function (m) { parcharMetodo(fs.DocumentReference.prototype, m); });
+        silenciar(fs.DocumentReference.prototype, 'onSnapshot');
+      }
+      if (fs && fs.Query) { parcharMetodo(fs.Query.prototype, 'get'); silenciar(fs.Query.prototype, 'onSnapshot'); }
+      if (fs && fs.CollectionReference) parcharMetodo(fs.CollectionReference.prototype, 'add');
+      if (fs && fs.WriteBatch) parcharMetodo(fs.WriteBatch.prototype, 'commit');
+      if (fs && fs.Firestore) parcharMetodo(fs.Firestore.prototype, 'runTransaction');
+      var st = fb.storage;
+      if (st && st.Reference) ['put', 'putString', 'getDownloadURL', 'delete', 'getMetadata'].forEach(function (m) { parcharMetodo(st.Reference.prototype, m); });
+      var au = fb.auth;
+      if (au && au.Auth) ['signInWithEmailAndPassword', 'signOut', 'sendPasswordResetEmail', 'signInAnonymously'].forEach(function (m) { parcharMetodo(au.Auth.prototype, m); });
+    } catch (e) { console.warn('[carga] firebase', e); }
+  }
+  if (window.fetch) {
+    var origFetch = window.fetch;
+    window.fetch = function () {
+      var acc = ctx;
+      var r = correr(null, origFetch, this, arguments);
+      if (acc && !acc.fin && esPromesa(r)) seguir(acc, r);
+      return r;
+    };
+  }
+  function propagarCarga(proto, metodos, eventos) {
+    if (!proto) return;
+    metodos.forEach(function (m) {
+      var orig = proto[m];
+      if (typeof orig !== 'function') return;
+      proto[m] = function () {
+        var acc = ctx;
+        if (acc && !acc.fin) {
+          var self = this;
+          retener(acc);
+          eventos.forEach(function (e) {
+            var cb = self[e];
+            if (typeof cb === 'function' && !cb._ac) {
+              var w = function () {
+                var r = correr(acc, cb, this, arguments);
+                if (esPromesa(r)) seguir(acc, r);
+                return r;
+              };
+              w._ac = true;
+              self[e] = w;
+            }
+          });
+          var listo = false;
+          var fin = function () { if (!listo) { listo = true; soltar(acc); } };
+          origAdd.call(self, 'loadend', fin);
+          origAdd.call(self, 'load', function () { origTimeout.call(window, fin, 0); });
+          origAdd.call(self, 'error', function () { origTimeout.call(window, fin, 0); });
+        }
+        return orig.apply(this, arguments);
+      };
+    });
+  }
+  if (window.FileReader) propagarCarga(FileReader.prototype, ['readAsText', 'readAsDataURL', 'readAsArrayBuffer', 'readAsBinaryString'], ['onload', 'onloadend', 'onerror']);
+  if (window.HTMLImageElement) {
+    var dsrc = Object.getOwnPropertyDescriptor(HTMLImageElement.prototype, 'src');
+    if (dsrc && dsrc.set) Object.defineProperty(HTMLImageElement.prototype, 'src', {
+      configurable: true, enumerable: dsrc.enumerable, get: dsrc.get,
+      set: function (v) {
+        var acc = ctx;
+        var cb = this.onload;
+        if (acc && !acc.fin && typeof cb === 'function' && !cb._ac) {
+          var w = function () { var r = correr(acc, cb, this, arguments); if (esPromesa(r)) seguir(acc, r); return r; };
+          w._ac = true;
+          this.onload = w;
+          retener(acc);
+          var listo = false;
+          var fin = function () { if (!listo) { listo = true; soltar(acc); } };
+          origAdd.call(this, 'load', function () { origTimeout.call(window, fin, 0); });
+          origAdd.call(this, 'error', function () { origTimeout.call(window, fin, 0); });
+          origTimeout.call(window, fin, 15000);
+        }
+        dsrc.set.call(this, v);
+      }
+    });
+  }
+
+  function iniciar(sub, titulo) {
+    var acc = ctx && !ctx.fin ? ctx : null;
+    var cerrado = false;
+    if (acc) {
+      var previo = acc;
+      previo.titulo = titulo || tituloDe(sub) || previo.titulo;
+      previo.sub = sub || previo.sub;
+      previo.manual = true;
+      retener(previo);
+      return function () { if (cerrado) return; cerrado = true; soltar(previo); };
+    }
+    acc = nueva(titulo || tituloDe(sub) || 'Cargando', sub, true);
+    retener(acc);
+    return function () { if (cerrado) return; cerrado = true; terminar(acc); };
+  }
+  function tituloDe(sub) {
+    var m = /^(Enviando|Guardando|Actualizando|Eliminando|Cargando|Generando)/.exec(String(sub || ''));
+    return m ? m[1] : '';
+  }
+  function esperar(promesas, titulo, sub, limite) {
+    var lista = (promesas || []).filter(esPromesa);
+    if (!lista.length) return;
+    var acc = ctx && !ctx.fin ? ctx : nueva(titulo, sub);
+    if (titulo) acc.titulo = titulo;
+    if (sub) acc.sub = sub;
+    acc.fija = true;
+    lista.forEach(function (p) { seguir(acc, p); });
+    if (acc.n <= 0) { terminar(acc); return; }
+    if (limite && !acc.limite) {
+      acc.limite = origTimeout.call(window, function () {
+        if (acc.fin) return;
+        terminar(acc);
+        if (CFG.error) CFG.error('La carga está tardando más de lo normal. Revise la conexión y vuelva a abrir el módulo si faltan datos.');
+      }, limite);
+    }
+    pintar();
+  }
+  function pausar() {
+    var lista = acciones.filter(function (a) { return !a.fin; });
+    lista.forEach(function (a) { a.pausa++; });
+    pintar();
+    var hecho = false;
+    return function () { if (hecho) return; hecho = true; lista.forEach(function (a) { a.pausa--; }); pintar(); };
+  }
+  function esperarUsuario(p) {
+    var fin = pausar();
+    origThen.call(Promise.resolve(p), fin, fin);
+    return p;
+  }
+  function diferir(fn, ms) {
+    var acc = ctx && !ctx.fin ? ctx : null;
+    if (!acc) return origTimeout.call(window, fn, ms);
+    var cb = ligar(fn);
+    var id = origTimeout.call(window, function () { delete diferidos[id]; cb(); }, ms);
+    diferidos[id] = cb;
+    return id;
+  }
+  var diferidos = {};
+  function cancelarDiferido(id) {
+    clearTimeout(id);
+    var cb = diferidos[id];
+    if (cb) { delete diferidos[id]; cb.liberar(); }
+  }
+  function ligar(cb) {
+    var acc = ctx;
+    if (!acc || acc.fin || typeof cb !== 'function') return cb;
+    retener(acc);
+    var hecho = false;
+    var w = function () {
+      try { var r = correr(acc, cb, this, arguments); if (esPromesa(r)) seguir(acc, r); return r; }
+      finally { w.liberar(); }
+    };
+    w.liberar = function () { if (!hecho) { hecho = true; soltar(acc); } };
+    return w;
+  }
+  var prog = null;
+  function cerrarProgreso() {
+    if (!prog) return;
+    var p = prog;
+    prog = null;
+    p.acc.pct = null;
+    if (p.propia) terminar(p.acc); else pintar();
+  }
+  function progreso(titulo, sub) {
+    var acc = ctx && !ctx.fin ? ctx : activas().slice(-1)[0];
+    var propia = false;
+    if (prog && prog.acc === acc && !acc.fin) propia = prog.propia;
+    else {
+      cerrarProgreso();
+      if (!acc) { acc = nueva(titulo, sub, true); retener(acc); propia = true; }
+    }
+    prog = { acc: acc, propia: propia };
+    acc.titulo = titulo || acc.titulo;
+    acc.sub = sub || 'Arturito está trabajando en ello…';
+    acc.pct = null;
+    acc.manual = true;
+    pintar();
+    var mio = prog;
+    return {
+      actualizar: function (pct, msg) { if (prog !== mio) return; acc.pct = Math.max(0, Math.min(100, pct)); if (msg) acc.sub = msg; pintar(); },
+      cerrar: function () { if (prog === mio) cerrarProgreso(); }
+    };
+  }
+  function seguirActual(p) {
+    if (ctx && !ctx.fin) seguir(ctx, p);
+    return p;
+  }
+  function enFondo(fn) {
+    return function () {
+      var r = correr(null, fn, this, arguments);
+      if (esPromesa(r)) deFondo.add(r);
+      return r;
+    };
+  }
+  function rastrear(fn) {
+    return function () {
+      var acc = ctx;
+      var r = fn.apply(this, arguments);
+      if (acc && !acc.fin && esPromesa(r)) seguir(acc, r);
+      return r;
+    };
+  }
+
+  window.ArturoCarga = {
+    iniciar: iniciar, esperar: esperar, esperarUsuario: esperarUsuario, pausar: pausar, ligar: ligar, progreso: progreso,
+    cerrarProgreso: cerrarProgreso, seguir: seguirActual, enFondo: enFondo, rastrear: rastrear, diferir: diferir, cancelarDiferido: cancelarDiferido,
+    ocupado: bloqueado, parcharFirebase: parcharFirebase, parcharMetodo: parcharMetodo, silenciar: silenciar,
+    envolverGlobales: function () { envolverGlobales(true); },
+    _acciones: function () { return acciones; }
+  };
+  origAdd.call(document, 'DOMContentLoaded', function () { parcharFirebase(); envolverGlobales(true); });
+  origAdd.call(window, 'load', function () { parcharFirebase(); envolverGlobales(true); });
+})();
+</script>
     <script>
         // ============================================
         // CONFIGURACIÓN DE FIRESTORE
@@ -16120,6 +16785,7 @@
         }
 
         async function registrarNotificacionCorreoRegistro(coleccion, idRegistro, payload) {
+            const mesNotif = obtenerMesPeriodoVista();
             const datos = await obtenerDatosMes(coleccion);
             const idx = datos.findIndex(x => x && x.id === idRegistro);
             if (idx === -1) return null;
@@ -16140,7 +16806,7 @@
             actual.fechaUltimaNotificacionCorreo = fecha;
             actual.horaUltimaNotificacionCorreo = hora;
             datos[idx] = actual;
-            await guardarDatosMes(coleccion, datos);
+            await guardarDatosMes(coleccion, datos, mesNotif);
             return actual;
         }
 
@@ -16820,91 +17486,15 @@
             }
         }
 
-        function htmlVeloCarga(sub) {
-            var texto = String(sub || 'Arturito ordena tus fichas…').replace(/&/g, '&amp;').replace(/</g, '&lt;');
-            return '<div class="modulo-carga-card">' +
-                '<div class="mini-carga" aria-hidden="true">' +
-                    '<span class="mini-ficha"></span>' +
-                    '<span class="mini-ficha mini-ficha--2"></span>' +
-                    '<span class="mini-ficha mini-ficha--3"></span>' +
-                    '<div class="mini-arturito"><svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg">' +
-                        '<line x1="32" y1="12" x2="32" y2="5" stroke="#5a8501" stroke-width="2.4"/>' +
-                        '<circle class="mini-antena" cx="32" cy="4.5" r="3.2" fill="#FFD700"/>' +
-                        '<rect x="10" y="14" width="44" height="42" rx="12" fill="#7FBA02"/>' +
-                        '<rect x="15" y="20" width="34" height="24" rx="6" fill="#1a1a1a"/>' +
-                        '<ellipse class="mini-ojo" cx="26" cy="31" rx="3.1" ry="3.1" fill="#7FBA02"/>' +
-                        '<ellipse class="mini-ojo" cx="38" cy="31" rx="3.1" ry="3.1" fill="#7FBA02"/>' +
-                        '<path d="M26 39 Q32 44 38 39" stroke="#7FBA02" stroke-width="2.2" fill="none" stroke-linecap="round"/>' +
-                    '</svg></div>' +
-                '</div>' +
-                '<p class="carga-titulo">Cargando<span class="carga-puntos" aria-hidden="true"><i>.</i><i>.</i><i>.</i></span></p>' +
-                '<p class="carga-sub">' + texto + '</p>' +
-                '<div class="carga-barra" aria-hidden="true"><span></span></div>' +
-            '</div>';
-        }
-
         function iniciarCargaBloqueante(sub) {
-            if (!window._cargaBloqueoTeclas) {
-                window._cargaBloqueoTeclas = true;
-                document.addEventListener('keydown', function (e) {
-                    if (!document.body.classList.contains('carga-bloqueada')) return;
-                    e.preventDefault();
-                    e.stopPropagation();
-                }, true);
-            }
-            window._cargaBloqueoPila = window._cargaBloqueoPila || [];
-            window._cargaBloqueoPila.push(sub || 'Arturito ordena tus fichas…');
-            var velo = document.getElementById('cargaBloqueante');
-            if (!velo) {
-                velo = document.createElement('div');
-                velo.id = 'cargaBloqueante';
-                velo.className = 'modulo-carga';
-                velo.setAttribute('role', 'alertdialog');
-                velo.setAttribute('aria-modal', 'true');
-                velo.setAttribute('aria-busy', 'true');
-                velo.setAttribute('aria-label', 'Espere, hay un proceso en curso');
-                document.body.appendChild(velo);
-            }
-            velo.classList.remove('is-out');
-            velo.innerHTML = htmlVeloCarga(window._cargaBloqueoPila[window._cargaBloqueoPila.length - 1]);
-            document.body.classList.add('carga-bloqueada');
-            var cerrado = false;
-            return function finCargaBloqueante() {
-                if (cerrado) return;
-                cerrado = true;
-                var pila = window._cargaBloqueoPila || [];
-                if (pila.length) pila.pop();
-                if (pila.length) {
-                    var sigue = document.getElementById('cargaBloqueante');
-                    if (sigue) {
-                        sigue.classList.remove('is-out');
-                        sigue.innerHTML = htmlVeloCarga(pila[pila.length - 1]);
-                    }
-                    return;
-                }
-                var actual = document.getElementById('cargaBloqueante');
-                if (!actual) {
-                    document.body.classList.remove('carga-bloqueada');
-                    return;
-                }
-                actual.classList.add('is-out');
-                setTimeout(function () {
-                    if ((window._cargaBloqueoPila || []).length) {
-                        actual.classList.remove('is-out');
-                        return;
-                    }
-                    if (actual.parentNode) actual.remove();
-                    document.body.classList.remove('carga-bloqueada');
-                }, 280);
-            };
+            return ArturoCarga.iniciar(sub || 'Arturito ordena tus fichas…');
         }
         window.iniciarCargaBloqueante = iniciarCargaBloqueante;
 
         function mostrarCargaModuloSiTarda(tabName, promesas) {
             var lista = (promesas || []).filter(Boolean);
             if (!tabName || tabName === 'dashboard' || !lista.length) return;
-            var fin = iniciarCargaBloqueante('Arturito ordena tus fichas…');
-            Promise.all(lista.map(function (p) { return Promise.resolve(p).catch(function () {}); })).finally(fin);
+            ArturoCarga.esperar(lista, 'Cargando', 'Arturito ordena tus fichas…', 45000);
         }
 
         window.showTab = function(tabName) {
@@ -16967,10 +17557,10 @@
                 // Inicializar módulos específicos
                 if (tabName === 'dashboard') {
                     if (typeof window.cargarChecklistTurnosGestion === 'function') {
-                        window.cargarChecklistTurnosGestion().catch(function () {});
+                        ArturoCarga.enFondo(window.cargarChecklistTurnosGestion)().catch(function () {});
                     }
                     if (typeof window.cargarBlocNotasGestion === 'function') {
-                        window.cargarBlocNotasGestion().catch(function () {});
+                        ArturoCarga.enFondo(window.cargarBlocNotasGestion)().catch(function () {});
                     }
                     if (typeof cargarMensajesArturito === 'function') cargarMensajesArturito();
                     function runPanel2() {
@@ -17091,7 +17681,7 @@
         let confirmCallback = null;
 
         function confirmarAccion(mensaje, titulo = 'Confirmar acción') {
-            return new Promise((resolve) => {
+            return ArturoCarga.esperarUsuario(new Promise((resolve) => {
                 document.getElementById('modalTitle').textContent = titulo;
                 document.getElementById('modalMessage').textContent = mensaje;
                 const modal = document.getElementById('modalConfirm');
@@ -17107,7 +17697,7 @@
                 }, 10);
                 
                 confirmCallback = resolve;
-            });
+            }));
         }
 
         function cerrarModalConfirm(confirmado) {
@@ -17127,6 +17717,7 @@
 
         // Sistema de Alerta Personalizado (reemplaza alert() para evitar problemas con sandbox)
         function mostrarAlerta(mensaje, titulo = 'Aviso') {
+            ArturoCarga.cerrarProgreso();
             document.getElementById('modalAlertTitle').textContent = titulo;
             document.getElementById('modalAlertMessage').textContent = mensaje;
             
@@ -17149,53 +17740,22 @@
         }
 
         // Función unificada para mostrar progreso y alertas
-        function mostrarProgreso(titulo = 'Procesando', mensajeInicial = 'Iniciando...', totalPasos = 0) {
-            document.getElementById('modalAlertTitle').textContent = titulo;
-            document.getElementById('modalAlertMessage').textContent = mensajeInicial;
-            
-            // Mostrar barra de progreso
-            document.getElementById('modalProgressContainer').style.display = 'block';
-            document.getElementById('modalProgressBar').style.width = '0%';
-            document.getElementById('modalProgressText').textContent = '0%';
-            document.getElementById('modalProgressStep').textContent = totalPasos > 0 ? `0 / ${totalPasos}` : '';
-            
-            // Ocultar botón mientras está procesando
-            document.getElementById('modalAlertButtons').style.display = 'none';
-            
-            const modal = document.getElementById('modalAlert');
-            if (modal) document.body.appendChild(modal);
-            modal.classList.add('active');
-            
-            // Asegurar que el modal esté visible en el viewport
-            setTimeout(() => {
-                const modalConfirm = modal.querySelector('.modal-confirm');
-                if (modalConfirm) {
-                    modalConfirm.scrollIntoView({ behavior: 'smooth', block: 'center' });
-                }
-            }, 10);
-            
-            // Retornar función para actualizar progreso
+        function mostrarProgreso(titulo = 'Procesando', mensajeInicial = '', totalPasos = 0) {
+            var alerta = document.getElementById('modalAlert');
+            if (alerta) alerta.classList.remove('active');
+            var velo = ArturoCarga.progreso(titulo, mensajeInicial || (totalPasos > 0 ? '0 / ' + totalPasos : ''));
             return {
                 actualizar: function(paso, total, mensaje = null) {
                     const porcentaje = total > 0 ? Math.round((paso / total) * 100) : 0;
-                    document.getElementById('modalProgressBar').style.width = porcentaje + '%';
-                    document.getElementById('modalProgressText').textContent = porcentaje + '%';
-                    if (total > 0) {
-                        document.getElementById('modalProgressStep').textContent = `${paso} / ${total}`;
-                    }
-                    if (mensaje) {
-                        document.getElementById('modalAlertMessage').textContent = mensaje;
-                    }
+                    velo.actualizar(porcentaje, (mensaje || mensajeInicial || '') + (total > 0 ? ' (' + paso + ' / ' + total + ')' : ''));
                 },
                 finalizar: function(mensaje, titulo = 'Completado', mostrarBoton = true) {
+                    velo.cerrar();
+                    mostrarAlerta(mensaje, titulo);
+                    document.getElementById('modalProgressContainer').style.display = 'block';
                     document.getElementById('modalProgressBar').style.width = '100%';
                     document.getElementById('modalProgressText').textContent = '100%';
-                    document.getElementById('modalAlertMessage').textContent = mensaje;
-                    document.getElementById('modalAlertTitle').textContent = titulo;
-                    if (mostrarBoton) {
-                        document.getElementById('modalAlertButtons').style.display = 'flex';
-                        document.getElementById('modalAlertButton').style.display = 'block';
-                    }
+                    if (!mostrarBoton) document.getElementById('modalAlertButtons').style.display = 'none';
                 },
                 ocultar: function() {
                     cerrarModalAlert();
@@ -17204,6 +17764,7 @@
         }
 
         function cerrarModalAlert() {
+            ArturoCarga.cerrarProgreso();
             document.getElementById('modalAlert').classList.remove('active');
         }
         
@@ -17214,6 +17775,8 @@
 
         // Función para mostrar modal con HTML personalizado
         function mostrarModal(html, titulo = 'Información', textoBoton = 'Cerrar') {
+            var btnPrevio = document.getElementById('modalDinamicoBoton');
+            if (btnPrevio) { btnPrevio.disabled = false; btnPrevio.onclick = cerrarModalDinamico; }
             // Crear o obtener modal dinámico
             let modalDinamico = document.getElementById('modalDinamico');
             if (!modalDinamico) {
@@ -18632,7 +19195,7 @@
 
         /** Modal: el usuario elige qué registros incluir; luego abre el modal de destinatarios. */
         function mostrarModalSeleccionPendientesPostventa(candidatos) {
-            return new Promise((resolve) => {
+            var espera = new Promise((resolve) => {
                 (async function () {
                     let mapPlantPv = {};
                     try { mapPlantPv = await obtenerPlantillasCorreoModulosMap(); } catch (e) {}
@@ -18703,6 +19266,7 @@
                         </div>
                     </div>`;
                 document.body.appendChild(modal);
+                ArturoCarga.esperarUsuario(espera);
                 const cerrar = () => { modal.remove(); resolve(); };
                 modal.querySelectorAll('.pv-pend-modal-close').forEach((b) => b.addEventListener('click', cerrar));
                 modal.addEventListener('click', (e) => { if (e.target === modal) cerrar(); });
@@ -18767,6 +19331,7 @@
                 });
                 })();
             });
+            return espera;
         }
 
         async function enviarCorreoPostventaPendientesSeleccion() {
@@ -19889,7 +20454,7 @@
                         </div>`;
             }
 
-            return new Promise((resolve) => {
+            return ArturoCarga.esperarUsuario(new Promise((resolve) => {
                 const listaTo = residente ? normalizarListaCorreosDestino(residente.correo) : [];
                 if (listaDestUnidad.length === 0 && listaDestDirectorio.length === 0 && (!residente || listaTo.length === 0)) {
                     mostrarAlerta('No hay correo de destino válido.', 'Error');
@@ -20106,7 +20671,7 @@
                 document.body.appendChild(modal);
                 const txMensajeIni = modal.querySelector('[data-mcc-mensaje]');
                 if (txMensajeIni && mensajeInicialPrefill) txMensajeIni.value = mensajeInicialPrefill;
-            });
+            }));
         }
 
         // Hacer disponible globalmente
@@ -23372,9 +23937,9 @@
                 pcshResumenGestionPintar(dia);
                 try { await pcshResumenGestionGuardar(dia); } catch (e) {}
             }
-            if (inp) inp.addEventListener('change', function () { cargar(inp.value, false); });
-            if (btnG) btnG.addEventListener('click', function () { cargar((inp && inp.value) || pcshResumenGestionHoyYmd(), false); });
-            if (btnA) btnA.addEventListener('click', function () { cargar((inp && inp.value) || pcshResumenGestionHoyYmd(), true); });
+            if (inp) inp.addEventListener('change', function () { return cargar(inp.value, false); });
+            if (btnG) btnG.addEventListener('click', function () { return cargar((inp && inp.value) || pcshResumenGestionHoyYmd(), false); });
+            if (btnA) btnA.addEventListener('click', function () { return cargar((inp && inp.value) || pcshResumenGestionHoyYmd(), true); });
             if (btnC) btnC.addEventListener('click', function () {
                 var d = window._pcshResumenDiaGestion;
                 if (!d) return;
@@ -24618,9 +25183,9 @@
             var tickTimer = null;
             async function persistir() {
                 escribirLocal();
-                if (saveTimer) clearTimeout(saveTimer);
-                saveTimer = setTimeout(function () {
-                    escribirNube().catch(function () {});
+                if (saveTimer) ArturoCarga.cancelarDiferido(saveTimer);
+                saveTimer = ArturoCarga.diferir(function () {
+                    return escribirNube().catch(function (err) { console.warn('[bloc]', err); });
                 }, 250);
             }
 
@@ -24943,7 +25508,7 @@
                 upsert(n);
                 if (typeof cerrarOverlayGestion === 'function') cerrarOverlayGestion('modalBlocNota');
             }
-            async function eliminar(id) {
+            var eliminar = ArturoCarga.rastrear(async function eliminar(id) {
                 var n = byId(id);
                 if (!n) return;
                 var ok = true;
@@ -24955,7 +25520,7 @@
                 pintarLista();
                 persistir();
                 if (typeof cerrarOverlayGestion === 'function') cerrarOverlayGestion('modalBlocNota');
-            }
+            });
             function snooze(id, min) {
                 var n = byId(id);
                 if (!n) return;
@@ -29432,16 +29997,19 @@ document.getElementById('chatForm').onsubmit = function (e) {
             var m = parseInt(parts[1], 10);
             var opts = [];
             var meses = [];
-            for (var i = -12; i < 24; i++) {
+            for (var i = 0; i < 24; i++) {
                 var mm = m - i;
                 var yy = y;
                 while (mm < 1) { mm += 12; yy -= 1; }
                 while (mm > 12) { mm -= 12; yy += 1; }
                 meses.push(yy + '-' + String(mm).padStart(2, '0'));
             }
+            if (typeof mesesFuturosConRegistros === 'function') {
+                mesesFuturosConRegistros(['multas', 'bitacoraCasos']).forEach(function (f) { meses.push(f); });
+            }
             if (keep && /^\d{4}-\d{2}$/.test(keep) && meses.indexOf(keep) === -1) meses.push(keep);
             meses.sort().reverse().forEach(function (val) {
-                opts.push('<option value="' + val + '">' + bitacoraLabelMes(val) + (val > hoy ? ' (futuro)' : '') + '</option>');
+                opts.push('<option value="' + val + '">' + bitacoraLabelMes(val) + '</option>');
             });
             sel.innerHTML = opts.join('');
             sel.value = keep && sel.querySelector('option[value="' + keep + '"]') ? keep : hoy;
@@ -32277,8 +32845,17 @@ document.getElementById('chatForm').onsubmit = function (e) {
             try {
                 var leidosCasos = await obtenerDatos(BITACORA_CASOS_DOC);
                 casos = Array.isArray(leidosCasos) ? leidosCasos : [];
-            } catch (eCas) { casos = []; }
-            casos = casos.filter(function (c) {
+            } catch (eCas) { casos = null; }
+            if (casos && window._mesesFuturosConRegistros) {
+                Object.keys(window._mesesFuturosConRegistros).forEach(function (f) { fijarMesFuturoModulo(window._mesesFuturosConRegistros, 'bitacoraCasos', f, false); });
+                casos.forEach(function (c) {
+                    var f = c ? bitacoraMesDeFecha(c.fecha || c.creadoAt) : '';
+                    if (esMesFuturo(f)) fijarMesFuturoModulo(window._mesesFuturosConRegistros, 'bitacoraCasos', f, true);
+                });
+                bitacoraLlenarMeses();
+                if (typeof rellenarOpcionesMesesModulo === 'function') rellenarOpcionesMesesModulo();
+            }
+            casos = (casos || []).filter(function (c) {
                 return c && bitacoraMesDeFecha(c.fecha || c.creadoAt) === mes;
             }).sort(function (a, b) {
                 return ((b.fecha || '') + (b.hora || '')).localeCompare((a.fecha || '') + (a.hora || ''));
@@ -32686,9 +33263,104 @@ document.getElementById('chatForm').onsubmit = function (e) {
             return leido.datos;
         }
 
+        const MODULOS_MES_FUTURO = ['mudanzas', 'aperturas', 'tarjetas', 'espacios', 'multas', 'morosos', 'caja', 'mantenciones', 'visitas-extraordinarias', 'pagosAseo', 'nomina', 'nomina-reemplazos', 'insumos', 'lecturasAguaCaliente'];
+        const MODULOS_MES_POR_TAB = {
+            mudanzas: ['mudanzas'], aperturas: ['aperturas'], tarjetas: ['tarjetas'], espacios: ['espacios'],
+            multas: ['multas'], morosos: ['morosos'], caja: ['caja'], insumos: ['insumos'],
+            lecturasAgua: ['lecturasAguaCaliente'], mantenciones: ['mantenciones', 'visitas-extraordinarias'],
+            'pagos-aseo': ['pagosAseo'], nomina: ['nomina', 'nomina-reemplazos'],
+            bitacoraPublica: ['multas', 'bitacoraCasos']
+        };
+        window._mesesFuturosConRegistros = {};
+        window._mesesFuturosEscritos = {};
+
+        /** Un mes que aún no llega solo cuenta si tiene registros reales. */
+        function listaTieneRegistrosMesFuturo(key, lista) {
+            var arr = Array.isArray(lista) ? lista.filter(Boolean) : [];
+            if (key === 'lecturasAguaCaliente') {
+                return arr.some(function (l) {
+                    return (l.lecturaActual !== null && l.lecturaActual !== undefined && l.lecturaActual !== '') || !!String(l.observaciones || '').trim();
+                });
+            }
+            return arr.length > 0;
+        }
+
+        function fijarMesFuturoModulo(mapa, key, mes, hay) {
+            if (hay) {
+                if (!mapa[mes]) mapa[mes] = {};
+                mapa[mes][key] = true;
+            } else if (mapa[mes]) {
+                delete mapa[mes][key];
+                if (!Object.keys(mapa[mes]).length) delete mapa[mes];
+            }
+        }
+
+        function mesesFuturosConRegistros(modulos) {
+            var mapa = window._mesesFuturosConRegistros || {};
+            return Object.keys(mapa).filter(function (mes) {
+                if (!esMesFuturo(mes)) return false;
+                var mods = Object.keys(mapa[mes] || {});
+                if (!modulos) return mods.some(function (k) { return k !== 'bitacoraCasos'; });
+                return mods.some(function (k) { return modulos.indexOf(k) !== -1; });
+            }).sort().reverse();
+        }
+
+        function registrarPresenciaMesFuturo(key, mes, lista) {
+            if (!esMesFuturo(mes) || MODULOS_MES_FUTURO.indexOf(key) === -1) return;
+            var hay = listaTieneRegistrosMesFuturo(key, lista);
+            window._mesesFuturosEscritos[key + '_' + mes] = { key: key, mes: mes, hay: hay, at: Date.now() };
+            var antes = !!(window._mesesFuturosConRegistros[mes] && window._mesesFuturosConRegistros[mes][key]);
+            fijarMesFuturoModulo(window._mesesFuturosConRegistros, key, mes, hay);
+            if (antes === hay) return;
+            if (typeof rellenarOpcionesMesesModulo === 'function') rellenarOpcionesMesesModulo();
+            if (!hay && window.mesEnConsulta === mes && !window._mesesFuturosConRegistros[mes]) {
+                setTimeout(function () {
+                    if (window.mesEnConsulta === mes && !window._mesesFuturosConRegistros[mes] && typeof window.volverMesActual === 'function') {
+                        window.volverMesActual();
+                    }
+                }, 400);
+            }
+        }
+
+        function actualizarMesesFuturosDesdeSnapshot(snapshot, inicio) {
+            var mapa = {};
+            var docs = {};
+            snapshot.forEach(function (doc) { docs[doc.id] = doc.data() || {}; });
+            Object.keys(docs).forEach(function (id) {
+                var m = id.match(/^([A-Za-z-]+)_(?:archivo_)?(\d{4}-\d{2})$/);
+                if (!m || MODULOS_MES_FUTURO.indexOf(m[1]) === -1 || !esMesFuturo(m[2])) return;
+                var data = docs[id];
+                var lista = nubeNormalizarLista(data);
+                if (data.partido === true) {
+                    lista = [];
+                    for (var i = 0; i < (data.partes || 0); i++) {
+                        var p = docs[nubeIdParte(id, i)];
+                        if (p && Array.isArray(p.datos)) lista = lista.concat(p.datos);
+                    }
+                }
+                if (listaTieneRegistrosMesFuturo(m[1], lista)) fijarMesFuturoModulo(mapa, m[1], m[2], true);
+            });
+            if (docs.bitacoraCasos) {
+                nubeNormalizarLista(docs.bitacoraCasos).forEach(function (c) {
+                    var mes = c && typeof bitacoraMesDeFecha === 'function' ? bitacoraMesDeFecha(c.fecha || c.creadoAt) : '';
+                    if (esMesFuturo(mes)) fijarMesFuturoModulo(mapa, 'bitacoraCasos', mes, true);
+                });
+            } else {
+                Object.keys(window._mesesFuturosConRegistros).forEach(function (mes) {
+                    if (window._mesesFuturosConRegistros[mes].bitacoraCasos) fijarMesFuturoModulo(mapa, 'bitacoraCasos', mes, true);
+                });
+            }
+            Object.keys(window._mesesFuturosEscritos).forEach(function (k) {
+                var w = window._mesesFuturosEscritos[k];
+                if (w.at >= inicio) fijarMesFuturoModulo(mapa, w.key, w.mes, w.hay);
+            });
+            window._mesesFuturosConRegistros = mapa;
+        }
+
         async function guardarDatosMes(key, datos, mesOverride) {
             const mesActual = obtenerMesActual();
             let mesAGuardar = (window.mesReabierto && window.mesEnConsulta) ? window.mesEnConsulta : mesActual;
+            if (!mesOverride && datos && datos._mesRegistro) mesOverride = datos._mesRegistro;
             if (mesOverride && /^\d{4}-\d{2}$/.test(String(mesOverride))) mesAGuardar = String(mesOverride);
             const docKey = `${key}_${mesAGuardar}`;
             const datosNormalizados = Array.isArray(datos) ? datos : [];
@@ -32700,6 +33372,7 @@ document.getElementById('chatForm').onsubmit = function (e) {
                     reabierto: esMesFuturo(mesAGuardar) ? false : (window.mesReabierto || false)
                 }
             });
+            registrarPresenciaMesFuturo(key, mesAGuardar, datosNormalizados);
             if (typeof window.cargarEstadisticasDashboard === 'function') {
                 window.cargarEstadisticasDashboard().then(function() {
                     if (typeof window.renderPanelControl2 === 'function') window.renderPanelControl2();
@@ -32746,7 +33419,7 @@ document.getElementById('chatForm').onsubmit = function (e) {
 
         async function persistirDatosModuloMes(key, lista, mesAnio) {
             var datos = listaDatosSegura(lista);
-            var mes = mesAnio || (typeof obtenerMesPeriodoVista === 'function' ? obtenerMesPeriodoVista() : (typeof obtenerMesActual === 'function' ? obtenerMesActual() : ''));
+            var mes = (lista && lista._mesRegistro) || mesAnio || (typeof obtenerMesPeriodoVista === 'function' ? obtenerMesPeriodoVista() : (typeof obtenerMesActual === 'function' ? obtenerMesActual() : ''));
             await guardarDatosMes(key, datos, mes || undefined);
             var mov = lista && lista._movimientoMes;
             if (mov && mov.key === key) {
@@ -32785,6 +33458,7 @@ document.getElementById('chatForm').onsubmit = function (e) {
             var vista = obtenerMesPeriodoVista();
             if (!mes || mes === vista || mes < obtenerMesActual()) return;
             if (!esMesFuturo(mes) && !esMesFuturo(vista)) return;
+            if (esMesFuturo(mes) && !window._mesesFuturosConRegistros[mes]) return;
             await aplicarMesConsultaDesdeModulo(mes);
         }
 
@@ -32832,7 +33506,7 @@ document.getElementById('chatForm').onsubmit = function (e) {
                     return;
                 }
                 if (typeof fn !== 'function') return;
-                Promise.resolve(fn.call(this, e)).catch(function (err) {
+                return Promise.resolve(fn.call(this, e)).catch(function (err) {
                     console.error(err);
                     if (typeof mostrarAlerta === 'function') {
                         mostrarAlerta('No se pudo guardar el registro. ' + ((err && err.message) ? err.message : 'Revise la conexión e intente de nuevo.'), 'Error');
@@ -35438,7 +36112,8 @@ ${cfgApp('fnGarantiaAseo') ? `      <tr><td style="padding:0 20px 12px;">
                 mostrarAlerta('No se pueden cancelar reservas de meses archivados. Vuelva al mes actual o reabra el mes para editarlo.', 'Registro Archivado');
                 return;
             }
-            const espacios = await obtenerDatosMes('espacios');
+            const mesCancelar = obtenerMesPeriodoVista();
+            let espacios = await obtenerDatosMesEspecifico('espacios', mesCancelar);
             const espacio = espacios.find(e => e.id === id);
             if (!espacio) {
                 mostrarAlerta('No se encontró el registro.', 'Error');
@@ -35454,6 +36129,7 @@ ${cfgApp('fnGarantiaAseo') ? `      <tr><td style="padding:0 20px 12px;">
             );
             if (!confirmado) return;
 
+            espacios = await obtenerDatosMesEspecifico('espacios', mesCancelar);
             const index = espacios.findIndex(e => e.id === id);
             if (index === -1) return;
             const hoy = typeof obtenerFechaHoy === 'function' ? obtenerFechaHoy() : new Date().toISOString().slice(0, 10);
@@ -35463,7 +36139,7 @@ ${cfgApp('fnGarantiaAseo') ? `      <tr><td style="padding:0 20px 12px;">
                 cancelada: true,
                 fechaCancelacion: hoy
             };
-            await guardarDatosMes('espacios', espacios);
+            await guardarDatosMes('espacios', espacios, mesCancelar);
             try {
                 await sincronizarEspacioAReservaConserjeria(espacios[index], 'eliminar');
             } catch (eDelRes) {
@@ -36299,6 +36975,9 @@ ${cfgApp('fnGarantiaAseo') ? `      <tr><td style="padding:0 20px 12px;">
                     }
                     mostrarAlerta('Evento actualizado exitosamente.', 'Actualizado');
                     cancelarEdicionEspacio();
+                } else {
+                    mostrarAlerta('No se pudo actualizar el evento en ese mes. Revise la fecha e intente nuevamente.', 'Evento no actualizado');
+                    return;
                 }
             } else {
                 const espacio = { id: generarId(), ...espacioData };
@@ -36346,10 +37025,250 @@ ${cfgApp('fnGarantiaAseo') ? `      <tr><td style="padding:0 20px 12px;">
             }
         }
 
+        function mesPropioEspacio(e) {
+            if (!e) return '';
+            if (/^\d{4}-\d{2}$/.test(String(e.mes || ''))) return String(e.mes);
+            var f = String(e.folio || '').match(/^EVT-(\d{4})(\d{2})-/);
+            return f ? f[1] + '-' + f[2] : '';
+        }
+
+        async function leerTodosLosMesesEspacios() {
+            var col = db.collection('comunidad');
+            var snap;
+            var FP = firebase.firestore.FieldPath;
+            if (FP && typeof FP.documentId === 'function') {
+                snap = await col.where(FP.documentId(), '>=', 'espacios_').where(FP.documentId(), '<', 'espacios`').get();
+            } else {
+                snap = await col.get();
+            }
+            var docs = {};
+            snap.forEach(function (d) { if (String(d.id).indexOf('espacios_') === 0) docs[d.id] = d.data() || {}; });
+            var porMes = {};
+            Object.keys(docs).forEach(function (id) {
+                var m = id.match(/^espacios_(?:archivo_)?(\d{4}-\d{2})$/);
+                if (!m) return;
+                var data = docs[id];
+                var lista = nubeNormalizarLista(data);
+                if (data.partido === true) {
+                    lista = [];
+                    for (var i = 0; i < (data.partes || 0); i++) {
+                        var p = docs[nubeIdParte(id, i)];
+                        if (p && Array.isArray(p.datos)) lista = lista.concat(p.datos);
+                    }
+                }
+                porMes[m[1]] = (porMes[m[1]] || []).concat(lista.filter(Boolean));
+            });
+            return porMes;
+        }
+
+        function espacioDesdeReservaConserjeria(docId, r) {
+            if (!r || !(r.origenGestion || String(docId).indexOf('gestion-espacio-') === 0)) return null;
+            var id = String(r.gestionEspacioId || String(docId).replace(/^gestion-espacio-/, ''));
+            var ms = visitaAtMsGestion(r.start);
+            if (!id || !isFinite(ms) || !r.space) return null;
+            var fecha = obtenerFechaSantiago(new Date(ms));
+            var partes = String(r.note || '').split(' · ');
+            var campo = function (pref) {
+                var p = partes.filter(function (x) { return x.indexOf(pref) === 0; })[0];
+                return p ? p.slice(pref.length).trim() : '';
+            };
+            var aseoTxt = campo('Aseo:');
+            var usoTxt = campo('Uso:');
+            var aseo = aseoTxt ? (parseInt(aseoTxt.replace(/[^\d]/g, ''), 10) || 0) : 0;
+            var uso = usoTxt ? (parseFloat(usoTxt.replace(/[^\d.]/g, '')) || 0) : 0;
+            var folio = String(r.gestionFolio || campo('Folio gestión:') || '');
+            var reg = {
+                id: id,
+                nombre: campo('Residente:'),
+                fecha: fecha,
+                departamento: String(r.deptId || ''),
+                espacio: String(r.space || ''),
+                aplicaAseo: aseoTxt ? 'si' : 'no',
+                monto: aseo,
+                aplicaCobroEspacio: usoTxt ? 'si' : 'no',
+                montoCobroEspacio: uso,
+                reservaConserjeriaId: docId,
+                reservaConserjeriaSyncAt: new Date().toISOString()
+            };
+            if (folio) reg.folio = folio;
+            reg.mes = mesPropioEspacio(reg) || fecha.slice(0, 7);
+            return reg;
+        }
+
+        async function buscarEspaciosRecuperables(mes, actuales) {
+            var porMes = await leerTodosLosMesesEspacios();
+            var enVista = {};
+            actuales.forEach(function (e) { if (e && e.id) enVista[String(e.id)] = true; });
+            var enAlgunMes = {};
+            Object.keys(porMes).forEach(function (m) {
+                porMes[m].forEach(function (e) { if (e.id) enAlgunMes[String(e.id)] = true; });
+            });
+            var vistos = {};
+            var recuperar = [];
+            Object.keys(porMes).forEach(function (m) {
+                if (m === mes) return;
+                porMes[m].forEach(function (e) {
+                    var id = String(e.id || '');
+                    if (!id || enVista[id] || vistos[id] || e.trasladadoDesdeMes) return;
+                    if (mesPropioEspacio(e) !== mes) return;
+                    vistos[id] = true;
+                    recuperar.push({ registro: Object.assign({}, e, { mes: mes }), origen: 'Copia guardada en ' + obtenerNombreMes(m) });
+                });
+            });
+            try {
+                var sdb = await obtenerDbConserjeriaOperativa();
+                var desde = obtenerMesAnterior(mes) + '-28';
+                var hasta = obtenerMesSiguiente(mes) + '-03';
+                var snap = await sdb.collection('reservas').where('start', '>=', desde).where('start', '<', hasta).get();
+                snap.forEach(function (d) {
+                    var reg = espacioDesdeReservaConserjeria(d.id, d.data());
+                    if (!reg || reg.mes !== mes) return;
+                    var id = String(reg.id);
+                    if (enVista[id] || vistos[id] || enAlgunMes[id]) return;
+                    vistos[id] = true;
+                    recuperar.push({ registro: reg, origen: 'Reserva publicada en Conserjería' });
+                });
+            } catch (eC) {
+                console.warn('[espacios] No se pudieron revisar las reservas de Conserjería:', eC);
+            }
+            var duplicados = actuales.filter(function (e) {
+                if (!e || !e.id || e.trasladadoDesdeMes) return false;
+                var propio = mesPropioEspacio(e);
+                if (!propio || propio === mes) return false;
+                return (porMes[propio] || []).some(function (o) { return String(o.id) === String(e.id); });
+            });
+            var omitidos = {};
+            try { omitidos = await obtenerMapaNube('espacios-recuperacion-omitidos'); } catch (eO) {}
+            var clave = function (tipo, id) { return mes + '_' + tipo + '_' + id; };
+            return {
+                mes: mes,
+                recuperar: recuperar.filter(function (x) { return !omitidos[clave('r', x.registro.id)]; }),
+                duplicados: duplicados.filter(function (e) { return !omitidos[clave('d', e.id)]; })
+            };
+        }
+
+        async function revisarEspaciosRecuperables(mes, actuales, forzar) {
+            var aviso = document.getElementById('avisoRecuperarEspacios');
+            if (!aviso) return;
+            var previo = window._espaciosRecuperables;
+            if (!previo || previo.mes !== mes) aviso.style.display = 'none';
+            if (!firebaseInitialized || !db || mes < obtenerMesActual() || (window.mesEnConsulta && !window.mesReabierto)) {
+                aviso.style.display = 'none';
+                return;
+            }
+            if (typeof usuarioPuedeEditar === 'function' && !usuarioPuedeEditar('espacios')) return;
+            var res = previo;
+            if (forzar || !previo || previo.mes !== mes) {
+                if (window._espaciosRecuperablesBuscando === mes) return;
+                window._espaciosRecuperablesBuscando = mes;
+                try { res = await buscarEspaciosRecuperables(mes, actuales); }
+                finally { window._espaciosRecuperablesBuscando = ''; }
+            } else {
+                var ids = {};
+                actuales.forEach(function (e) { if (e && e.id) ids[String(e.id)] = true; });
+                res = {
+                    mes: mes,
+                    recuperar: previo.recuperar.filter(function (x) { return !ids[String(x.registro.id)]; }),
+                    duplicados: previo.duplicados.filter(function (e) { return !!ids[String(e.id)]; })
+                };
+            }
+            window._espaciosRecuperables = res;
+            if (obtenerMesPeriodoVista() !== mes) return;
+            var n = res.recuperar.length, d = res.duplicados.length;
+            if (!n && !d) { aviso.style.display = 'none'; return; }
+            var txt = [];
+            if (n) txt.push(n + (n === 1 ? ' evento de ' : ' eventos de ') + obtenerNombreMes(mes) + ' que no aparece' + (n === 1 ? '' : 'n') + ' en esta lista');
+            if (d) txt.push(d + (d === 1 ? ' evento repetido' : ' eventos repetidos') + ' de otro mes');
+            aviso.innerHTML = '<div style="display:flex;gap:0.75rem;align-items:center;justify-content:space-between;flex-wrap:wrap;">' +
+                '<span>' + (n + d === 1 ? 'Se encontró ' : 'Se encontraron ') + txt.join(' y ') + '.</span>' +
+                '<button type="button" class="btn btn-primary btn-sm" onclick="abrirRecuperarEspacios()">Revisar</button></div>';
+            aviso.style.display = '';
+        }
+
+        window.abrirRecuperarEspacios = function () {
+            var res = window._espaciosRecuperables;
+            if (!res) return;
+            var fila = function (tipo, e, detalle) {
+                var total = (parseFloat(e.monto) || 0) + (e.aplicaCobroEspacio === 'si' ? (parseFloat(e.montoCobroEspacio) || 0) : 0);
+                return '<label style="display:flex;gap:0.5rem;align-items:flex-start;padding:0.4rem 0;border-bottom:1px solid var(--border-color);cursor:pointer;">' +
+                    '<input type="checkbox" class="recuperar-espacio-check" data-tipo="' + tipo + '" value="' + escHtmlTraslado(e.id) + '" checked style="margin-top:0.2rem;">' +
+                    '<span>' + escHtmlTraslado(formatearFecha(e.fecha)) + ' — ' + escHtmlTraslado(e.espacio) + ' — Depto ' + escHtmlTraslado(e.departamento) +
+                    (e.nombre ? ' — ' + escHtmlTraslado(e.nombre) : '') + ' — ' + escHtmlTraslado(formatearMoneda(total)) +
+                    '<br><small style="color:var(--text-tertiary);">' + escHtmlTraslado(detalle) + '</small></span></label>';
+            };
+            var html = '<div style="text-align:left;font-size:0.85rem;max-height:55vh;overflow:auto;">';
+            if (res.recuperar.length) {
+                html += '<p style="margin:0 0 0.4rem;font-weight:700;">Recuperar en ' + escHtmlTraslado(obtenerNombreMes(res.mes)) + '</p>' +
+                    res.recuperar.map(function (x) { return fila('r', x.registro, x.origen); }).join('');
+            }
+            if (res.duplicados.length) {
+                html += '<p style="margin:0.8rem 0 0.4rem;font-weight:700;">Quitar copias repetidas de este mes</p>' +
+                    res.duplicados.map(function (e) { return fila('d', e, 'Se conserva en ' + obtenerNombreMes(mesPropioEspacio(e))); }).join('');
+            }
+            html += '</div><div style="display:flex;gap:0.5rem;justify-content:flex-end;margin-top:0.9rem;flex-wrap:wrap;">' +
+                '<button type="button" class="btn btn-secondary" onclick="cerrarModalDinamico()">Cancelar</button>' +
+                '<button type="button" class="btn btn-secondary" onclick="aplicarRecuperarEspacios(true)">Omitir todo</button></div>';
+            mostrarModal(html, 'Revisar eventos de ' + obtenerNombreMes(res.mes), 'Aplicar seleccionados');
+            var btn = document.getElementById('modalDinamicoBoton');
+            if (btn) { btn.disabled = false; btn.onclick = function () { return aplicarRecuperarEspacios(false); }; }
+        };
+
+        window.aplicarRecuperarEspacios = async function (omitirTodo) {
+            var res = window._espaciosRecuperables;
+            if (!res || window._aplicandoRecuperarEspacios) return;
+            window._aplicandoRecuperarEspacios = true;
+            try {
+                var marcados = {};
+                if (!omitirTodo) {
+                    document.querySelectorAll('.recuperar-espacio-check').forEach(function (c) {
+                        if (c.checked) marcados[c.getAttribute('data-tipo') + '_' + c.value] = true;
+                    });
+                }
+                var omitidos = {};
+                try { omitidos = Object.assign({}, await obtenerMapaNube('espacios-recuperacion-omitidos')); } catch (eO) {}
+                var lista = listaDatosSegura(await obtenerDatosMesEspecifico('espacios', res.mes)).slice();
+                var quitar = {};
+                res.duplicados.forEach(function (e) {
+                    if (marcados['d_' + e.id]) quitar[String(e.id)] = true;
+                    else omitidos[res.mes + '_d_' + e.id] = true;
+                });
+                var antes = lista.length;
+                lista = lista.filter(function (e) { return !(e && quitar[String(e.id)]); });
+                var quitados = antes - lista.length;
+                var agregados = 0;
+                res.recuperar.forEach(function (x) {
+                    var r = x.registro;
+                    if (!marcados['r_' + r.id]) { omitidos[res.mes + '_r_' + r.id] = true; return; }
+                    if (lista.some(function (e) { return e && String(e.id) === String(r.id); })) return;
+                    var copia = Object.assign({}, r, { recuperadoEn: new Date().toISOString() });
+                    if (!copia.folio) copia.folio = getSiguienteFolioEvento(lista, res.mes);
+                    lista.push(copia);
+                    agregados++;
+                });
+                if (agregados || quitados) await guardarDatosMes('espacios', lista, res.mes);
+                if (Object.keys(omitidos).length) await guardarMapaNube('espacios-recuperacion-omitidos', omitidos);
+                window._espaciosRecuperables = { mes: res.mes, recuperar: [], duplicados: [] };
+                cerrarModalDinamico();
+                if (agregados || quitados) {
+                    window.registrarMovimiento('actualizar', 'espacios', 'Revisión de eventos de ' + obtenerNombreMes(res.mes) + ': ' + agregados + ' recuperado(s), ' + quitados + ' copia(s) repetida(s) quitada(s)');
+                    mostrarAlerta(agregados + ' evento(s) recuperado(s)' + (quitados ? ' y ' + quitados + ' copia(s) repetida(s) quitada(s)' : '') + '.', 'Eventos revisados');
+                }
+                await cargarEspacios();
+            } catch (err) {
+                console.error(err);
+                mostrarAlerta('No se pudo aplicar la revisión de eventos. ' + ((err && err.message) || ''), 'Error');
+            } finally {
+                window._aplicandoRecuperarEspacios = false;
+            }
+        };
+
         async function cargarEspacios() {
             const mesEspacios = obtenerMesPeriodoVista();
             const espacios = await obtenerDatosMes('espacios');
             const tbody = document.getElementById('tbodyEspacios');
+            ArturoCarga.enFondo(revisarEspaciosRecuperables)(mesEspacios, espacios.slice()).catch(function (eRec) {
+                console.warn('[espacios] Revisión de eventos recuperables:', eRec);
+            });
             
             if (espacios.length === 0) {
                 tbody.innerHTML = '<tr><td colspan="10" class="empty-state"><p>No hay registros de espacios comunes</p></td></tr>';
@@ -36368,16 +37287,22 @@ ${cfgApp('fnGarantiaAseo') ? `      <tr><td style="padding:0 20px 12px;">
                     }).catch(function (err) {
                         console.warn('[espacios] Reserva pendiente:', err);
                     });
-                })).then(function () {
-                    var hay = espacios.some(function (e) { return e && e.reservaConserjeriaId && !e.reservaConserjeriaSyncAt; });
-                    if (hay) {
-                        espacios.forEach(function (e) {
-                            if (e && e.reservaConserjeriaId && !e.reservaConserjeriaSyncAt) {
-                                e.reservaConserjeriaSyncAt = new Date().toISOString();
-                            }
-                        });
-                        return guardarDatosMes('espacios', espacios, mesEspacios);
-                    }
+                })).then(async function () {
+                    var sincronizados = {};
+                    espacios.forEach(function (e) {
+                        if (e && e.reservaConserjeriaId && !e.reservaConserjeriaSyncAt) sincronizados[e.id] = e.reservaConserjeriaId;
+                    });
+                    if (!Object.keys(sincronizados).length) return;
+                    var vigentes = await obtenerDatosActivosDirectos('espacios', mesEspacios);
+                    var cambio = false;
+                    (vigentes || []).forEach(function (e) {
+                        if (e && sincronizados[e.id] && !e.reservaConserjeriaSyncAt) {
+                            e.reservaConserjeriaId = sincronizados[e.id];
+                            e.reservaConserjeriaSyncAt = new Date().toISOString();
+                            cambio = true;
+                        }
+                    });
+                    if (cambio) await guardarDatosMes('espacios', vigentes, mesEspacios);
                 }).catch(function (eB) {
                     console.warn('[espacios] Backfill reservas:', eB);
                 });
@@ -36426,12 +37351,14 @@ ${cfgApp('fnGarantiaAseo') ? `      <tr><td style="padding:0 20px 12px;">
                 mostrarAlerta('No se pueden eliminar registros de meses archivados. Vuelva al mes actual o reabra el mes para editarlo.', 'Registro Archivado');
                 return;
             }
+            const mesEliminar = obtenerMesPeriodoVista();
             const confirmado = await confirmarAccion('¿Está seguro de eliminar este registro?', 'Eliminar Uso de Espacio');
             if (confirmado) {
-                const espacios = await obtenerDatosMes('espacios');
+                const espacios = await obtenerDatosMesEspecifico('espacios', mesEliminar);
                 const eliminado = espacios.find(e => e.id === id);
+                if (!eliminado) { await cargarEspacios(); return; }
                 const filtradas = espacios.filter(e => e.id !== id);
-                await guardarDatosMes('espacios', filtradas);
+                await guardarDatosMes('espacios', filtradas, mesEliminar);
                 if (eliminado) {
                     try {
                         await sincronizarEspacioAReservaConserjeria(eliminado, 'eliminar');
@@ -39568,6 +40495,7 @@ ${cfgApp('fnGarantiaAseo') ? `      <tr><td style="padding:0 20px 12px;">
                 campos.reabierto = true;
             }
             await nubeEscribir(docKey, datosNormalizados, { modulo: key, campos: campos });
+            registrarPresenciaMesFuturo(key, mesAnio, datosNormalizados);
 
             if (typeof window.cargarEstadisticasDashboard === 'function') {
                 window.cargarEstadisticasDashboard().then(function() {
@@ -39612,7 +40540,9 @@ ${cfgApp('fnGarantiaAseo') ? `      <tr><td style="padding:0 20px 12px;">
                 }
             }
 
-            return Array.from(meses).filter(Boolean).sort().reverse();
+            return Array.from(meses).filter(function (m) {
+                return m && (!esMesFuturo(m) || !!window._mesesFuturosConRegistros[m]);
+            }).sort().reverse();
         }
 
         async function resolverMesOrigenRegistro(modulo, registroId, mesVista) {
@@ -39887,8 +40817,8 @@ ${cfgApp('fnGarantiaAseo') ? `      <tr><td style="padding:0 20px 12px;">
             actualizarDestino();
             await renderListaCargos();
 
-            if (selModulo) selModulo.addEventListener('change', function() { actualizarDestino(); renderListaCargos(); });
-            if (selOrigen) selOrigen.addEventListener('change', function() { actualizarDestino(); renderListaCargos(); });
+            if (selModulo) selModulo.addEventListener('change', function() { actualizarDestino(); return renderListaCargos(); });
+            if (selOrigen) selOrigen.addEventListener('change', function() { actualizarDestino(); return renderListaCargos(); });
             if (chkTodos) {
                 chkTodos.addEventListener('change', function() {
                     document.querySelectorAll('.traslado-panel-check').forEach(function(c) { c.checked = chkTodos.checked; });
@@ -42149,7 +43079,7 @@ ${cfgApp('fnGarantiaAseo') ? `      <tr><td style="padding:0 20px 12px;">
                         return;
                     }
                     gmailToken = (resp && resp.access_token) || '';
-                    gmailTrasConectar();
+                    ArturoCarga.esperar([gmailTrasConectar()], 'Conectando', 'Arturito enlaza tu cuenta de Gmail…');
                 }
             });
             gmailTokenClient.requestAccessToken({ prompt: gmailToken ? '' : 'consent' });
@@ -53492,7 +54422,7 @@ ${cfgApp('fnGarantiaAseo') ? `      <tr><td style="padding:0 20px 12px;">
                 `<option value="${estado}" ${estado === estadoActual ? 'selected' : ''}>${estadoTextos[estado]}</option>`
             ).join('');
             
-            const nuevoEstado = await new Promise((resolve) => {
+            const nuevoEstado = await ArturoCarga.esperarUsuario(new Promise((resolve) => {
                 // Crear overlay del modal
                 const overlay = document.createElement('div');
                 overlay.className = 'modal-overlay active';
@@ -53541,7 +54471,7 @@ ${cfgApp('fnGarantiaAseo') ? `      <tr><td style="padding:0 20px 12px;">
                         cerrarModal(null);
                     }
                 });
-            });
+            }));
             
             if (!nuevoEstado || nuevoEstado === estadoActual) {
                 return;
@@ -54813,7 +55743,7 @@ ${cfgApp('fnGarantiaAseo') ? `      <tr><td style="padding:0 20px 12px;">
             if (mesTexto) {
                 if (window.mesEnConsulta) {
                     if (vistaMesFuturo()) {
-                        mesTexto.textContent = `Mes futuro: ${obtenerNombreMes(window.mesEnConsulta)} (Editable)`;
+                        mesTexto.textContent = `Consultando: ${obtenerNombreMes(window.mesEnConsulta)} (Editable)`;
                         mesTexto.style.color = 'var(--primary)';
                     } else if (window.mesReabierto) {
                         mesTexto.textContent = `Mes Reabierto: ${obtenerNombreMes(window.mesEnConsulta)} (Editable)`;
@@ -55412,7 +56342,9 @@ ${cfgApp('fnGarantiaAseo') ? `      <tr><td style="padding:0 20px 12px;">
             // Buscar meses archivados y reabiertos en Firestore
             if (firebaseInitialized && db) {
                 try {
+                    const inicioScan = Date.now();
                     const snapshot = await db.collection('comunidad').get();
+                    actualizarMesesFuturosDesdeSnapshot(snapshot, inicioScan);
                     snapshot.forEach(doc => {
                         const key = doc.id;
                         const data = doc.data();
@@ -55481,7 +56413,7 @@ ${cfgApp('fnGarantiaAseo') ? `      <tr><td style="padding:0 20px 12px;">
             }
             
             // Combinar meses archivados y reabiertos, eliminar duplicados
-            const todosLosMeses = new Set([...mesesArchivados, ...mesesReabiertos]);
+            const todosLosMeses = new Set([...mesesArchivados, ...mesesReabiertos].filter(function (m) { return !esMesFuturo(m); }));
             
             // Convertir a array y ordenar (más reciente primero)
             const mesesArray = Array.from(todosLosMeses).sort().reverse();
@@ -55501,7 +56433,7 @@ ${cfgApp('fnGarantiaAseo') ? `      <tr><td style="padding:0 20px 12px;">
                 }
                 select.appendChild(option);
             });
-            window._mesesSelectorModuloExtra = mesesArray;
+            window._mesesSelectorModuloExtra = Array.from(new Set((window._mesesSelectorModuloExtra || []).concat(mesesArray)));
             if (typeof rellenarOpcionesMesesModulo === 'function') rellenarOpcionesMesesModulo();
         }
         
@@ -55521,7 +56453,7 @@ ${cfgApp('fnGarantiaAseo') ? `      <tr><td style="padding:0 20px 12px;">
                 return;
             }
             if (esMesFuturo(mesAnio)) {
-                mostrarAlerta('Los meses futuros no están archivados. Elimine los registros directamente desde cada módulo.', 'Mes futuro');
+                mostrarAlerta('Este mes no está archivado. Elimine los registros directamente desde cada módulo.', 'Mes no archivado');
                 return;
             }
             
@@ -55660,9 +56592,9 @@ ${cfgApp('fnGarantiaAseo') ? `      <tr><td style="padding:0 20px 12px;">
                 infoDiv.innerHTML = `
                     <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem;">
                         <div>
-                            <strong style="color: var(--gray-900);">Mes futuro: ${nombreMes}</strong>
+                            <strong style="color: var(--gray-900);">Consultando: ${nombreMes}</strong>
                             <p style="margin: 0.25rem 0 0 0; font-size: 0.8125rem; color: var(--gray-600);">
-                                Puede registrar y editar datos de este mes por adelantado
+                                Puede registrar y editar datos de este mes
                             </p>
                         </div>
                     </div>
@@ -55771,11 +56703,6 @@ ${cfgApp('fnGarantiaAseo') ? `      <tr><td style="padding:0 20px 12px;">
             var out = [];
             var actual = (typeof obtenerMesActual === 'function') ? obtenerMesActual() : '';
             if (!actual) return out;
-            var f = actual;
-            for (var j = 0; j < 12; j++) {
-                f = obtenerMesSiguiente(f);
-                out.push(f);
-            }
             out.push(actual);
             var m = actual;
             var i;
@@ -55788,7 +56715,7 @@ ${cfgApp('fnGarantiaAseo') ? `      <tr><td style="padding:0 20px 12px;">
             return out;
         }
 
-        function listarMesesSelectorModulo() {
+        function listarMesesSelectorModulo(tab) {
             var set = {};
             var lista = [];
             var push = function (mes) {
@@ -55797,7 +56724,9 @@ ${cfgApp('fnGarantiaAseo') ? `      <tr><td style="padding:0 20px 12px;">
                 lista.push(mes);
             };
             mesesCalendarioParaSelector(18).forEach(push);
-            (window._mesesSelectorModuloExtra || []).forEach(push);
+            (window._mesesSelectorModuloExtra || []).forEach(function (mes) { if (!esMesFuturo(mes)) push(mes); });
+            var futuros = tab ? mesesFuturosConRegistros(MODULOS_MES_POR_TAB[tab] || []) : mesesFuturosConRegistros();
+            futuros.forEach(push);
             push(window.mesEnConsulta);
             return lista.sort().reverse();
         }
@@ -55810,7 +56739,7 @@ ${cfgApp('fnGarantiaAseo') ? `      <tr><td style="padding:0 20px 12px;">
                 return { cls: '', txt: 'Viendo el mes actual' + (nombre ? ': ' + nombre : '') + '.' };
             }
             if (esMesFuturo(window.mesEnConsulta)) {
-                return { cls: 'es-futuro', txt: 'Trabajando en el mes futuro ' + nombre + ' (se puede editar).' };
+                return { cls: 'es-futuro', txt: 'Consultando ' + nombre + ' (se puede editar).' };
             }
             if (window.mesReabierto) {
                 return { cls: 'es-reabierto', txt: 'Consultando ' + nombre + ' (reabierto, se puede editar).' };
@@ -55822,23 +56751,21 @@ ${cfgApp('fnGarantiaAseo') ? `      <tr><td style="padding:0 20px 12px;">
             var meses = listarMesesSelectorModulo();
             var actual = (typeof obtenerMesActual === 'function') ? obtenerMesActual() : '';
             var visto = window.mesEnConsulta || actual;
-            var html = meses.map(function (mes) {
-                var label = (typeof obtenerNombreMes === 'function') ? obtenerNombreMes(mes) : mes;
-                if (mes === actual) label += ' (actual)';
-                else if (mes > actual) label += ' (futuro)';
-                return '<option value="' + mes + '">' + label + '</option>';
-            }).join('');
             document.querySelectorAll('.select-mes-modulo').forEach(function (sel) {
                 var prev = sel.value;
-                sel.innerHTML = html;
-                sel.value = meses.indexOf(visto) !== -1 ? visto : (prev || actual);
+                var tab = sel.closest ? sel.closest('.tab-content') : null;
+                var propios = listarMesesSelectorModulo(tab ? tab.id : '');
+                sel.innerHTML = propios.map(function (mes) {
+                    var label = (typeof obtenerNombreMes === 'function') ? obtenerNombreMes(mes) : mes;
+                    if (mes === actual) label += ' (actual)';
+                    return '<option value="' + mes + '">' + label + '</option>';
+                }).join('');
+                sel.value = propios.indexOf(visto) !== -1 ? visto : (prev || actual);
             });
             var dash = document.getElementById('mesConsulta');
             if (dash) {
-                var keep = dash.querySelector('option[value=""]');
                 var extra = meses.filter(function (mes) { return mes !== actual; }).map(function (mes) {
                     var label = (typeof obtenerNombreMes === 'function') ? obtenerNombreMes(mes) : mes;
-                    if (mes > actual) label += ' (futuro)';
                     return '<option value="' + mes + '">' + label + '</option>';
                 }).join('');
                 dash.innerHTML = '<option value="">Mes actual</option>' + extra;
@@ -55852,6 +56779,15 @@ ${cfgApp('fnGarantiaAseo') ? `      <tr><td style="padding:0 20px 12px;">
             var visto = window.mesEnConsulta || actual;
             var est = textoEstadoMesModulo();
             window._sincronizandoMesModulo = true;
+            var faltaOpcion = Array.prototype.some.call(document.querySelectorAll('.select-mes-modulo'), function (sel) {
+                if (!sel.querySelector('option[value="' + visto + '"]')) return true;
+                var tab = sel.closest ? sel.closest('.tab-content') : null;
+                var permitidos = mesesFuturosConRegistros(MODULOS_MES_POR_TAB[tab ? tab.id : ''] || []);
+                return Array.prototype.some.call(sel.options, function (o) {
+                    return esMesFuturo(o.value) && o.value !== visto && permitidos.indexOf(o.value) === -1;
+                });
+            });
+            if (faltaOpcion) { rellenarOpcionesMesesModulo(); return; }
             document.querySelectorAll('.select-mes-modulo').forEach(function (sel) {
                 if (sel.value !== visto && sel.querySelector('option[value="' + visto + '"]')) sel.value = visto;
             });
@@ -55934,9 +56870,6 @@ ${cfgApp('fnGarantiaAseo') ? `      <tr><td style="padding:0 20px 12px;">
             }
             if (typeof window.cargarMesConsulta === 'function') {
                 await window.cargarMesConsulta();
-            }
-            if (Array.prototype.some.call(document.querySelectorAll('.select-mes-modulo'), function (sel) { return !sel.querySelector('option[value="' + mes + '"]'); })) {
-                rellenarOpcionesMesesModulo();
             }
         }
 
@@ -58862,7 +59795,7 @@ ${cfgApp('fnGarantiaAseo') ? `      <tr><td style="padding:0 20px 12px;">
             }
 
             function mostrarModalSeleccionPropuestasComite(candidatos, textoInicial) {
-                return new Promise(function (resolve) {
+                return ArturoCarga.esperarUsuario(new Promise(function (resolve) {
                     var saludoValor = (textoInicial && textoInicial.saludo) || 'Estimado/a,';
                     var introValor = (textoInicial && textoInicial.cuerpo) || 'Junto con saludar, se informan los requerimientos seleccionados para su revisión.';
                     var modal = document.createElement('div');
@@ -58944,7 +59877,7 @@ ${cfgApp('fnGarantiaAseo') ? `      <tr><td style="padding:0 20px 12px;">
                         }
                         resolve();
                     });
-                });
+                }));
             }
 
             window.enviarCorreoPropuestasSeleccionComite = async function () {
@@ -59867,7 +60800,7 @@ ${cfgApp('fnGarantiaAseo') ? `      <tr><td style="padding:0 20px 12px;">
                 if (esMesFuturo(mes)) {
                     window._ocupacionMovimientosVista = movimientosGuardados;
                     pintarTablaRegistroOcupacion();
-                    if (nota) nota.textContent = 'Mes futuro: el registro de ocupación se actualizará con el censo en vivo cuando comience este mes.';
+                    if (nota) nota.textContent = 'El registro de ocupación se actualizará con el censo en vivo cuando comience este mes.';
                     return;
                 }
 
@@ -70341,7 +71274,9 @@ ${cfgApp('fnGarantiaAseo') ? `      <tr><td style="padding:0 20px 12px;">
             // Buscar meses en Firestore
             if (firebaseInitialized && db) {
                 try {
+                    const inicioScan = Date.now();
                     const snapshot = await db.collection('comunidad').get();
+                    actualizarMesesFuturosDesdeSnapshot(snapshot, inicioScan);
                     snapshot.forEach(doc => {
                         const key = doc.id;
                         // Buscar meses activos
@@ -70390,7 +71325,9 @@ ${cfgApp('fnGarantiaAseo') ? `      <tr><td style="padding:0 20px 12px;">
             }
             
             // Ordenar meses (más reciente primero) y devolver
-            return Array.from(meses).sort((a, b) => b.localeCompare(a));
+            return Array.from(meses).filter(function (m) {
+                return !esMesFuturo(m) || mesesFuturosConRegistros().indexOf(m) !== -1;
+            }).sort((a, b) => b.localeCompare(a));
         }
         
         // ============================================
