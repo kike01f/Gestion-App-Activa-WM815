@@ -16906,24 +16906,46 @@
                 console.log('📦 Datos completos a enviar:', JSON.stringify(mailDataLog, null, 2));
                 console.log('==========================================');
 
-                const docRef = await dbEnvio.collection("mail").add(mailData);
-                
-                // Verificar que los adjuntos se guardaron correctamente
-                const docVerificado = await docRef.get();
-                const datosGuardados = docVerificado.data();
-                const adjGuardados = datosGuardados.message && datosGuardados.message.attachments;
-                if (Array.isArray(adjGuardados) && adjGuardados.length > 0) {
-                    console.log('✅ Adjuntos guardados en Firestore:', adjGuardados.length);
-                    adjGuardados.forEach((adj, idx) => {
-                        console.log(`  ✅ Adjunto ${idx + 1} guardado:`, {
-                            filename: adj.filename,
-                            contentType: adj.contentType,
-                            encoding: adj.encoding || 'no especificado',
-                            tamañoContent: adj.content ? adj.content.length : 0
+                let docRef;
+                if (opciones && opciones.mailDocId) {
+                    // Id fijo por trabajo de la cola: un reintento no duplica el correo.
+                    docRef = dbEnvio.collection("mail").doc(String(opciones.mailDocId));
+                    try {
+                        await dbEnvio.runTransaction(async function (tx) {
+                            const previo = await tx.get(docRef);
+                            if (previo.exists) return;
+                            tx.set(docRef, mailData);
                         });
-                    });
-                } else if (mailData.message.attachments && mailData.message.attachments.length) {
-                    console.error('❌ ADJUNTOS NO SE GUARDARON EN FIRESTORE');
+                    } catch (eIdem) {
+                        if (!eIdem || eIdem.code !== 'permission-denied') throw eIdem;
+                        docRef = await dbEnvio.collection("mail").add(mailData);
+                    }
+                } else {
+                    docRef = await dbEnvio.collection("mail").add(mailData);
+                }
+
+                // Verificar que los adjuntos se guardaron correctamente
+                if (mailData.message.attachments && mailData.message.attachments.length) {
+                    try {
+                        const docVerificado = await docRef.get();
+                        const datosGuardados = docVerificado.data() || {};
+                        const adjGuardados = datosGuardados.message && datosGuardados.message.attachments;
+                        if (Array.isArray(adjGuardados) && adjGuardados.length > 0) {
+                            console.log('✅ Adjuntos guardados en Firestore:', adjGuardados.length);
+                            adjGuardados.forEach((adj, idx) => {
+                                console.log(`  ✅ Adjunto ${idx + 1} guardado:`, {
+                                    filename: adj.filename,
+                                    contentType: adj.contentType,
+                                    encoding: adj.encoding || 'no especificado',
+                                    tamañoContent: adj.content ? adj.content.length : 0
+                                });
+                            });
+                        } else {
+                            console.error('❌ ADJUNTOS NO SE GUARDARON EN FIRESTORE');
+                        }
+                    } catch (eVerif) {
+                        console.warn('No se pudo verificar el correo guardado:', eVerif);
+                    }
                 }
                 
                 console.log('✅ Correo agregado a la cola de envío');
@@ -26473,7 +26495,7 @@ document.getElementById('chatForm').onsubmit = function (e) {
                     });
                     if (!dup) {
                         jobs.push(job);
-                        if (jobs.length > 80) jobs = jobs.slice(jobs.length - 80);
+                        jobs = compactarColaCorreo(jobs);
                     }
                     tx.set(ref, {
                         queue: jobs,
@@ -26506,9 +26528,39 @@ document.getElementById('chatForm').onsubmit = function (e) {
                 || htmlPropio.indexOf('Correo automático') >= 0;
         }
 
+        /* Los correos ya enviados solo conservan sus metadatos para no inflar el documento compartido. */
+        function compactarColaCorreo(jobs) {
+            var out = (jobs || []).map(function (j) {
+                if (!j || j.status !== 'sent' || (!j.html && !j.texto)) return j;
+                var c = Object.assign({}, j);
+                delete c.html;
+                delete c.texto;
+                return c;
+            });
+            var i = 0;
+            while (out.length > 80 && i < out.length) {
+                var st = out[i] && out[i].status;
+                if (!out[i] || st === 'sent' || st === 'error') out.splice(i, 1);
+                else i += 1;
+            }
+            return out;
+        }
+
+        function conLimiteColaCorreo(promesa, ms) {
+            var t;
+            return Promise.race([
+                promesa,
+                new Promise(function (_, rej) {
+                    t = setTimeout(function () { rej(new Error('Tiempo de espera agotado en la cola de correo')); }, ms);
+                })
+            ]).finally(function () { clearTimeout(t); });
+        }
+
         function jobColaCorreoEstaLibre(job, ahora) {
             if (!job) return false;
             var operativo = jobColaCorreoEsOperativo(job);
+            var espera = Date.parse(job.reintentoAt || '');
+            if (isFinite(espera) && ahora < espera) return false;
             if (job.status === 'pending') return true;
             if (job.status === 'html' && operativo) return true;
             if (job.status !== 'enviando') return false;
@@ -26555,35 +26607,45 @@ document.getElementById('chatForm').onsubmit = function (e) {
                 if (!snap || !snap.exists) return;
                 var data = snap.data() || {};
                 var cola = Array.isArray(data.queue) ? data.queue.slice() : [];
+                var aplicado = false;
                 for (var i = 0; i < cola.length; i++) {
-                    if (!cola[i] || cola[i].id !== jobId || cola[i].claimId !== claimId) continue;
+                    if (!cola[i] || cola[i].id !== jobId) continue;
+                    if (cola[i].claimId !== claimId && !(patch.status === 'sent' && cola[i].status !== 'sent')) break;
                     Object.keys(patch).forEach(function (k) { cola[i][k] = patch[k]; });
+                    aplicado = true;
                     break;
                 }
+                if (!aplicado) return;
                 tx.set(ref, {
-                    queue: cola,
+                    queue: compactarColaCorreo(cola),
                     updatedAt: firebase.firestore.FieldValue.serverTimestamp()
                 }, { merge: true });
             });
         }
 
         var _colaBienvenidaConserjeriaEnCurso = false;
+        var _colaBienvenidaConserjeriaOtraVez = false;
         async function procesarColaBienvenidaConserjeria() {
-            if (_colaBienvenidaConserjeriaEnCurso) return;
+            if (_colaBienvenidaConserjeriaEnCurso) {
+                _colaBienvenidaConserjeriaOtraVez = true;
+                return;
+            }
             if (typeof enviarCorreo !== 'function') return;
             var operador = null;
             try { operador = auth && auth.currentUser; } catch (eA) {}
             if (!operador) return;
             _colaBienvenidaConserjeriaEnCurso = true;
+            _colaBienvenidaConserjeriaOtraVez = false;
             try {
                 var ref = await obtenerRefWelcomeCompartido();
                 if (!ref || !ref.firestore || typeof ref.firestore.runTransaction !== 'function') return;
-                var jobs = await reclamarJobsColaCorreo(ref);
+                var jobs = await conLimiteColaCorreo(reclamarJobsColaCorreo(ref), 30000);
                 if (!jobs.length) return;
-                if (typeof obtenerConfigCorreosConsejeria === 'function') {
-                    try { await obtenerConfigCorreosConsejeria(); } catch (eCfgQ) {}
+                var hayBienvenida = jobs.some(function (j) { return j && !jobColaCorreoEsOperativo(j); });
+                if (hayBienvenida && typeof obtenerConfigCorreosConsejeria === 'function') {
+                    try { await conLimiteColaCorreo(obtenerConfigCorreosConsejeria(), 8000); } catch (eCfgQ) {}
                 }
-                var htmlBienvenida = typeof htmlCorreoBienvenidaNuevoResidente === 'function' ? htmlCorreoBienvenidaNuevoResidente() : '';
+                var htmlBienvenida = hayBienvenida && typeof htmlCorreoBienvenidaNuevoResidente === 'function' ? htmlCorreoBienvenidaNuevoResidente() : '';
                 var textoDefault = 'Estimado Residente, es un gusto darle la bienvenida de parte del equipo de administración a su nuevo hogar.';
                 var huellas = window._huellasBienvenidaCache;
                 var cambioHuellas = false;
@@ -26602,7 +26664,8 @@ document.getElementById('chatForm').onsubmit = function (e) {
                     var opciones = opcionesEnvioConCcConsejeria({
                         silencioso: true,
                         permitirSinLogin: false,
-                        aplicarCcoGlobal: esOperativo ? false : undefined
+                        aplicarCcoGlobal: esOperativo ? false : undefined,
+                        mailDocId: 'cola_' + String(job.id).replace(/[^A-Za-z0-9_-]/g, '_')
                     });
                     if (esOperativo) {
                         opciones.aplicarCcoGlobal = false;
@@ -26613,14 +26676,19 @@ document.getElementById('chatForm').onsubmit = function (e) {
                     if (bcc && ((Array.isArray(bcc) && bcc.length) || (typeof bcc === 'string' && bcc))) {
                         opciones.bcc = bcc;
                     }
-                    var resultado = await enviarCorreo(
-                        { nombre: 'Comunidad WM 815', correo: para },
-                        asunto,
-                        texto,
-                        html,
-                        null,
-                        opciones
-                    );
+                    var resultado;
+                    try {
+                        resultado = await conLimiteColaCorreo(enviarCorreo(
+                            { nombre: 'Comunidad WM 815', correo: para },
+                            asunto,
+                            texto,
+                            html,
+                            null,
+                            opciones
+                        ), 30000);
+                    } catch (eEnv) {
+                        resultado = { exito: false, error: (eEnv && eEnv.message) || String(eEnv) };
+                    }
                     var patch;
                     if (resultado && resultado.exito && resultado.docId) {
                         patch = {
@@ -26628,34 +26696,46 @@ document.getElementById('chatForm').onsubmit = function (e) {
                             sentAt: new Date().toISOString(),
                             mailId: resultado.docId
                         };
-                        if (!esOperativo) marcarHuellasBienvenidaEnviadas(job.huellas || [], resultado.docId, patch.sentAt);
-                        huellas = window._huellasBienvenidaCache || huellas;
-                        cambioHuellas = true;
+                        if (!esOperativo) {
+                            marcarHuellasBienvenidaEnviadas(job.huellas || [], resultado.docId, patch.sentAt);
+                            huellas = window._huellasBienvenidaCache || huellas;
+                            cambioHuellas = true;
+                        }
                         enviadosOk += 1;
                     } else if (resultado && resultado.reintentar) {
-                        patch = { status: job.statusPrevio || 'pending', claimId: '', claimedAt: '' };
+                        patch = { status: job.statusPrevio || 'pending', claimId: '', claimedAt: '', reintentoAt: new Date(Date.now() + 15000).toISOString() };
                     } else {
                         var intentos = (job.intentos || 0) + 1;
-                        patch = intentos >= 5
+                        patch = intentos >= 8
                             ? {
                                 status: 'error',
                                 intentos: intentos,
                                 error: (resultado && resultado.error) || 'error desconocido',
                                 failedAt: new Date().toISOString()
                             }
-                            : { status: job.statusPrevio || 'pending', intentos: intentos, claimId: '', claimedAt: '' };
+                            : {
+                                status: job.statusPrevio || 'pending',
+                                intentos: intentos,
+                                claimId: '',
+                                claimedAt: '',
+                                reintentoAt: new Date(Date.now() + Math.min(120000, 10000 * intentos)).toISOString()
+                            };
                     }
-                    await guardarEstadoJobColaCorreo(ref, job.id, job.claimId, patch);
+                    try {
+                        await conLimiteColaCorreo(guardarEstadoJobColaCorreo(ref, job.id, job.claimId, patch), 20000);
+                    } catch (eGuardar) {
+                        console.warn('[bienvenida] No se guardó el estado del correo en cola:', eGuardar);
+                    }
                 }
                 if (cambioHuellas) {
                     var mapaH = mapaHuellasBienvenidaParaGuardar(huellas);
-                    await ref.set({
+                    await conLimiteColaCorreo(ref.set({
                         huellas: mapaH,
                         updatedAt: firebase.firestore.FieldValue.serverTimestamp(),
                         origen: 'gestion-wm'
-                    }, { merge: true });
+                    }, { merge: true }), 20000);
                     guardarHuellasBienvenidaLocal(huellas);
-                    await guardarHuellasBienvenidaCloud(huellas);
+                    await conLimiteColaCorreo(guardarHuellasBienvenidaCloud(huellas), 20000);
                 }
                 if (enviadosOk && typeof mostrarToast === 'function') {
                     mostrarToast('Se enviaron ' + enviadosOk + ' correo(s) pedidos desde Conserjería.', 'success');
@@ -26664,16 +26744,60 @@ document.getElementById('chatForm').onsubmit = function (e) {
                 console.warn('[bienvenida] Cola Conserjería:', e);
             } finally {
                 _colaBienvenidaConserjeriaEnCurso = false;
+                if (_colaBienvenidaConserjeriaOtraVez) {
+                    _colaBienvenidaConserjeriaOtraVez = false;
+                    setTimeout(procesarColaBienvenidaConserjeria, 0);
+                }
             }
         }
 
         var _unsubColaBienvenidaConserjeria = null;
+        var _colaCorreoUltima = [];
+        var _colaCorreoVigilante = false;
+        function revisarColaCorreoPendiente(forzar) {
+            var operador = null;
+            try { operador = auth && auth.currentUser; } catch (eA) {}
+            if (!operador) return;
+            if (!_unsubColaBienvenidaConserjeria) {
+                iniciarEscuchaColaBienvenidaConserjeria();
+                return;
+            }
+            var ahora = Date.now();
+            var pendiente = (_colaCorreoUltima || []).some(function (j) { return jobColaCorreoEstaLibre(j, ahora); });
+            if (pendiente || forzar) procesarColaBienvenidaConserjeria();
+        }
+        function iniciarVigilanteColaCorreo() {
+            if (_colaCorreoVigilante) return;
+            _colaCorreoVigilante = true;
+            var n = 0;
+            function latido() {
+                n += 1;
+                // Cada 2 minutos se consulta la cola en el servidor por si el listener quedó detenido.
+                revisarColaCorreoPendiente(n % 8 === 0);
+            }
+            var reloj = null;
+            try {
+                var url = URL.createObjectURL(new Blob(['setInterval(function(){postMessage(1)},15000)'], { type: 'text/javascript' }));
+                reloj = new Worker(url);
+                reloj.onmessage = latido;
+                reloj.onerror = function () { reloj.terminate(); setInterval(latido, 15000); };
+            } catch (eW) {
+                setInterval(latido, 15000);
+            }
+            document.addEventListener('visibilitychange', function () {
+                if (!document.hidden) revisarColaCorreoPendiente(true);
+            });
+            window.addEventListener('online', function () { revisarColaCorreoPendiente(true); });
+        }
         async function iniciarEscuchaColaBienvenidaConserjeria() {
+            iniciarVigilanteColaCorreo();
             if (_unsubColaBienvenidaConserjeria) return;
             try {
                 var ref = await obtenerRefWelcomeCompartido();
+                if (_unsubColaBienvenidaConserjeria) return;
                 _unsubColaBienvenidaConserjeria = ref.onSnapshot(function (snap) {
                     var data = (snap && snap.exists) ? (snap.data() || {}) : {};
+                    _colaCorreoUltima = Array.isArray(data.queue) ? data.queue : [];
                     window._huellasBienvenidaCache = parseHuellasDesdeWelcomeDoc(data);
                     window._colaBienvenidaPendiente = colaPendienteDesdeWelcomeDoc(data);
                     fusionarRegistrosBienvenidaDesdeCola(data.queue);
@@ -26687,9 +26811,13 @@ document.getElementById('chatForm').onsubmit = function (e) {
                             procesadorCorreo: 'operativo-v2'
                         }, { merge: true }).catch(function () {});
                     }
-                    procesarColaBienvenidaConserjeria();
+                    var ahora = Date.now();
+                    if (_colaCorreoUltima.some(function (j) { return jobColaCorreoEstaLibre(j, ahora); })) {
+                        procesarColaBienvenidaConserjeria();
+                    }
                 }, function (err) {
                     console.warn('[bienvenida] listener estado compartido Conserjería:', err);
+                    _unsubColaBienvenidaConserjeria = null;
                 });
             } catch (e) {
                 console.warn('[bienvenida] No se pudo escuchar el estado compartido de Conserjería:', e);
