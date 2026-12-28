@@ -1396,6 +1396,46 @@
         #controlAsistencia.permisos-modulo-solo-lectura .asi-editar { display: none !important; }
         #controlAsistencia .empty-state { padding: 0.7rem 0.4rem; }
         #controlAsistencia .empty-state p { margin: 0; }
+        #controlAsistencia .asi-cal-wrap { display: grid; grid-template-columns: minmax(0, 26rem) minmax(0, 1fr); gap: 1rem; align-items: start; }
+        #controlAsistencia .asi-cal { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 0.25rem; }
+        #controlAsistencia .asi-cal-dow { text-align: center; font-size: 0.65rem; font-weight: 700; color: var(--gray-600); text-transform: uppercase; }
+        #controlAsistencia .asi-dia { appearance: none; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0.1rem; min-width: 0; min-height: 2.7rem; margin: 0; padding: 0.2rem; border-radius: 8px; border: 1px solid var(--border-color); background: var(--bg-secondary, var(--bg-primary)); color: var(--text-primary); font: inherit; font-size: 0.75rem; font-weight: 700; cursor: pointer; }
+        #controlAsistencia .asi-dia small { font-size: 0.6rem; font-weight: 700; color: #16a34a; line-height: 1; }
+        #controlAsistencia .asi-dia.con { background: rgba(22, 163, 74, 0.12); border-color: rgba(22, 163, 74, 0.4); }
+        #controlAsistencia .asi-dia.hoy { outline: 2px solid #3b82f6; outline-offset: -2px; }
+        #controlAsistencia .asi-dia.futuro { opacity: 0.45; }
+        #controlAsistencia .asi-dia.sel { background: #15803d; border-color: #15803d; color: #fff; }
+        #controlAsistencia .asi-dia.sel small { color: #fff; }
+        #controlAsistencia .asi-cal-det h4 { margin: 0 0 0.45rem; font-size: 0.85rem; }
+        #controlAsistencia .asi-cal-det ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 0.35rem; max-height: 19rem; overflow-y: auto; }
+        #controlAsistencia .asi-cal-det li { display: flex; align-items: center; gap: 0.55rem; padding: 0.35rem 0.45rem; border: 1px solid var(--border-color); border-radius: 8px; font-size: 0.78rem; }
+        #controlAsistencia .asi-cal-det li .asi-thumb { flex: 0 0 auto; width: 2.2rem; height: 2.2rem; }
+        #controlAsistencia .asi-cal-det p { margin: 0; font-size: 0.78rem; color: var(--gray-600); }
+        @media (max-width: 760px) { #controlAsistencia .asi-cal-wrap { grid-template-columns: 1fr; } }
+        #controlAsistencia .asi-dia { position: relative; }
+        #controlAsistencia .asi-dia.alerta::after { content: ''; position: absolute; top: 0.25rem; right: 0.25rem; width: 0.4rem; height: 0.4rem; border-radius: 50%; background: #f59e0b; }
+        #controlAsistencia .asi-dia.vacio { border-style: dashed; border-color: rgba(220, 38, 38, 0.55); }
+        #controlAsistencia .asi-cal-nav { display: flex; align-items: center; gap: 0.4rem; margin-bottom: 0.5rem; flex-wrap: wrap; }
+        #controlAsistencia .asi-cal-nav h3 { margin: 0; flex: 1 1 auto; }
+        #controlAsistencia .asi-leyenda { margin: 0.45rem 0 0; font-size: 0.68rem; color: var(--gray-600); }
+        #controlAsistencia .asi-alertas { display: flex; flex-direction: column; gap: 0.3rem; }
+        #controlAsistencia .asi-alerta { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem 0.6rem; padding: 0.4rem 0.6rem; border-radius: 8px; border: 1px solid var(--border-color); border-left: 4px solid #f59e0b; font-size: 0.78rem; }
+        #controlAsistencia .asi-alerta.alta { border-left-color: #dc2626; }
+        #controlAsistencia .asi-alerta.info { border-left-color: #3b82f6; }
+        #controlAsistencia .asi-alerta.ok { border-left-color: #16a34a; }
+        #controlAsistencia .asi-alerta > span { flex: 1 1 16rem; }
+        #controlAsistencia .asi-vivos { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-top: 0.55rem; }
+        #controlAsistencia .asi-vivo { display: inline-flex; align-items: center; gap: 0.35rem; padding: 0.25rem 0.6rem; border-radius: 999px; background: rgba(22, 163, 74, 0.12); border: 1px solid rgba(22, 163, 74, 0.4); font-size: 0.75rem; }
+        #controlAsistencia .asi-vivo::before { content: ''; width: 0.45rem; height: 0.45rem; border-radius: 50%; background: #16a34a; }
+        #controlAsistencia .asi-vivo.largo { background: rgba(245, 158, 11, 0.14); border-color: rgba(245, 158, 11, 0.5); }
+        #controlAsistencia .asi-vivo.largo::before { background: #f59e0b; }
+        #controlAsistencia .asi-barra { display: block; height: 0.3rem; margin-top: 0.2rem; min-width: 4rem; border-radius: 99px; background: rgba(148, 163, 184, 0.25); overflow: hidden; }
+        #controlAsistencia .asi-barra i { display: block; height: 100%; background: #16a34a; }
+        #controlAsistencia .asi-link { appearance: none; border: 0; background: none; padding: 0; margin: 0; font: inherit; font-weight: 700; color: inherit; text-decoration: underline; cursor: pointer; }
+        #controlAsistencia tr.asi-fila-alerta td { background: rgba(245, 158, 11, 0.08); }
+        #controlAsistencia .asi-tags { display: flex; flex-wrap: wrap; gap: 0.2rem; margin-top: 0.15rem; }
+        #controlAsistencia .asi-cab { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.4rem; margin-bottom: 0.5rem; }
+        #controlAsistencia .asi-cab h3 { margin: 0; }
         .bloc-dash-alerta { display: none; margin: 0 0 0.75rem; padding: 0.7rem 0.85rem; border-radius: 12px; border: 1px solid rgba(245,158,11,0.45); background: rgba(245,158,11,0.12); color: #fde68a; }
         .bloc-dash-alerta.is-on { display: block; }
         .bloc-dash-alerta h3 { margin: 0 0 0.35rem; font-size: 0.82rem; font-weight: 800; color: #fde68a; }
@@ -12766,6 +12806,37 @@ body.carga-bloqueada { overflow: hidden; }
             <section class="form-section">
                 <h3>Resumen</h3>
                 <div id="asiKpis" class="chk-turnos-kpis"></div>
+                <div id="asiVivos" class="asi-vivos"></div>
+            </section>
+            <section class="form-section">
+                <div class="asi-cab"><h3 id="asiAlertasTitulo">Alertas inteligentes</h3><button type="button" class="btn btn-secondary asi-btn" id="asiAlertasMas" hidden>Ver todas</button></div>
+                <div id="asiAlertas" class="asi-alertas"></div>
+            </section>
+            <section class="form-section">
+                <div class="asi-cal-nav">
+                    <h3 id="asiCalTitulo">Calendario de asistencia</h3>
+                    <button type="button" class="btn btn-secondary asi-btn" data-asi="mes" data-id="-1" aria-label="Mes anterior">‹</button>
+                    <button type="button" class="btn btn-secondary asi-btn" data-asi="mes" data-id="0">Hoy</button>
+                    <button type="button" class="btn btn-secondary asi-btn" data-asi="mes" data-id="1" aria-label="Mes siguiente">›</button>
+                </div>
+                <div class="asi-cal-wrap">
+                    <div>
+                        <div id="asiCal" class="asi-cal"></div>
+                        <p class="asi-leyenda">Verde: días con asistencia y cantidad de personas · Punto naranja: día con alertas · Borde rojo: día sin asistencia.</p>
+                    </div>
+                    <div id="asiCalDet" class="asi-cal-det" aria-live="polite"></div>
+                </div>
+            </section>
+            <section class="form-section">
+                <div class="asi-cab"><h3>Resumen por empleado</h3><button type="button" class="btn btn-secondary asi-btn" id="asiExportarResumen">Exportar resumen</button></div>
+                <div class="table-section" style="padding:0; box-shadow:none; border:none;">
+                    <div style="overflow-x:auto;">
+                        <table data-no-filtro="1">
+                            <thead><tr><th>Empleado</th><th>Días</th><th>Horas</th><th>Turno promedio</th><th>Entrada habitual</th><th>Puntualidad</th><th>Atrasos</th><th>Alertas</th><th title="Comparación de horas trabajadas con el mismo período del mes anterior">Vs. mes anterior</th></tr></thead>
+                            <tbody id="asiResumenTbody"></tbody>
+                        </table>
+                    </div>
+                </div>
             </section>
             <section class="form-section">
                 <h3>Historial</h3>
@@ -12775,6 +12846,10 @@ body.carga-bloqueada { overflow: hidden; }
                     <div class="form-group"><label for="asiFiltroTipo">Tipo</label>
                         <select id="asiFiltroTipo"><option value="">Todos</option><option value="entrada">Entrada</option><option value="salida">Salida</option></select>
                     </div>
+                    <div class="form-group"><label for="asiFiltroEstado">Estado</label>
+                        <select id="asiFiltroEstado"><option value="">Todos</option><option value="alerta">Con alertas</option><option value="atraso">Atrasos</option><option value="incompleto">Turnos incompletos</option><option value="correo">Correo con problemas</option><option value="obs">Con observación</option><option value="manual">Correcciones manuales</option></select>
+                    </div>
+                    <div class="form-group" style="flex:1 1 10rem;"><label for="asiFiltroBuscar">Buscar</label><input type="search" id="asiFiltroBuscar" placeholder="Nombre, fecha u observación" autocomplete="off"></div>
                     <button type="button" class="btn btn-secondary asi-btn" id="asiLimpiar">Limpiar</button>
                     <button type="button" class="btn btn-secondary asi-btn" id="asiExportar">Exportar CSV</button>
                 </div>
@@ -12789,23 +12864,27 @@ body.carga-bloqueada { overflow: hidden; }
             </section>
             <section class="form-section">
                 <h3>Personal</h3>
-                <form id="asiPersonalForm" class="chk-filtros asi-editar" novalidate>
-                    <div class="form-group" style="flex:1 1 11rem;"><label for="asiPNombre">Nombre</label><input type="text" id="asiPNombre" maxlength="80" list="asiPSugeridos" autocomplete="off"><datalist id="asiPSugeridos"></datalist></div>
+                <p style="margin:0 0 0.5rem;color:var(--gray-600);font-size:0.78rem;">Personal registrado en Administración → RRHH de Conserjería WM. Si no define un horario, el sistema lo aprende del historial de cada persona.</p>
+                <form id="asiPersonalForm" class="chk-filtros asi-editar" novalidate hidden>
+                    <div class="form-group" style="flex:1 1 11rem;"><label for="asiPNombre">Nombre</label><input type="text" id="asiPNombre" readonly></div>
                     <div class="form-group" style="flex:1 1 9rem;"><label for="asiPCargo">Cargo</label><input type="text" id="asiPCargo" maxlength="60" placeholder="Ej: Conserje"></div>
                     <div class="form-group" style="flex:1 1 13rem;"><label for="asiPCorreo">Correo del empleado</label><input type="email" id="asiPCorreo" maxlength="120" autocomplete="off"></div>
-                    <button type="submit" class="btn btn-primary asi-btn" id="asiPGuardar">Agregar</button>
-                    <button type="button" class="btn btn-secondary asi-btn" id="asiPCancelar" hidden>Cancelar</button>
+                    <div class="form-group"><label for="asiPEntrada">Hora de entrada</label><input type="time" id="asiPEntrada" title="Vacío: se calcula según su historial"></div>
+                    <div class="form-group"><label for="asiPJornada">Horas por turno</label><input type="number" id="asiPJornada" min="1" max="16" step="0.5" placeholder="Auto"></div>
+                    <button type="submit" class="btn btn-primary asi-btn" id="asiPGuardar">Guardar cambios</button>
+                    <button type="button" class="btn btn-secondary asi-btn" id="asiPCancelar">Cancelar</button>
                 </form>
                 <div class="table-section" style="padding:0; box-shadow:none; border:none;">
                     <div style="overflow-x:auto;">
                         <table data-no-filtro="1">
-                            <thead><tr><th>Nombre</th><th>Cargo</th><th>Correo</th><th>Estado</th><th>Última marca</th><th class="asi-editar"></th></tr></thead>
+                            <thead><tr><th>Nombre</th><th>Cargo</th><th>Correo</th><th>Horario</th><th>Estado</th><th>Última marca</th><th class="asi-editar"></th></tr></thead>
                             <tbody id="asiPersonalTbody"></tbody>
                         </table>
                     </div>
                 </div>
                 <form id="asiCfgForm" class="chk-filtros asi-editar" style="margin-top:0.8rem;" novalidate>
                     <div class="form-group" style="flex:1 1 18rem;"><label for="asiCorreoAdmin">Correo de administración</label><input type="text" id="asiCorreoAdmin" maxlength="240" placeholder="Uno o más correos separados por coma"></div>
+                    <div class="form-group"><label for="asiTolerancia">Tolerancia de atraso (min)</label><input type="number" id="asiTolerancia" min="0" max="120" step="1"></div>
                     <button type="submit" class="btn btn-primary asi-btn">Guardar</button>
                 </form>
             </section>
@@ -25258,8 +25337,8 @@ window.ARTURO_CARGA_CFG = {
             var COL_REG = 'pcsh_asistencia_registros';
             var COL_FOTO = 'pcsh_asistencia_fotos';
             var ADMIN_BASE = 'edificio.wm815@gmail.com';
-            var CORREO = { pendiente: 'Pendiente', enviado: 'Enviado', encolado: 'En cola', sin_correo: 'Sin correo', error: 'Error' };
-            var st = { ui: false, db: null, personal: [], regs: [], mes: '', unsubReg: null, editando: '', sugeridos: {}, carga: null, cargaMes: null };
+            var CORREO = { manual: 'Manual', pendiente: 'Pendiente', enviado: 'Enviado', encolado: 'En cola', sin_correo: 'Sin correo', error: 'Error' };
+            var st = { ui: false, db: null, personal: [], regs: [], mes: '', unsubReg: null, editando: '', datos: [], conserjes: [], rrhh: [], carga: null, cargaMes: null, vecinos: [], tolerancia: 10, correoAdmin: ADMIN_BASE, todasAlertas: false, an: null };
             function $(id) { return document.getElementById(id); }
             function esc(s) { return escaparHtmlModuloConserjeria(s); }
             function img(s) { return /^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(String(s || '')) ? s : ''; }
@@ -25276,12 +25355,39 @@ window.ARTURO_CARGA_CFG = {
             function vacio(n, txt) { return '<tr><td colspan="' + n + '" class="empty-state"><p>' + esc(txt) + '</p></td></tr>'; }
             function error(e, base) { console.warn('[asistencia]', e); mostrarToast(base, 'error'); }
 
+            function clave(n) { return String(n || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, ''); }
+            function armarPersonal() {
+                var mapa = {}, orden = [];
+                function sumar(nombre, cargo, rrhhId, esConserje) {
+                    nombre = String(nombre || '').trim().replace(/\s+/g, ' ');
+                    var k = clave(nombre);
+                    if (!k) return;
+                    if (!mapa[k]) { mapa[k] = { nombre: nombre, cargoBase: '', rrhhId: '' }; orden.push(k); }
+                    if (esConserje) mapa[k].nombre = nombre;
+                    if (cargo && !mapa[k].cargoBase) mapa[k].cargoBase = String(cargo).trim();
+                    if (rrhhId && !mapa[k].rrhhId) mapa[k].rrhhId = String(rrhhId);
+                }
+                st.rrhh.forEach(function (x) { if (x) sumar(x.name, x.cargo, x.id); });
+                st.conserjes.forEach(function (n) { sumar(n, 'Conserje', '', true); });
+                var porClave = {}, porRrhh = {};
+                st.datos.forEach(function (d) { porClave[clave(d.nombre)] = d; if (d.rrhhId) porRrhh[d.rrhhId] = d; });
+                st.personal = orden.map(function (k) {
+                    var m = mapa[k], d = porClave[k] || (m.rrhhId && porRrhh[m.rrhhId]) || {};
+                    return { id: d.id || 'p_' + k, nombre: m.nombre, rrhhId: m.rrhhId, cargoBase: m.cargoBase, cargo: d.cargo || m.cargoBase, correo: d.correo || '', activo: d.activo !== false, ultimaMarca: d.ultimaMarca, ultimaMarcaMs: d.ultimaMarcaMs, ultimaMarcaId: d.ultimaMarcaId, horaEntrada: d.horaEntrada || '', jornadaHoras: Number(d.jornadaHoras) || 0 };
+                }).sort(function (a, b) { return a.nombre.localeCompare(b.nombre, 'es'); });
+            }
             function escucharMes() {
                 var mes = $('asiFiltroMes').value || hoy().slice(0, 7);
                 if (st.unsubReg && st.mes === mes) { pintar(); return st.cargaMes; }
                 if (st.unsubReg) st.unsubReg();
                 st.mes = mes;
+                st.dia = '';
+                st.diaFijo = false;
                 st.regs = [];
+                st.vecinos = [];
+                st.an = null;
+                cargarVecinos(mes);
+                pintarCalendario();
                 $('asiTbody').innerHTML = vacio(10, 'Cargando asistencia…');
                 st.cargaMes = new Promise(function (ok) {
                     st.unsubReg = st.db.collection(COL_REG).where('mes', '==', mes).onSnapshot(function (snap) {
@@ -25297,56 +25403,352 @@ window.ARTURO_CARGA_CFG = {
                 });
                 return st.cargaMes;
             }
+            function moverMes(mes, n) {
+                var d = new Date(Number(mes.slice(0, 4)), Number(mes.slice(5, 7)) - 1 + n, 1);
+                return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0');
+            }
+            function cargarVecinos(mes) {
+                var meses = [moverMes(mes, -1)];
+                if (mes < hoy().slice(0, 7)) meses.push(moverMes(mes, 1));
+                return Promise.all(meses.map(function (m) {
+                    return st.db.collection(COL_REG).where('mes', '==', m).get().then(function (s) { return lista(s).filter(function (r) { return r.mes === m; }); }).catch(function () { return []; });
+                })).then(function (res) {
+                    if (st.mes !== mes) return;
+                    st.vecinos = [].concat.apply([], res);
+                    pintar();
+                });
+            }
+            function norm(s) { return String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase(); }
+            function correoMal(r) {
+                var pend = (r.correoAdminEstado === 'pendiente' || r.correoEmpleadoEstado === 'pendiente') && Date.now() - (Number(r.ms) || 0) > 3 * 60000;
+                return pend || r.correoAdminEstado === 'error' || r.correoEmpleadoEstado === 'error';
+            }
             function filtrados() {
-                var e = $('asiFiltroEmp').value, t = $('asiFiltroTipo').value;
-                return st.regs.filter(function (r) { return (!e || r.personalId === e) && (!t || r.tipo === t); });
+                var e = $('asiFiltroEmp').value, t = $('asiFiltroTipo').value, est = $('asiFiltroEstado').value;
+                var q = norm($('asiFiltroBuscar').value).split(/\s+/).filter(Boolean);
+                var an = st.an || analizar();
+                return st.regs.filter(function (r) {
+                    if (e && r.personalId !== e) return false;
+                    if (t && r.tipo !== t) return false;
+                    var tags = an.tags[r.id] || [];
+                    if (est === 'alerta' && !tags.length && !correoMal(r)) return false;
+                    if (est === 'atraso' && !tags.some(function (x) { return x.k === 'atraso'; })) return false;
+                    if (est === 'incompleto' && !tags.some(function (x) { return x.k === 'incompleto'; })) return false;
+                    if (est === 'correo' && !correoMal(r) && r.correoEmpleadoEstado !== 'sin_correo') return false;
+                    if (est === 'obs' && !r.observacion) return false;
+                    if (est === 'manual' && !r.manual) return false;
+                    if (q.length) {
+                        var txt = norm([r.nombre, r.cargo, fechaVis(r.fecha), r.hora, tipoTxt(r.tipo), r.observacion, tags.map(function (x) { return x.txt; }).join(' ')].join(' '));
+                        if (!q.every(function (w) { return txt.indexOf(w) >= 0; })) return false;
+                    }
+                    return true;
+                });
             }
             function badgeCorreo(est) {
                 var c = est === 'enviado' || est === 'encolado' ? 'ok' : est === 'error' ? 'incidencia' : est === 'sin_correo' ? 'observaciones' : 'neutro';
                 return '<span class="chk-est ' + c + '">' + esc(CORREO[est] || 'Pendiente') + '</span>';
             }
+            function minDia(h) { var p = String(h || '').split(':'); return p.length >= 2 ? Number(p[0]) * 60 + Number(p[1]) : NaN; }
+            function hhmm(m) { m = ((Math.round(m) % 1440) + 1440) % 1440; return String(Math.floor(m / 60)).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0'); }
+            function difMin(a, b) { var d = ((a - b) % 1440 + 1440) % 1440; return d > 720 ? d - 1440 : d; }
+            function mediana(arr) { if (!arr.length) return NaN; var s = arr.slice().sort(function (a, b) { return a - b; }); var i = Math.floor(s.length / 2); return s.length % 2 ? s[i] : (s[i - 1] + s[i]) / 2; }
+            function medianaHora(arr, ref) { return ref + mediana(arr.map(function (x) { return difMin(x, ref); })); }
+            function horaSantiago(ms) { return new Date(ms).toLocaleTimeString('es-CL', { timeZone: 'America/Santiago', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }); }
+            function armarTurnos(regs) {
+                var turnos = [], abiertos = {}, ultimo = {};
+                regs.slice().sort(function (a, b) { return (Number(a.ms) || 0) - (Number(b.ms) || 0); }).forEach(function (r) {
+                    var pid = r.personalId || r.nombre;
+                    var ab = abiertos[pid];
+                    if (r.tipo === 'salida' && ab && (Number(r.ms) - Number(ab.entrada.ms)) < 20 * 3600000 && (r.duracionMin != null || r.manual)) {
+                        ab.salida = r;
+                        ab.min = Math.round((Number(r.ms) - Number(ab.entrada.ms)) / 60000);
+                        delete abiertos[pid];
+                    } else {
+                        if (ab) { ab.siguiente = r; delete abiertos[pid]; }
+                        var t = { pid: pid, nombre: r.nombre, cargo: r.cargo, fecha: r.fecha, entrada: r.tipo === 'salida' ? null : r, salida: r.tipo === 'salida' ? r : null, min: null, tags: [], previo: ultimo[pid] || null };
+                        turnos.push(t);
+                        if (t.entrada) abiertos[pid] = t;
+                        ultimo[pid] = t;
+                    }
+                });
+                return turnos;
+            }
+            function analizar() {
+                var ahora = Date.now();
+                var todos = armarTurnos(st.vecinos.concat(st.regs));
+                var porPid = {};
+                todos.forEach(function (t) { (porPid[t.pid] = porPid[t.pid] || []).push(t); });
+                var perfiles = {};
+                Object.keys(porPid).forEach(function (pid) {
+                    var l = porPid[pid], p = emp(pid) || {};
+                    var entradas = l.filter(function (t) { return t.entrada; }).map(function (t) { return { id: t.entrada.id, m: minDia(t.entrada.hora) }; }).filter(function (x) { return isFinite(x.m); });
+                    var durs = l.filter(function (t) { return t.min != null && t.min >= 30; }).map(function (t) { return t.min; });
+                    var habitual = NaN;
+                    if (entradas.length) {
+                        var mejor = entradas[0].m, nMax = -1;
+                        entradas.forEach(function (x) { var n = entradas.filter(function (y) { return Math.abs(difMin(y.m, x.m)) <= 90; }).length; if (n > nMax) { nMax = n; mejor = x.m; } });
+                        habitual = medianaHora(entradas.filter(function (y) { return Math.abs(difMin(y.m, mejor)) <= 90; }).map(function (y) { return y.m; }), mejor);
+                    }
+                    perfiles[pid] = {
+                        fijo: p.horaEntrada ? minDia(p.horaEntrada) : NaN,
+                        habitual: habitual,
+                        entradas: entradas,
+                        jornada: p.jornadaHoras ? p.jornadaHoras * 60 : (durs.length >= 3 ? mediana(durs) : NaN),
+                        jornadaFija: !!p.jornadaHoras
+                    };
+                });
+                var mesAnt = moverMes(st.mes || hoy().slice(0, 7), -1);
+                var an = { turnos: [], dias: {}, tags: {}, alertas: [], resumen: {}, perfiles: perfiles, ant: {} };
+                function tag(t, k, txt, nivel, detalle) {
+                    var x = { k: k, txt: txt, nivel: nivel };
+                    t.tags.push(x);
+                    var dest = (k === 'corto' || k === 'largo') ? t.salida : (t.entrada || t.salida);
+                    (an.tags[dest.id] = an.tags[dest.id] || []).push(x);
+                    an.alertas.push({ nivel: nivel, txt: t.nombre + ' · ' + fechaVis(t.fecha) + ': ' + detalle, fecha: t.fecha, pid: t.pid, ms: Number((t.entrada || t.salida).ms) || 0, cerrar: k === 'incompleto' && t.entrada ? t.entrada.id : '' });
+                }
+                todos.forEach(function (t) {
+                    var mes = String(t.fecha || '').slice(0, 7);
+                    if (mes === mesAnt) {
+                        var corte = st.mes === hoy().slice(0, 7) ? hoy().slice(8) : '31';
+                        if (String(t.fecha).slice(8) <= corte) an.ant[t.pid] = (an.ant[t.pid] || 0) + (t.min || 0);
+                        return;
+                    }
+                    if (mes !== st.mes) return;
+                    var pf = perfiles[t.pid];
+                    an.turnos.push(t);
+                    (an.dias[t.fecha] = an.dias[t.fecha] || []).push(t);
+                    if (!t.entrada) {
+                        var cruzaMes = t.salida.duracionMin != null && String(t.fecha).slice(8) === '01';
+                        if (!cruzaMes) tag(t, 'incompleto', 'Sin entrada', 'alta', 'registró salida a las ' + t.salida.hora + ' sin una entrada previa.');
+                    } else {
+                        var trans = (ahora - Number(t.entrada.ms)) / 60000;
+                        var limite = isFinite(pf.jornada) ? Math.min(20 * 60, pf.jornada + 180) : 16 * 60;
+                        if (!t.salida) {
+                            if (t.siguiente || trans > limite) tag(t, 'incompleto', 'Sin salida', 'alta', 'entró a las ' + t.entrada.hora + ' y no registró salida.');
+                            else t.enCurso = trans;
+                        } else if (t.min < 30 || (isFinite(pf.jornada) && t.min < pf.jornada * 0.5)) {
+                            tag(t, 'corto', 'Turno corto', 'media', 'turno de solo ' + dur(t.min) + (isFinite(pf.jornada) ? ' (habitual ' + dur(pf.jornada) + ')' : '') + '.');
+                        } else if (isFinite(pf.jornada) ? t.min > pf.jornada + 120 : t.min > 14 * 60) {
+                            tag(t, 'largo', 'Turno largo', 'media', 'turno de ' + dur(t.min) + (isFinite(pf.jornada) ? ' (habitual ' + dur(pf.jornada) + ')' : '') + '.');
+                        }
+                        var m = minDia(t.entrada.hora), esperado = pf.fijo;
+                        if (!isFinite(esperado)) {
+                            var cerca = pf.entradas.filter(function (x) { return x.id !== t.entrada.id && Math.abs(difMin(x.m, m)) <= 150; }).map(function (x) { return x.m; });
+                            if (cerca.length >= 3) esperado = medianaHora(cerca, m);
+                        }
+                        if (isFinite(esperado)) {
+                            var atraso = Math.round(difMin(m, esperado));
+                            if (Math.abs(atraso) <= 240) {
+                                t.evaluado = true;
+                                if (atraso > st.tolerancia) { t.atraso = atraso; tag(t, 'atraso', 'Atraso ' + dur(atraso), atraso >= 60 ? 'alta' : 'media', 'llegó a las ' + t.entrada.hora + ', ' + dur(atraso) + ' después de las ' + hhmm(esperado) + '.'); }
+                            }
+                        }
+                        var pv = t.previo;
+                        if (pv && pv.salida && t.entrada && (Number(t.entrada.ms) - Number(pv.salida.ms)) < 8 * 3600000 && pv.min >= 240) {
+                            tag(t, 'descanso', 'Poco descanso', 'media', 'inició turno con solo ' + dur((Number(t.entrada.ms) - Number(pv.salida.ms)) / 60000) + ' de descanso.');
+                        }
+                    }
+                    var rs = an.resumen[t.pid] = an.resumen[t.pid] || { pid: t.pid, nombre: t.nombre, cargo: t.cargo, dias: {}, min: 0, cerrados: 0, evaluados: 0, atrasos: 0, minAtraso: 0, alertas: 0 };
+                    rs.dias[t.fecha] = 1;
+                    if (t.min != null) { rs.min += t.min; rs.cerrados++; }
+                    if (t.evaluado) rs.evaluados++;
+                    if (t.atraso) { rs.atrasos++; rs.minAtraso += t.atraso; }
+                    rs.alertas += t.tags.length;
+                });
+                Object.keys(an.resumen).forEach(function (pid) {
+                    var rs = an.resumen[pid];
+                    if (rs.atrasos >= 3 && rs.atrasos / rs.evaluados >= 0.3) an.alertas.push({ nivel: 'alta', txt: rs.nombre + ' acumula ' + rs.atrasos + ' atrasos en ' + rs.evaluados + ' turnos este mes (' + dur(rs.minAtraso) + ' en total).', pid: pid, ms: ahora, emp: pid });
+                });
+                st.regs.forEach(function (r) {
+                    if (correoMal(r)) an.alertas.push({ nivel: 'info', txt: r.nombre + ' · ' + fechaVis(r.fecha) + ' ' + r.hora + ': el correo de la marca no se envió.', fecha: r.fecha, pid: r.personalId, ms: Number(r.ms) || 0, reenviar: r.id });
+                });
+                an.vacios = [];
+                var fechas = Object.keys(an.dias).sort();
+                if (fechas.length) {
+                    var y = Number(st.mes.slice(0, 4)), mm = Number(st.mes.slice(5, 7)), total = new Date(y, mm, 0).getDate(), d = hoy();
+                    for (var n = Number(fechas[0].slice(8)) + 1; n <= total; n++) {
+                        var f = st.mes + '-' + String(n).padStart(2, '0');
+                        if (f >= d) break;
+                        if (!an.dias[f]) an.vacios.push(f);
+                    }
+                    if (an.vacios.length) an.alertas.push({ nivel: 'alta', txt: an.vacios.length + (an.vacios.length === 1 ? ' día' : ' días') + ' sin ninguna asistencia registrada: ' + an.vacios.slice(0, 8).map(function (f) { return Number(f.slice(8)); }).join(', ') + (an.vacios.length > 8 ? '…' : '') + '.', fecha: an.vacios[an.vacios.length - 1], ms: 0 });
+                }
+                var sinCorreo = st.personal.filter(function (p) { return p.activo && !p.correo; });
+                if (sinCorreo.length) an.alertas.push({ nivel: 'info', txt: 'Personal sin correo: ' + sinCorreo.map(function (p) { return p.nombre; }).join(', ') + '.', editar: sinCorreo[0].id, ms: 0 });
+                var peso = { alta: 0, media: 1, info: 2 };
+                an.alertas.sort(function (a, b) { return peso[a.nivel] - peso[b.nivel] || b.ms - a.ms; });
+                st.an = an;
+                return an;
+            }
+            function turnosPorDia() {
+                var an = st.an || analizar(), filtro = $('asiFiltroEmp').value, out = {};
+                Object.keys(an.dias).forEach(function (f) {
+                    var l = an.dias[f].filter(function (t) { return !filtro || t.pid === filtro; });
+                    if (l.length) out[f] = l;
+                });
+                return out;
+            }
+            function tagsHtml(tags) {
+                return tags && tags.length ? '<span class="asi-tags">' + tags.map(function (x) { return '<span class="chk-est ' + (x.nivel === 'alta' ? 'incidencia' : 'observaciones') + '">' + esc(x.txt) + '</span>'; }).join('') + '</span>' : '';
+            }
+            function personasDia(lista) {
+                var vistos = {};
+                (lista || []).forEach(function (t) { vistos[t.pid] = t.nombre; });
+                return Object.keys(vistos).map(function (k) { return vistos[k]; });
+            }
+            function pintarCalendario() {
+                var mes = st.mes || hoy().slice(0, 7);
+                var y = Number(mes.slice(0, 4)), m = Number(mes.slice(5, 7));
+                var total = new Date(y, m, 0).getDate();
+                var offset = (new Date(y, m - 1, 1).getDay() + 6) % 7;
+                var d = hoy();
+                var dias = turnosPorDia();
+                if (!st.diaFijo || !st.dia || st.dia.slice(0, 7) !== mes) {
+                    var conDatos = Object.keys(dias).sort();
+                    st.dia = d.slice(0, 7) === mes ? d : (conDatos[conDatos.length - 1] || mes + '-01');
+                }
+                var nombreMes = new Date(y, m - 1, 1).toLocaleDateString('es-CL', { month: 'long', year: 'numeric' });
+                $('asiCalTitulo').textContent = 'Calendario de asistencia · ' + nombreMes;
+                var html = ['Lu', 'Ma', 'Mi', 'Ju', 'Vi', 'Sá', 'Do'].map(function (x) { return '<span class="asi-cal-dow">' + x + '</span>'; }).join('');
+                for (var i = 0; i < offset; i++) html += '<span></span>';
+                for (var n = 1; n <= total; n++) {
+                    var f = mes + '-' + (n < 10 ? '0' : '') + n;
+                    var gente = personasDia(dias[f]);
+                    var conAlerta = (dias[f] || []).some(function (t) { return t.tags.length; });
+                    var sinNadie = !$('asiFiltroEmp').value && st.an && st.an.vacios.indexOf(f) >= 0;
+                    var cls = 'asi-dia' + (conAlerta ? ' alerta' : '') + (sinNadie ? ' vacio' : '') + (gente.length ? ' con' : '') + (f === d ? ' hoy' : '') + (f > d ? ' futuro' : '') + (f === st.dia ? ' sel' : '');
+                    var tip = fechaVis(f) + ': ' + (gente.length ? gente.join(', ') : 'sin asistencia');
+                    html += '<button type="button" class="' + cls + '" data-asi="dia" data-id="' + f + '" title="' + esc(tip) + '" aria-label="' + esc(tip) + '" aria-pressed="' + (f === st.dia) + '">' + n + (gente.length ? '<small>' + gente.length + '</small>' : '') + '</button>';
+                }
+                $('asiCal').innerHTML = html;
+                var turnos = dias[st.dia] || [];
+                var titulo = new Date(y, m - 1, Number(st.dia.slice(8))).toLocaleDateString('es-CL', { weekday: 'long', day: 'numeric', month: 'long' });
+                $('asiCalDet').innerHTML = '<h4>' + esc(titulo.charAt(0).toUpperCase() + titulo.slice(1)) + '</h4>' + (turnos.length ? '<ul>' + turnos.map(function (t) {
+                    var r = t.entrada || t.salida, mini = img(r.mini);
+                    var horario = (t.entrada ? 'Entrada ' + t.entrada.hora : 'Sin entrada registrada') + ' · ' +
+                        (t.salida ? 'Salida ' + t.salida.hora + (t.salida.fecha !== st.dia ? ' (' + fechaVis(t.salida.fecha).slice(0, 5) + ')' : '') + (t.salida.manual ? ' (manual)' : '') : (t.enCurso != null ? 'En turno hace ' + dur(t.enCurso) : 'Sin salida'));
+                    if (t.min != null) horario += ' · ' + dur(t.min);
+                    return '<li>' + (mini ? '<img class="asi-thumb" src="' + mini + '" alt="Ver foto de ' + esc(t.nombre) + '" data-asi="foto" data-id="' + esc(r.id) + '" tabindex="0" role="button">' : '') +
+                        '<div><strong>' + esc(t.nombre) + '</strong>' + (t.cargo ? ' <span class="asi-sub" style="display:inline;">· ' + esc(t.cargo) + '</span>' : '') + '<span class="asi-sub">' + esc(horario) + '</span>' + tagsHtml(t.tags) + '</div>' + (t.entrada && !t.salida && t.enCurso == null ? '<button type="button" class="btn btn-secondary asi-btn asi-editar" style="margin-left:auto;" data-asi="cerrar" data-id="' + esc(t.entrada.id) + '">Registrar salida</button>' : '') + '</li>';
+                }).join('') + '</ul>' : '<p>' + (st.dia > d ? 'Día aún no transcurrido.' : 'Nadie registró asistencia este día.') + '</p>');
+            }
+            function pintarVivos() {
+                var vivos = st.personal.filter(function (p) { return p.activo && enTurno(p); });
+                $('asiVivos').innerHTML = vivos.map(function (p) {
+                    var trans = (Date.now() - Number(p.ultimaMarcaMs)) / 60000;
+                    var pf = st.an && st.an.perfiles[p.id];
+                    var jor = p.jornadaHoras ? p.jornadaHoras * 60 : (pf ? pf.jornada : NaN);
+                    var largo = trans > (isFinite(jor) ? jor + 60 : 13 * 60);
+                    var fin = isFinite(jor) && !largo ? ' · salida estimada ' + horaSantiago(Number(p.ultimaMarcaMs) + jor * 60000) : '';
+                    return '<span class="asi-vivo' + (largo ? ' largo' : '') + '"><strong>' + esc(p.nombre) + '</strong> desde ' + esc(horaSantiago(Number(p.ultimaMarcaMs))) + ' · ' + esc(dur(trans)) + esc(fin) + '</span>';
+                }).join('');
+                $('asiVivos').hidden = !vivos.length;
+            }
+            function pintarAlertas() {
+                var filtro = $('asiFiltroEmp').value;
+                var l = st.an.alertas.filter(function (a) { return !filtro || a.pid === filtro || a.editar === filtro; });
+                $('asiAlertasTitulo').textContent = 'Alertas inteligentes' + (l.length ? ' (' + l.length + ')' : '');
+                $('asiAlertasMas').hidden = l.length <= 5;
+                $('asiAlertasMas').textContent = st.todasAlertas ? 'Ver menos' : 'Ver todas';
+                if (!l.length) { $('asiAlertas').innerHTML = '<div class="asi-alerta ok"><span>' + (st.regs.length ? 'Todo en orden. No se detectaron incidencias en este período.' : 'Aún no hay marcas para analizar en este mes.') + '</span></div>'; return; }
+                $('asiAlertas').innerHTML = (st.todasAlertas ? l : l.slice(0, 5)).map(function (a) {
+                    return '<div class="asi-alerta ' + a.nivel + '"><span>' + esc(a.txt) + '</span>' +
+                        (a.emp && !filtro ? '<button type="button" class="btn btn-secondary asi-btn" data-asi="emp" data-id="' + esc(a.emp) + '">Ver empleado</button>' : '') +
+                        (a.fecha ? '<button type="button" class="btn btn-secondary asi-btn" data-asi="irdia" data-id="' + esc(a.fecha) + '">Ver día</button>' : '') +
+                        (a.cerrar ? '<button type="button" class="btn btn-secondary asi-btn asi-editar" data-asi="cerrar" data-id="' + esc(a.cerrar) + '">Registrar salida</button>' : '') +
+                        (a.reenviar ? '<button type="button" class="btn btn-secondary asi-btn asi-editar" data-asi="reenviar" data-id="' + esc(a.reenviar) + '">Reenviar</button>' : '') +
+                        (a.editar ? '<button type="button" class="btn btn-secondary asi-btn asi-editar" data-asi="editar" data-id="' + esc(a.editar) + '">Completar</button>' : '') +
+                        '</div>';
+                }).join('');
+            }
+            function filasResumen() {
+                var an = st.an, filtro = $('asiFiltroEmp').value;
+                var l = Object.keys(an.resumen).map(function (k) { return an.resumen[k]; });
+                st.personal.forEach(function (p) {
+                    if (p.activo && !an.resumen[p.id]) l.push({ pid: p.id, nombre: p.nombre, cargo: p.cargo, dias: {}, min: 0, cerrados: 0, evaluados: 0, atrasos: 0, minAtraso: 0, alertas: 0 });
+                });
+                return l.filter(function (r) { return !filtro || r.pid === filtro; }).map(function (r) {
+                    var pf = an.perfiles[r.pid] || {}, p = emp(r.pid);
+                    var ent = p && p.horaEntrada ? p.horaEntrada : (isFinite(pf.habitual) ? hhmm(pf.habitual) : '');
+                    return Object.assign({}, r, {
+                        nDias: Object.keys(r.dias).length,
+                        prom: r.cerrados ? r.min / r.cerrados : 0,
+                        entrada: ent,
+                        punt: r.evaluados ? Math.round((1 - r.atrasos / r.evaluados) * 100) : null,
+                        ant: an.ant[r.pid] || 0
+                    });
+                }).sort(function (a, b) { return b.min - a.min || String(a.nombre).localeCompare(String(b.nombre), 'es'); });
+            }
+            function pintarResumen() {
+                var l = filasResumen();
+                var max = l.reduce(function (m, r) { return Math.max(m, r.min); }, 0) || 1;
+                $('asiResumenTbody').innerHTML = l.length ? l.map(function (r) {
+                    var dif = r.ant ? Math.round((r.min - r.ant) / r.ant * 100) : null;
+                    return '<tr><td><button type="button" class="asi-link" data-asi="emp" data-id="' + esc(r.pid) + '" title="Filtrar por este empleado">' + esc(r.nombre) + '</button>' + (r.cargo ? '<span class="asi-sub">' + esc(r.cargo) + '</span>' : '') + '</td>' +
+                        '<td>' + r.nDias + '</td>' +
+                        '<td>' + esc(dur(r.min)) + '<span class="asi-barra"><i style="width:' + Math.round(r.min / max * 100) + '%"></i></span></td>' +
+                        '<td>' + (r.prom ? esc(dur(r.prom)) : '—') + '</td>' +
+                        '<td>' + esc(r.entrada || '—') + '</td>' +
+                        '<td>' + (r.punt == null ? '—' : '<span class="chk-est ' + (r.punt >= 90 ? 'ok' : r.punt >= 75 ? 'observaciones' : 'incidencia') + '">' + r.punt + '%</span>') + '</td>' +
+                        '<td>' + r.atrasos + (r.minAtraso ? '<span class="asi-sub">' + esc(dur(r.minAtraso)) + ' en total</span>' : '') + '</td>' +
+                        '<td>' + (r.alertas ? '<span class="chk-est observaciones">' + r.alertas + '</span>' : '0') + '</td>' +
+                        '<td>' + (dif == null ? '—' : (dif > 0 ? '+' : '') + dif + '%') + '</td></tr>';
+                }).join('') : vacio(9, 'Sin datos para resumir.');
+            }
             function pintar() {
+                var an = analizar();
+                pintarCalendario();
+                pintarVivos();
+                pintarAlertas();
+                pintarResumen();
                 var l = filtrados();
                 var d = hoy();
                 var activos = st.personal.filter(function (p) { return p.activo !== false; });
-                var minutos = l.reduce(function (s, r) { return s + (Number(r.duracionMin) || 0); }, 0);
+                var filtro = $('asiFiltroEmp').value;
+                var turnos = an.turnos.filter(function (t) { return !filtro || t.pid === filtro; });
+                var minutos = turnos.reduce(function (s, t) { return s + (t.min || 0); }, 0);
+                var eval_ = turnos.filter(function (t) { return t.evaluado; });
+                var punt = eval_.length ? Math.round(eval_.filter(function (t) { return !t.atraso; }).length / eval_.length * 100) + '%' : '—';
+                var nAlertas = turnos.reduce(function (s, t) { return s + t.tags.length; }, 0);
                 var kpi = function (v, lbl, c) { return '<div class="chk-turnos-kpi ' + (c || '') + '"><div class="val">' + esc(v) + '</div><div class="lbl">' + esc(lbl) + '</div></div>'; };
                 $('asiKpis').innerHTML =
                     kpi(activos.filter(enTurno).length, 'En turno ahora', 'ok') +
-                    (st.mes === d.slice(0, 7) ? kpi(st.regs.filter(function (r) { return r.fecha === d; }).length, 'Marcas de hoy') : '') +
-                    kpi(l.length, 'Marcas del filtro') +
+                    (st.mes === d.slice(0, 7) ? kpi(personasDia(an.dias[d]).length, 'Asistieron hoy') : '') +
+                    kpi(turnos.length, 'Turnos del mes') +
                     kpi(dur(minutos), 'Tiempo trabajado') +
+                    kpi(punt, 'Puntualidad') +
+                    kpi(nAlertas, 'Incidencias', nAlertas ? 'warn' : 'ok') +
                     kpi(activos.length, 'Personal activo');
                 if (!l.length) { $('asiTbody').innerHTML = vacio(10, 'No hay marcas de asistencia para este filtro.'); return; }
                 $('asiTbody').innerHTML = l.map(function (r) {
-                    var m = img(r.mini);
-                    return '<tr><td>' + (m ? '<img class="asi-thumb" src="' + m + '" alt="Ver foto de ' + esc(r.nombre) + '" data-asi="foto" data-id="' + esc(r.id) + '" tabindex="0" role="button">' : '—') + '</td>' +
+                    var m = img(r.mini), tags = an.tags[r.id];
+                    return '<tr' + (tags ? ' class="asi-fila-alerta"' : '') + '><td>' + (m ? '<img class="asi-thumb" src="' + m + '" alt="Ver foto de ' + esc(r.nombre) + '" data-asi="foto" data-id="' + esc(r.id) + '" tabindex="0" role="button">' : (r.manual ? '<span class="chk-est neutro">Manual</span>' : '—')) + '</td>' +
                         '<td>' + esc(fechaVis(r.fecha)) + '</td><td><strong>' + esc(r.hora) + '</strong></td>' +
                         '<td>' + esc(r.nombre) + (r.cargo ? '<span class="asi-sub">' + esc(r.cargo) + '</span>' : '') + '</td>' +
-                        '<td><span class="chk-est ' + (r.tipo === 'salida' ? 'salida' : 'ok') + '">' + tipoTxt(r.tipo) + '</span></td>' +
+                        '<td><span class="chk-est ' + (r.tipo === 'salida' ? 'salida' : 'ok') + '">' + tipoTxt(r.tipo) + '</span>' + tagsHtml(tags) + '</td>' +
                         '<td>' + (r.duracionMin != null ? esc(dur(r.duracionMin)) : '—') + '</td>' +
                         '<td>' + badgeCorreo(r.correoAdminEstado) + '</td><td>' + badgeCorreo(r.correoEmpleadoEstado) + '</td>' +
                         '<td class="asi-obs">' + esc(r.observacion || '—') + '</td>' +
-                        '<td class="asi-editar"><button type="button" class="btn btn-secondary asi-btn" data-asi="borrar" data-id="' + esc(r.id) + '">Eliminar</button></td></tr>';
+                        '<td class="asi-editar">' + (correoMal(r) ? '<button type="button" class="btn btn-secondary asi-btn" data-asi="reenviar" data-id="' + esc(r.id) + '">Reenviar</button> ' : '') + '<button type="button" class="btn btn-secondary asi-btn" data-asi="borrar" data-id="' + esc(r.id) + '">Eliminar</button></td></tr>';
                 }).join('');
             }
             function pintarPersonal() {
+                armarPersonal();
                 var sel = $('asiFiltroEmp'), v = sel.value;
-                sel.innerHTML = '<option value="">Todos</option>' + st.personal.map(function (p) { return '<option value="' + esc(p.id) + '">' + esc(p.nombre) + '</option>'; }).join('');
+                var todos = st.personal.concat(st.datos.filter(function (d) { return d.nombre && !emp(d.id); }));
+                sel.innerHTML = '<option value="">Todos</option>' + todos.map(function (p) { return '<option value="' + esc(p.id) + '">' + esc(p.nombre) + '</option>'; }).join('');
                 sel.value = v;
                 if (sel.value !== v) sel.value = '';
-                var usados = {};
-                st.personal.forEach(function (p) { usados[String(p.nombre || '').toLowerCase()] = 1; });
-                $('asiPSugeridos').innerHTML = Object.keys(st.sugeridos).filter(function (n) { return !usados[n.toLowerCase()]; }).map(function (n) { return '<option value="' + esc(n) + '"></option>'; }).join('');
                 $('asiPersonalTbody').innerHTML = st.personal.length ? st.personal.map(function (p) {
                     var act = p.activo !== false;
                     var ult = p.ultimaMarcaMs ? tipoTxt(p.ultimaMarca) + ' · ' + new Date(Number(p.ultimaMarcaMs)).toLocaleString('es-CL', { timeZone: 'America/Santiago', day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit', hour12: false }) : '—';
-                    return '<tr><td>' + esc(p.nombre) + '</td><td>' + esc(p.cargo || '—') + '</td><td>' + esc(p.correo || '—') + '</td>' +
+                    return '<tr><td>' + esc(p.nombre) + '</td><td>' + esc(p.cargo || '—') + '</td><td>' + (p.correo ? esc(p.correo) : '<span class="chk-est observaciones">Sin correo</span>') + '</td>' +
+                        '<td>' + esc(p.horaEntrada || p.jornadaHoras ? (p.horaEntrada || 'Auto') + (p.jornadaHoras ? ' · ' + p.jornadaHoras + ' h' : '') : 'Automático') + '</td>' +
                         '<td><span class="chk-est ' + (act ? 'ok' : 'neutro') + '">' + (act ? (enTurno(p) ? 'En turno' : 'Activo') : 'Inactivo') + '</span></td>' +
                         '<td>' + esc(ult) + '</td>' +
                         '<td class="asi-editar"><button type="button" class="btn btn-secondary asi-btn" data-asi="editar" data-id="' + esc(p.id) + '">Editar</button> ' +
                         '<button type="button" class="btn btn-secondary asi-btn" data-asi="alternar" data-id="' + esc(p.id) + '">' + (act ? 'Desactivar' : 'Activar') + '</button></td></tr>';
-                }).join('') : vacio(6, 'Agregue al personal para que pueda marcar asistencia en Conserjería.');
+                }).join('') : vacio(7, 'Aún no hay personal registrado en Administración → RRHH de Conserjería WM.');
                 if (st.unsubReg) pintar();
             }
             async function verFoto(id) {
@@ -25369,7 +25771,7 @@ window.ARTURO_CARGA_CFG = {
                     b.delete(st.db.collection(COL_REG).doc(id));
                     b.delete(st.db.collection(COL_FOTO).doc(id));
                     await b.commit();
-                    var p = emp(r.personalId);
+                    var p = st.datos.filter(function (d) { return d.id === r.personalId; })[0];
                     if (p && p.ultimaMarcaId === id) {
                         var snap = await st.db.collection(COL_REG).where('personalId', '==', r.personalId).get();
                         var prev = lista(snap).filter(function (x) { return x.personalId === r.personalId && x.id !== id; }).sort(function (a, c) { return (Number(c.ms) || 0) - (Number(a.ms) || 0); })[0];
@@ -25381,26 +25783,25 @@ window.ARTURO_CARGA_CFG = {
             function editar(id) {
                 var p = id ? emp(id) : null;
                 st.editando = p ? p.id : '';
-                $('asiPNombre').value = p ? p.nombre || '' : '';
+                $('asiPersonalForm').hidden = !p;
+                $('asiPNombre').value = p ? p.nombre : '';
                 $('asiPCargo').value = p ? p.cargo || '' : '';
                 $('asiPCorreo').value = p ? p.correo || '' : '';
-                $('asiPGuardar').textContent = p ? 'Guardar cambios' : 'Agregar';
-                $('asiPCancelar').hidden = !p;
-                if (p) $('asiPNombre').focus();
+                $('asiPEntrada').value = p ? p.horaEntrada : '';
+                $('asiPJornada').value = p && p.jornadaHoras ? p.jornadaHoras : '';
+                if (p) $('asiPCorreo').focus();
             }
             async function guardarPersonal(ev) {
                 ev.preventDefault();
-                if (!st.db || !puedeEditar()) return;
-                var nombre = $('asiPNombre').value.trim().replace(/\s+/g, ' ');
+                var p = emp(st.editando);
+                if (!st.db || !p || !puedeEditar()) return;
                 var cargo = $('asiPCargo').value.trim();
                 var correo = $('asiPCorreo').value.trim();
-                if (!nombre) { mostrarToast('Ingrese el nombre del empleado.', 'warning'); return; }
-                if (!correoOk(correo)) { mostrarToast('Ingrese un correo válido para el empleado.', 'warning'); return; }
-                if (st.personal.some(function (p) { return p.id !== st.editando && String(p.nombre || '').toLowerCase() === nombre.toLowerCase(); })) { mostrarToast('Ya existe un empleado con ese nombre.', 'warning'); return; }
-                var datos = { nombre: nombre, cargo: cargo, correo: correo, actualizadoAt: new Date().toISOString() };
+                if (correo && !correoOk(correo)) { mostrarToast('Ingrese un correo válido para el empleado.', 'warning'); return; }
+                var jor = $('asiPJornada').value ? Number($('asiPJornada').value) : 0;
+                if (jor && (jor < 1 || jor > 16)) { mostrarToast('Las horas por turno deben estar entre 1 y 16.', 'warning'); return; }
                 try {
-                    if (st.editando) await st.db.collection(COL_PER).doc(st.editando).update(datos);
-                    else await st.db.collection(COL_PER).doc().set(Object.assign({ activo: true, creadoAt: datos.actualizadoAt }, datos));
+                    await st.db.collection(COL_PER).doc(p.id).set({ nombre: p.nombre, rrhhId: p.rrhhId || '', cargo: cargo === p.cargoBase ? '' : cargo, correo: correo, horaEntrada: $('asiPEntrada').value || '', jornadaHoras: jor, actualizadoAt: new Date().toISOString() }, { merge: true });
                     editar('');
                     mostrarToast('Empleado guardado.', 'success');
                 } catch (e) { error(e, 'No se pudo guardar el empleado.'); }
@@ -25410,27 +25811,123 @@ window.ARTURO_CARGA_CFG = {
                 if (!st.db || !puedeEditar()) return;
                 var l = $('asiCorreoAdmin').value.split(/[,;]/).map(function (x) { return x.trim(); }).filter(Boolean);
                 if (!l.length || !l.every(correoOk)) { mostrarToast('Ingrese un correo de administración válido.', 'warning'); return; }
+                var tol = Math.round(Number($('asiTolerancia').value));
+                if ($('asiTolerancia').value === '' || !isFinite(tol) || tol < 0 || tol > 120) { mostrarToast('La tolerancia debe estar entre 0 y 120 minutos.', 'warning'); return; }
                 try {
-                    await st.db.collection('pcsh_asistencia').doc('config').set({ correoAdmin: l.join(', '), actualizadoAt: new Date().toISOString() }, { merge: true });
-                    mostrarToast('Correo de administración guardado.', 'success');
-                } catch (e) { error(e, 'No se pudo guardar el correo.'); }
+                    await st.db.collection('pcsh_asistencia').doc('config').set({ correoAdmin: l.join(', '), toleranciaMin: tol, actualizadoAt: new Date().toISOString() }, { merge: true });
+                    mostrarToast('Configuración guardada.', 'success');
+                } catch (e) { error(e, 'No se pudo guardar la configuración.'); }
             }
-            function exportar() {
-                var l = filtrados();
-                if (!l.length) { mostrarToast('No hay marcas para exportar.', 'info'); return; }
+            function descargarCsv(filas, nombre) {
                 var celda = function (v) { var s = String(v == null ? '' : v); if (/^[=+\-@]/.test(s)) s = "'" + s; return '"' + s.replace(/"/g, '""') + '"'; };
-                var filas = [['Fecha', 'Hora', 'Empleado', 'Cargo', 'Marca', 'Minutos trabajados', 'Observación', 'Correo admin', 'Correo empleado']];
-                l.slice().reverse().forEach(function (r) {
-                    filas.push([fechaVis(r.fecha), r.hora, r.nombre, r.cargo, tipoTxt(r.tipo), r.duracionMin != null ? r.duracionMin : '', r.observacion, CORREO[r.correoAdminEstado] || '', CORREO[r.correoEmpleadoEstado] || '']);
-                });
                 var blob = new Blob(['\ufeff' + filas.map(function (f) { return f.map(celda).join(';'); }).join('\r\n')], { type: 'text/csv;charset=utf-8' });
                 var a = document.createElement('a');
                 a.href = URL.createObjectURL(blob);
-                a.download = 'asistencia-' + st.mes + '.csv';
+                a.download = nombre;
                 document.body.appendChild(a);
                 a.click();
                 a.remove();
                 setTimeout(function () { URL.revokeObjectURL(a.href); }, 1000);
+            }
+            function exportar() {
+                var l = filtrados();
+                if (!l.length) { mostrarToast('No hay marcas para exportar.', 'info'); return; }
+                var filas = [['Fecha', 'Hora', 'Empleado', 'Cargo', 'Marca', 'Minutos trabajados', 'Alertas', 'Observación', 'Correo admin', 'Correo empleado']];
+                l.slice().reverse().forEach(function (r) {
+                    filas.push([fechaVis(r.fecha), r.hora, r.nombre, r.cargo, tipoTxt(r.tipo), r.duracionMin != null ? r.duracionMin : '', (st.an.tags[r.id] || []).map(function (x) { return x.txt; }).join(', '), r.observacion, CORREO[r.correoAdminEstado] || '', CORREO[r.correoEmpleadoEstado] || '']);
+                });
+                descargarCsv(filas, 'asistencia-' + st.mes + '.csv');
+            }
+            function exportarResumen() {
+                var l = st.an ? filasResumen() : [];
+                if (!l.length) { mostrarToast('No hay datos para exportar.', 'info'); return; }
+                var filas = [['Empleado', 'Cargo', 'Días', 'Horas trabajadas', 'Turno promedio (h)', 'Entrada habitual', 'Puntualidad %', 'Atrasos', 'Minutos de atraso', 'Alertas']];
+                l.forEach(function (r) { filas.push([r.nombre, r.cargo, r.nDias, (r.min / 60).toFixed(2).replace('.', ','), (r.prom / 60).toFixed(2).replace('.', ','), r.entrada, r.punt == null ? '' : r.punt, r.atrasos, r.minAtraso, r.alertas]); });
+                descargarCsv(filas, 'asistencia-resumen-' + st.mes + '.csv');
+            }
+            function cerrarTurno(id) {
+                var r = reg(id);
+                if (!r || !puedeEditar()) return;
+                var t = st.an.turnos.filter(function (x) { return x.entrada && x.entrada.id === id; })[0];
+                if (!t || t.salida) return;
+                var pf = st.an.perfiles[t.pid] || {};
+                var tope = Math.min(Date.now(), t.siguiente ? Number(t.siguiente.ms) - 60000 : Infinity, Number(r.ms) + 20 * 3600000 - 60000);
+                var maxMin = Math.floor((tope - Number(r.ms)) / 60000);
+                if (maxMin < 1) { mostrarToast('No hay espacio de tiempo para registrar una salida.', 'warning'); return; }
+                var sug = Math.min(maxMin, Math.round(isFinite(pf.jornada) ? pf.jornada : 8 * 60));
+                mostrarModal('<p style="margin:0 0 0.6rem;font-size:0.85rem;">' + esc(r.nombre + ' entró el ' + fechaVis(r.fecha) + ' a las ' + r.hora + '. La salida quedará marcada como corrección manual.') + '</p>' +
+                    '<div class="form-group"><label for="asiCierreHora">Hora de salida</label><input type="time" id="asiCierreHora" value="' + esc(hhmm(minDia(r.hora) + sug)) + '"></div>' +
+                    '<div class="form-group"><label for="asiCierreMotivo">Motivo</label><input type="text" id="asiCierreMotivo" maxlength="120" value="Olvidó registrar la salida"></div>', 'Registrar salida', 'Guardar salida');
+                $('asiCierreHora').disabled = false;
+                $('asiCierreMotivo').disabled = false;
+                var btn = $('modalDinamicoBoton');
+                btn.onclick = async function () {
+                    var h = $('asiCierreHora').value, motivo = $('asiCierreMotivo').value.trim();
+                    if (!h || !motivo) { mostrarToast('Indique la hora y el motivo.', 'warning'); return; }
+                    var delta = (minDia(h) - minDia(r.hora) + 1440) % 1440;
+                    if (delta < 1 || delta > maxMin) { mostrarToast('La salida debe estar entre la entrada y las ' + horaSantiago(tope) + '.', 'warning'); return; }
+                    var ms = Number(r.ms) + delta * 60000;
+                    var fecha = obtenerFechaSantiago(new Date(ms));
+                    var ref = st.db.collection(COL_REG).doc('manual_' + r.id);
+                    btn.disabled = true;
+                    try {
+                        await st.db.runTransaction(async function (tx) {
+                            var refPer = st.db.collection(COL_PER).doc(r.personalId);
+                            var sp = await tx.get(refPer);
+                            var ya = await tx.get(ref);
+                            if (ya.exists) throw new Error('ya existe');
+                            tx.set(ref, { personalId: r.personalId, nombre: r.nombre, cargo: r.cargo || '', tipo: 'salida', ms: ms, iso: new Date(ms).toISOString(), fecha: fecha, hora: horaSantiago(ms), mes: fecha.slice(0, 7), mini: '', observacion: 'Corrección manual: ' + motivo, registradoPor: (auth && auth.currentUser && auth.currentUser.email) || 'Gestión', manual: true, entradaId: r.id, duracionMin: delta, correoAdminEstado: 'manual', correoEmpleadoEstado: 'manual', correoIntento: 0 });
+                            if (sp.exists && (sp.data() || {}).ultimaMarcaId === r.id) tx.update(refPer, { ultimaMarca: 'salida', ultimaMarcaMs: ms, ultimaMarcaId: ref.id });
+                        });
+                        cerrarModalDinamico();
+                        if (fecha.slice(0, 7) !== st.mes) cargarVecinos(st.mes);
+                        mostrarToast('Salida registrada.', 'success');
+                    } catch (e) { error(e, 'No se pudo registrar la salida.'); }
+                    btn.disabled = false;
+                };
+            }
+            async function reenviar(id) {
+                var r = reg(id);
+                if (!r || r.manual || !puedeEditar() || st.reenviando) return;
+                var falla = function (e) { return e === 'error' || e === 'pendiente'; };
+                var fA = falla(r.correoAdminEstado), fE = falla(r.correoEmpleadoEstado);
+                if (!fA && !fE) fA = fE = true;
+                var p = emp(r.personalId);
+                var correoEmp = (p && p.correo) || r.correoEmpleado || '';
+                var intento = (Number(r.correoIntento) || 0) + 1;
+                var tipo = tipoTxt(r.tipo);
+                var filas = [['Empleado', r.nombre], ['Cargo', r.cargo || '—'], ['Marca', tipo], ['Fecha', fechaVis(r.fecha)], ['Hora', r.hora]];
+                if (r.duracionMin != null) filas.push(['Tiempo trabajado', dur(r.duracionMin)]);
+                if (r.observacion) filas.push(['Observación', r.observacion]);
+                var jobs = [['admin', st.correoAdmin, 'Estimada Administración:'], ['empleado', correoEmp, 'Estimado/a ' + r.nombre + ':']].filter(function (j) { return j[1] && (j[0] === 'admin' ? fA : fE); }).map(function (j) {
+                    var msg = 'Se reenvía el registro de ' + tipo.toLowerCase() + ' de ' + r.nombre + ' en el Control de Asistencia del Edificio WM 815.';
+                    return { id: 'op_' + Date.now() + '_' + Math.random().toString(36).slice(2, 8), tipo: 'operativo', to: j[1], cc: '',
+                        asunto: 'Asistencia — ' + tipo + ' de ' + r.nombre + ' · ' + fechaVis(r.fecha) + ' ' + r.hora,
+                        texto: j[2] + '\n\n' + msg + '\n\n' + filas.map(function (f) { return f[0] + ': ' + f[1]; }).join('\n'),
+                        html: '<!DOCTYPE html><html lang="es"><body style="font-family:Arial,sans-serif;color:#1a1a1a;"><div style="max-width:560px;margin:0 auto;padding:20px;"><p style="font-size:11px;color:#666;text-transform:uppercase;">Correo automático</p><h2>Control de Asistencia · ' + esc(tipo) + '</h2><p>' + esc(j[2]) + '</p><p>' + esc(msg) + '</p><table style="width:100%;border-collapse:collapse;background:#f7f7f7;">' + filas.map(function (f) { return '<tr><td style="padding:8px;color:#666;">' + esc(f[0]) + '</td><td style="padding:8px;">' + esc(f[1]) + '</td></tr>'; }).join('') + '</table><p style="font-size:12px;color:#666;">Nota: este es un correo automático del Sistema de Gestión. No es necesario responder.</p></div></body></html>',
+                        createdAt: new Date().toISOString(), status: 'html', origen: 'conserjeria-asistencia', refId: r.id, fase: j[0] + '-r' + intento, fotoAsistencia: r.id };
+                });
+                var cambio = { correoIntento: intento };
+                if (fA) { cambio.correoAdmin = st.correoAdmin; cambio.correoAdminEstado = 'encolado'; }
+                if (fE) { cambio.correoEmpleado = correoEmp; cambio.correoEmpleadoEstado = correoEmp ? 'encolado' : 'sin_correo'; }
+                st.reenviando = true;
+                try {
+                    await st.db.collection(COL_REG).doc(id).update(cambio);
+                    var refQ = await obtenerRefWelcomeCompartido();
+                    await refQ.firestore.runTransaction(async function (tx) {
+                        var s = await tx.get(refQ);
+                        var cola = s.exists && Array.isArray((s.data() || {}).queue) ? s.data().queue.slice() : [];
+                        tx.set(refQ, { queue: compactarColaCorreo(cola.concat(jobs)), updatedAt: firebase.firestore.FieldValue.serverTimestamp() }, { merge: true });
+                    });
+                    mostrarToast('Correo reenviado.', 'success');
+                } catch (e) {
+                    var rev = {};
+                    if (fA) rev.correoAdminEstado = 'error';
+                    if (fE && correoEmp) rev.correoEmpleadoEstado = 'error';
+                    if (Object.keys(rev).length) st.db.collection(COL_REG).doc(id).update(rev).catch(function () {});
+                    error(e, 'No se pudieron reenviar los correos.');
+                }
+                st.reenviando = false;
             }
             function bind() {
                 if (st.ui) return;
@@ -25439,19 +25936,23 @@ window.ARTURO_CARGA_CFG = {
                 $('asiFiltroMes').addEventListener('change', function () { if (st.db) return escucharMes(); });
                 $('asiFiltroEmp').addEventListener('change', pintar);
                 $('asiFiltroTipo').addEventListener('change', pintar);
+                $('asiFiltroEstado').addEventListener('change', pintar);
+                $('asiFiltroBuscar').addEventListener('input', pintar);
+                $('asiExportarResumen').addEventListener('click', exportarResumen);
+                $('asiAlertasMas').addEventListener('click', function () { st.todasAlertas = !st.todasAlertas; pintarAlertas(); });
+                setInterval(function () { if (st.db && $('controlAsistencia').classList.contains('active')) pintarVivos(); }, 60000);
                 $('asiLimpiar').addEventListener('click', function () {
+                    st.diaFijo = false;
                     $('asiFiltroEmp').value = '';
                     $('asiFiltroTipo').value = '';
+                    $('asiFiltroEstado').value = '';
+                    $('asiFiltroBuscar').value = '';
                     $('asiFiltroMes').value = hoy().slice(0, 7);
                     if (st.db) return escucharMes();
                 });
                 $('asiExportar').addEventListener('click', exportar);
                 $('asiPersonalForm').addEventListener('submit', guardarPersonal);
                 $('asiPCancelar').addEventListener('click', function () { editar(''); });
-                $('asiPNombre').addEventListener('change', function () {
-                    var c = st.sugeridos[$('asiPNombre').value.trim()];
-                    if (c && !$('asiPCargo').value) $('asiPCargo').value = c;
-                });
                 $('asiCfgForm').addEventListener('submit', guardarCfg);
                 var raiz = $('controlAsistencia');
                 raiz.addEventListener('click', function (e) {
@@ -25459,12 +25960,26 @@ window.ARTURO_CARGA_CFG = {
                     if (!b) return;
                     var id = b.getAttribute('data-id'), acc = b.getAttribute('data-asi');
                     if (acc === 'foto') return verFoto(id);
+                    if (acc === 'dia') { st.dia = id; st.diaFijo = true; pintarCalendario(); return; }
+                    if (acc === 'irdia') { st.dia = id; st.diaFijo = true; pintarCalendario(); $('asiCal').scrollIntoView({ behavior: 'smooth', block: 'center' }); return; }
+                    if (acc === 'emp') { var se = $('asiFiltroEmp'); se.value = se.value === id ? '' : id; pintar(); return; }
+                    if (acc === 'mes') {
+                        var n = Number(id), actual = hoy().slice(0, 7);
+                        var nuevo = n ? moverMes(st.mes || actual, n) : actual;
+                        if (nuevo > actual) { mostrarToast('Aún no hay asistencia para meses futuros.', 'info'); return; }
+                        st.diaFijo = false;
+                        $('asiFiltroMes').value = nuevo;
+                        if (st.db) return escucharMes();
+                        return;
+                    }
                     if (!puedeEditar()) return;
                     if (acc === 'borrar') return borrar(id);
                     if (acc === 'editar') editar(id);
+                    if (acc === 'cerrar') cerrarTurno(id);
+                    if (acc === 'reenviar') return reenviar(id);
                     if (acc === 'alternar') {
                         var p = emp(id);
-                        if (p) return st.db.collection(COL_PER).doc(id).update({ activo: p.activo === false }).catch(function (er) { error(er, 'No se pudo actualizar el empleado.'); });
+                        if (p) return st.db.collection(COL_PER).doc(id).set({ nombre: p.nombre, rrhhId: p.rrhhId || '', activo: p.activo === false }, { merge: true }).catch(function (er) { error(er, 'No se pudo actualizar el empleado.'); });
                     }
                 });
                 raiz.addEventListener('keydown', function (e) {
@@ -25478,19 +25993,29 @@ window.ARTURO_CARGA_CFG = {
                         st.db = await obtenerDbConserjeriaOperativa();
                         st.carga = new Promise(function (ok) {
                             st.db.collection(COL_PER).onSnapshot(function (snap) {
-                                st.personal = lista(snap).sort(function (a, b) { return String(a.nombre || '').localeCompare(String(b.nombre || ''), 'es'); });
+                                st.datos = lista(snap);
                                 pintarPersonal();
                                 ok();
-                            }, function (e) { console.warn('[asistencia] personal', e); $('asiPersonalTbody').innerHTML = vacio(6, 'No se pudo leer el personal.'); ok(); });
+                            }, function (e) { console.warn('[asistencia] personal', e); $('asiPersonalTbody').innerHTML = vacio(7, 'No se pudo leer el personal.'); ok(); });
                         });
                         st.db.collection('pcsh_asistencia').doc('config').onSnapshot(function (snap) {
                             var inp = $('asiCorreoAdmin');
-                            if (document.activeElement !== inp) inp.value = (snap.exists && (snap.data() || {}).correoAdmin) || ADMIN_BASE;
+                            var cfg = snap.exists ? snap.data() || {} : {};
+                            st.correoAdmin = cfg.correoAdmin || ADMIN_BASE;
+                            st.tolerancia = cfg.toleranciaMin != null && isFinite(Number(cfg.toleranciaMin)) ? Number(cfg.toleranciaMin) : 10;
+                            if (document.activeElement !== inp) inp.value = st.correoAdmin;
+                            if (document.activeElement !== $('asiTolerancia')) $('asiTolerancia').value = st.tolerancia;
+                            if (st.unsubReg) pintar();
                         }, function (e) { console.warn('[asistencia] config', e); });
-                        obtenerDatos('personalEdificio').then(function (arr) {
-                            (Array.isArray(arr) ? arr : []).forEach(function (p) { if (p && p.nombre) st.sugeridos[String(p.nombre).trim()] = p.cargo || ''; });
+                        st.db.collection('conserjes').onSnapshot(function (snap) {
+                            st.conserjes = lista(snap).map(function (c) { return c.nombre || c.id; });
                             pintarPersonal();
-                        }).catch(function () {});
+                        }, function (e) { console.warn('[asistencia] conserjes', e); });
+                        st.db.collection('pcsh_settings').doc('global').onSnapshot(function (snap) {
+                            var m = snap.exists ? (snap.data() || {}).mirror || {} : {};
+                            try { var arr = JSON.parse(m.pcsh_demo_v1_staff_birthdays || '[]'); st.rrhh = Array.isArray(arr) ? arr : []; } catch (eJ) { st.rrhh = []; }
+                            pintarPersonal();
+                        }, function (e) { console.warn('[asistencia] rrhh', e); });
                     }
                     await Promise.all([st.carga, escucharMes()]);
                 } catch (e) {
