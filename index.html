@@ -1408,7 +1408,7 @@
         #controlAsistencia .asi-dia.sel small { color: #fff; }
         #controlAsistencia .asi-cal-det h4 { margin: 0 0 0.45rem; font-size: 0.85rem; }
         #controlAsistencia .asi-cal-det ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 0.35rem; max-height: 19rem; overflow-y: auto; }
-        #controlAsistencia .asi-cal-det li { display: flex; align-items: center; gap: 0.55rem; padding: 0.35rem 0.45rem; border: 1px solid var(--border-color); border-radius: 8px; font-size: 0.78rem; }
+        #controlAsistencia .asi-cal-det li { display: flex; flex-wrap: wrap; align-items: center; gap: 0.55rem; padding: 0.35rem 0.45rem; border: 1px solid var(--border-color); border-radius: 8px; font-size: 0.78rem; }
         #controlAsistencia .asi-cal-det li .asi-thumb { flex: 0 0 auto; width: 2.2rem; height: 2.2rem; }
         #controlAsistencia .asi-cal-det p { margin: 0; font-size: 0.78rem; color: var(--gray-600); }
         @media (max-width: 760px) { #controlAsistencia .asi-cal-wrap { grid-template-columns: 1fr; } }
@@ -1436,6 +1436,10 @@
         #controlAsistencia .asi-tags { display: flex; flex-wrap: wrap; gap: 0.2rem; margin-top: 0.15rem; }
         #controlAsistencia .asi-cab { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.4rem; margin-bottom: 0.5rem; }
         #controlAsistencia .asi-cab h3 { margin: 0; }
+        #controlAsistencia .asi-cab-acc { display: flex; flex-wrap: wrap; gap: 0.35rem; align-items: center; }
+        #controlAsistencia .form-section.asi-plegada .asi-cab { margin-bottom: 0; }
+        #controlAsistencia td.asi-editar { white-space: nowrap; }
+        #controlAsistencia .asi-chk { display: inline-block; margin-left: 0.25rem; }
         .bloc-dash-alerta { display: none; margin: 0 0 0.75rem; padding: 0.7rem 0.85rem; border-radius: 12px; border: 1px solid rgba(245,158,11,0.45); background: rgba(245,158,11,0.12); color: #fde68a; }
         .bloc-dash-alerta.is-on { display: block; }
         .bloc-dash-alerta h3 { margin: 0 0 0.35rem; font-size: 0.82rem; font-weight: 800; color: #fde68a; }
@@ -12802,6 +12806,7 @@ body.carga-bloqueada { overflow: hidden; }
             <header style="margin-bottom: 0.7rem;">
                 <h2 style="margin: 0; font-size: 1.35rem; font-weight: 700; color: var(--gray-900);">Control de Asistencia</h2>
                 <p style="margin: 0.25rem 0 0; color: var(--gray-600); font-size: 0.82rem; max-width: 42rem; line-height: 1.4;">Entradas y salidas del personal registradas con fotografía en Conserjería WM.</p>
+                <button type="button" class="btn btn-secondary asi-btn" id="asiTablasTodas" style="margin-top:0.5rem;">Ocultar tablas</button>
             </header>
             <section class="form-section">
                 <h3>Resumen</h3>
@@ -12827,9 +12832,9 @@ body.carga-bloqueada { overflow: hidden; }
                     <div id="asiCalDet" class="asi-cal-det" aria-live="polite"></div>
                 </div>
             </section>
-            <section class="form-section">
-                <div class="asi-cab"><h3>Resumen por empleado</h3><button type="button" class="btn btn-secondary asi-btn" id="asiExportarResumen">Exportar resumen</button></div>
-                <div class="table-section" style="padding:0; box-shadow:none; border:none;">
+            <section class="form-section" data-asi-tabla="resumen">
+                <div class="asi-cab"><h3>Resumen por empleado</h3><div class="asi-cab-acc"><button type="button" class="btn btn-secondary asi-btn" id="asiExportarResumen">Exportar resumen</button><button type="button" class="btn btn-secondary asi-btn" data-asi="tabla" data-id="resumen" aria-controls="asiTablaResumen">Ocultar</button></div></div>
+                <div class="table-section asi-cuerpo" id="asiTablaResumen" style="padding:0; box-shadow:none; border:none;">
                     <div style="overflow-x:auto;">
                         <table data-no-filtro="1">
                             <thead><tr><th>Empleado</th><th>Días</th><th>Horas</th><th>Turno promedio</th><th>Entrada habitual</th><th>Puntualidad</th><th>Atrasos</th><th>Alertas</th><th title="Comparación de horas trabajadas con el mismo período del mes anterior">Vs. mes anterior</th></tr></thead>
@@ -12838,8 +12843,9 @@ body.carga-bloqueada { overflow: hidden; }
                     </div>
                 </div>
             </section>
-            <section class="form-section">
-                <h3>Historial</h3>
+            <section class="form-section" data-asi-tabla="historial">
+                <div class="asi-cab"><h3>Historial</h3><div class="asi-cab-acc"><button type="button" class="btn btn-secondary asi-btn" data-asi="tabla" data-id="historial" aria-controls="asiTablaHistorial">Ocultar</button></div></div>
+                <div class="asi-cuerpo" id="asiTablaHistorial">
                 <div class="chk-filtros" id="asiFiltros">
                     <div class="form-group"><label for="asiFiltroMes">Mes</label><input type="month" id="asiFiltroMes"></div>
                     <div class="form-group" style="flex:1 1 12rem;"><label for="asiFiltroEmp">Empleado</label><select id="asiFiltroEmp"><option value="">Todos</option></select></div>
@@ -12847,7 +12853,7 @@ body.carga-bloqueada { overflow: hidden; }
                         <select id="asiFiltroTipo"><option value="">Todos</option><option value="entrada">Entrada</option><option value="salida">Salida</option></select>
                     </div>
                     <div class="form-group"><label for="asiFiltroEstado">Estado</label>
-                        <select id="asiFiltroEstado"><option value="">Todos</option><option value="alerta">Con alertas</option><option value="atraso">Atrasos</option><option value="incompleto">Turnos incompletos</option><option value="correo">Correo con problemas</option><option value="obs">Con observación</option><option value="manual">Correcciones manuales</option></select>
+                        <select id="asiFiltroEstado"><option value="">Todos</option><option value="alerta">Con alertas</option><option value="atraso">Atrasos</option><option value="incompleto">Turnos incompletos</option><option value="correo">Correo con problemas</option><option value="obs">Con observación</option><option value="manual">Correcciones manuales</option><option value="editada">Horas editadas</option></select>
                     </div>
                     <div class="form-group" style="flex:1 1 10rem;"><label for="asiFiltroBuscar">Buscar</label><input type="search" id="asiFiltroBuscar" placeholder="Nombre, fecha u observación" autocomplete="off"></div>
                     <button type="button" class="btn btn-secondary asi-btn" id="asiLimpiar">Limpiar</button>
@@ -12861,9 +12867,11 @@ body.carga-bloqueada { overflow: hidden; }
                         </table>
                     </div>
                 </div>
+                </div>
             </section>
-            <section class="form-section">
-                <h3>Personal</h3>
+            <section class="form-section" data-asi-tabla="personal">
+                <div class="asi-cab"><h3>Personal</h3><div class="asi-cab-acc"><button type="button" class="btn btn-secondary asi-btn" data-asi="tabla" data-id="personal" aria-controls="asiTablaPersonal">Ocultar</button></div></div>
+                <div class="asi-cuerpo" id="asiTablaPersonal">
                 <p style="margin:0 0 0.5rem;color:var(--gray-600);font-size:0.78rem;">Personal registrado en Administración → RRHH de Conserjería WM. Si no define un horario, el sistema lo aprende del historial de cada persona.</p>
                 <form id="asiPersonalForm" class="chk-filtros asi-editar" novalidate hidden>
                     <div class="form-group" style="flex:1 1 11rem;"><label for="asiPNombre">Nombre</label><input type="text" id="asiPNombre" readonly></div>
@@ -12887,6 +12895,7 @@ body.carga-bloqueada { overflow: hidden; }
                     <div class="form-group"><label for="asiTolerancia">Tolerancia de atraso (min)</label><input type="number" id="asiTolerancia" min="0" max="120" step="1"></div>
                     <button type="submit" class="btn btn-primary asi-btn">Guardar</button>
                 </form>
+                </div>
             </section>
         </div>
 
@@ -25437,6 +25446,7 @@ window.ARTURO_CARGA_CFG = {
                     if (est === 'correo' && !correoMal(r) && r.correoEmpleadoEstado !== 'sin_correo') return false;
                     if (est === 'obs' && !r.observacion) return false;
                     if (est === 'manual' && !r.manual) return false;
+                    if (est === 'editada' && !r.editado) return false;
                     if (q.length) {
                         var txt = norm([r.nombre, r.cargo, fechaVis(r.fecha), r.hora, tipoTxt(r.tipo), r.observacion, tags.map(function (x) { return x.txt; }).join(' ')].join(' '));
                         if (!q.every(function (w) { return txt.indexOf(w) >= 0; })) return false;
@@ -25498,7 +25508,7 @@ window.ARTURO_CARGA_CFG = {
                     };
                 });
                 var mesAnt = moverMes(st.mes || hoy().slice(0, 7), -1);
-                var an = { turnos: [], dias: {}, tags: {}, alertas: [], resumen: {}, perfiles: perfiles, ant: {} };
+                var an = { todos: todos, turnos: [], dias: {}, tags: {}, alertas: [], resumen: {}, perfiles: perfiles, ant: {} };
                 function tag(t, k, txt, nivel, detalle) {
                     var x = { k: k, txt: txt, nivel: nivel };
                     t.tags.push(x);
@@ -25626,10 +25636,10 @@ window.ARTURO_CARGA_CFG = {
                 $('asiCalDet').innerHTML = '<h4>' + esc(titulo.charAt(0).toUpperCase() + titulo.slice(1)) + '</h4>' + (turnos.length ? '<ul>' + turnos.map(function (t) {
                     var r = t.entrada || t.salida, mini = img(r.mini);
                     var horario = (t.entrada ? 'Entrada ' + t.entrada.hora : 'Sin entrada registrada') + ' · ' +
-                        (t.salida ? 'Salida ' + t.salida.hora + (t.salida.fecha !== st.dia ? ' (' + fechaVis(t.salida.fecha).slice(0, 5) + ')' : '') + (t.salida.manual ? ' (manual)' : '') : (t.enCurso != null ? 'En turno hace ' + dur(t.enCurso) : 'Sin salida'));
+                        (t.salida ? 'Salida ' + t.salida.hora + (t.salida.fecha !== st.dia ? ' (' + fechaVis(t.salida.fecha).slice(0, 5) + ')' : '') + (t.salida.manual ? ' (manual)' : '') + ((t.entrada && t.entrada.editado) || t.salida.editado ? ' (editado)' : '') : (t.enCurso != null ? 'En turno hace ' + dur(t.enCurso) : 'Sin salida'));
                     if (t.min != null) horario += ' · ' + dur(t.min);
                     return '<li>' + (mini ? '<img class="asi-thumb" src="' + mini + '" alt="Ver foto de ' + esc(t.nombre) + '" data-asi="foto" data-id="' + esc(r.id) + '" tabindex="0" role="button">' : '') +
-                        '<div><strong>' + esc(t.nombre) + '</strong>' + (t.cargo ? ' <span class="asi-sub" style="display:inline;">· ' + esc(t.cargo) + '</span>' : '') + '<span class="asi-sub">' + esc(horario) + '</span>' + tagsHtml(t.tags) + '</div>' + (t.entrada && !t.salida && t.enCurso == null ? '<button type="button" class="btn btn-secondary asi-btn asi-editar" style="margin-left:auto;" data-asi="cerrar" data-id="' + esc(t.entrada.id) + '">Registrar salida</button>' : '') + '</li>';
+                        '<div><strong>' + esc(t.nombre) + '</strong>' + (t.cargo ? ' <span class="asi-sub" style="display:inline;">· ' + esc(t.cargo) + '</span>' : '') + '<span class="asi-sub">' + esc(horario) + '</span>' + tagsHtml(t.tags) + '</div>' + '<div class="asi-cab-acc asi-editar" style="margin-left:auto;">' + (t.entrada && !t.salida && t.enCurso == null ? '<button type="button" class="btn btn-secondary asi-btn" data-asi="cerrar" data-id="' + esc(t.entrada.id) + '">Registrar salida</button>' : '') + '<button type="button" class="btn btn-secondary asi-btn" data-asi="horas" data-id="' + esc(r.id) + '">Editar horas</button></div></li>';
                 }).join('') + '</ul>' : '<p>' + (st.dia > d ? 'Día aún no transcurrido.' : 'Nadie registró asistencia este día.') + '</p>');
             }
             function pintarVivos() {
@@ -25723,13 +25733,13 @@ window.ARTURO_CARGA_CFG = {
                 $('asiTbody').innerHTML = l.map(function (r) {
                     var m = img(r.mini), tags = an.tags[r.id];
                     return '<tr' + (tags ? ' class="asi-fila-alerta"' : '') + '><td>' + (m ? '<img class="asi-thumb" src="' + m + '" alt="Ver foto de ' + esc(r.nombre) + '" data-asi="foto" data-id="' + esc(r.id) + '" tabindex="0" role="button">' : (r.manual ? '<span class="chk-est neutro">Manual</span>' : '—')) + '</td>' +
-                        '<td>' + esc(fechaVis(r.fecha)) + '</td><td><strong>' + esc(r.hora) + '</strong></td>' +
+                        '<td>' + esc(fechaVis(r.fecha)) + '</td><td><strong>' + esc(r.hora) + '</strong>' + (r.editado ? '<span class="chk-est neutro asi-chk" title="' + esc('Editada por ' + (r.editadoPor || 'Gestión') + (r.motivoEdicion ? ': ' + r.motivoEdicion : '')) + '">Editada</span><span class="asi-sub">Original ' + esc((r.fechaOriginal && r.fechaOriginal !== r.fecha ? fechaVis(r.fechaOriginal) + ' ' : '') + (r.horaOriginal || '')) + '</span>' : '') + '</td>' +
                         '<td>' + esc(r.nombre) + (r.cargo ? '<span class="asi-sub">' + esc(r.cargo) + '</span>' : '') + '</td>' +
                         '<td><span class="chk-est ' + (r.tipo === 'salida' ? 'salida' : 'ok') + '">' + tipoTxt(r.tipo) + '</span>' + tagsHtml(tags) + '</td>' +
                         '<td>' + (r.duracionMin != null ? esc(dur(r.duracionMin)) : '—') + '</td>' +
                         '<td>' + badgeCorreo(r.correoAdminEstado) + '</td><td>' + badgeCorreo(r.correoEmpleadoEstado) + '</td>' +
                         '<td class="asi-obs">' + esc(r.observacion || '—') + '</td>' +
-                        '<td class="asi-editar">' + (correoMal(r) ? '<button type="button" class="btn btn-secondary asi-btn" data-asi="reenviar" data-id="' + esc(r.id) + '">Reenviar</button> ' : '') + '<button type="button" class="btn btn-secondary asi-btn" data-asi="borrar" data-id="' + esc(r.id) + '">Eliminar</button></td></tr>';
+                        '<td class="asi-editar"><button type="button" class="btn btn-secondary asi-btn" data-asi="horas" data-id="' + esc(r.id) + '">Editar</button> ' + (correoMal(r) ? '<button type="button" class="btn btn-secondary asi-btn" data-asi="reenviar" data-id="' + esc(r.id) + '">Reenviar</button> ' : '') + '<button type="button" class="btn btn-secondary asi-btn" data-asi="borrar" data-id="' + esc(r.id) + '">Eliminar</button></td></tr>';
                 }).join('');
             }
             function pintarPersonal() {
@@ -25782,6 +25792,7 @@ window.ARTURO_CARGA_CFG = {
             }
             function editar(id) {
                 var p = id ? emp(id) : null;
+                if (p) plegar('personal', false);
                 st.editando = p ? p.id : '';
                 $('asiPersonalForm').hidden = !p;
                 $('asiPNombre').value = p ? p.nombre : '';
@@ -25832,9 +25843,9 @@ window.ARTURO_CARGA_CFG = {
             function exportar() {
                 var l = filtrados();
                 if (!l.length) { mostrarToast('No hay marcas para exportar.', 'info'); return; }
-                var filas = [['Fecha', 'Hora', 'Empleado', 'Cargo', 'Marca', 'Minutos trabajados', 'Alertas', 'Observación', 'Correo admin', 'Correo empleado']];
+                var filas = [['Fecha', 'Hora', 'Empleado', 'Cargo', 'Marca', 'Minutos trabajados', 'Alertas', 'Observación', 'Correo admin', 'Correo empleado', 'Hora original', 'Editada por', 'Motivo de edición']];
                 l.slice().reverse().forEach(function (r) {
-                    filas.push([fechaVis(r.fecha), r.hora, r.nombre, r.cargo, tipoTxt(r.tipo), r.duracionMin != null ? r.duracionMin : '', (st.an.tags[r.id] || []).map(function (x) { return x.txt; }).join(', '), r.observacion, CORREO[r.correoAdminEstado] || '', CORREO[r.correoEmpleadoEstado] || '']);
+                    filas.push([fechaVis(r.fecha), r.hora, r.nombre, r.cargo, tipoTxt(r.tipo), r.duracionMin != null ? r.duracionMin : '', (st.an.tags[r.id] || []).map(function (x) { return x.txt; }).join(', '), r.observacion, CORREO[r.correoAdminEstado] || '', CORREO[r.correoEmpleadoEstado] || '', r.editado ? fechaVis(r.fechaOriginal || r.fecha) + ' ' + (r.horaOriginal || '') : '', r.editadoPor || '', r.motivoEdicion || '']);
                 });
                 descargarCsv(filas, 'asistencia-' + st.mes + '.csv');
             }
@@ -25844,6 +25855,142 @@ window.ARTURO_CARGA_CFG = {
                 var filas = [['Empleado', 'Cargo', 'Días', 'Horas trabajadas', 'Turno promedio (h)', 'Entrada habitual', 'Puntualidad %', 'Atrasos', 'Minutos de atraso', 'Alertas']];
                 l.forEach(function (r) { filas.push([r.nombre, r.cargo, r.nDias, (r.min / 60).toFixed(2).replace('.', ','), (r.prom / 60).toFixed(2).replace('.', ','), r.entrada, r.punt == null ? '' : r.punt, r.atrasos, r.minAtraso, r.alertas]); });
                 descargarCsv(filas, 'asistencia-resumen-' + st.mes + '.csv');
+            }
+            var CLAVE_TABLAS = 'asistencia_tablas_ocultas';
+            function plegadas() { try { var o = JSON.parse(localStorage.getItem(lsKey(CLAVE_TABLAS)) || '{}'); return o && typeof o === 'object' ? o : {}; } catch (e) { return st.plegadas || {}; } }
+            function pintarTablas(o) {
+                st.plegadas = o;
+                var secs = document.querySelectorAll('#controlAsistencia [data-asi-tabla]'), n = 0;
+                Array.prototype.forEach.call(secs, function (sec) {
+                    var k = sec.getAttribute('data-asi-tabla'), off = !!o[k];
+                    if (off) n++;
+                    sec.classList.toggle('asi-plegada', off);
+                    sec.querySelector('.asi-cuerpo').hidden = off;
+                    var b = sec.querySelector('[data-asi="tabla"]');
+                    b.textContent = off ? 'Mostrar' : 'Ocultar';
+                    b.setAttribute('aria-expanded', off ? 'false' : 'true');
+                    b.setAttribute('aria-label', (off ? 'Mostrar ' : 'Ocultar ') + sec.querySelector('h3').textContent);
+                });
+                $('asiTablasTodas').textContent = n === secs.length ? 'Mostrar tablas' : 'Ocultar tablas';
+            }
+            function plegar(k, off) {
+                var o = Object.assign({}, plegadas());
+                if (k === '*') ['resumen', 'historial', 'personal'].forEach(function (x) { o[x] = off; });
+                else o[k] = off == null ? !o[k] : off;
+                try { localStorage.setItem(lsKey(CLAVE_TABLAS), JSON.stringify(o)); } catch (e) {}
+                pintarTablas(o);
+            }
+            function msSantiago(fecha, hora) {
+                if (!/^\d{4}-\d{2}-\d{2}$/.test(fecha || '') || !/^\d{2}:\d{2}$/.test(hora || '')) return NaN;
+                var obj = Date.parse(fecha + 'T' + hora + ':00Z');
+                if (!isFinite(obj)) return NaN;
+                var ms = obj;
+                for (var i = 0; i < 3; i++) {
+                    var visto = Date.parse(obtenerFechaSantiago(new Date(ms)) + 'T' + horaSantiago(ms) + ':00Z');
+                    if (!isFinite(visto)) return NaN;
+                    if (visto === obj) return ms;
+                    ms += obj - visto;
+                }
+                return ms;
+            }
+            function editarHoras(id) {
+                if (!st.an || !puedeEditar()) return;
+                var t = (st.an.todos || []).filter(function (x) { return (x.entrada && x.entrada.id === id) || (x.salida && x.salida.id === id); })[0];
+                if (!t) return;
+                var base = t.entrada || t.salida;
+                var campo = function (pre, titulo, r) {
+                    var f = r ? r.fecha : base.fecha;
+                    if (!r && pre === 'E' && t.salida && t.salida.duracionMin) f = obtenerFechaSantiago(new Date(Number(t.salida.ms) - t.salida.duracionMin * 60000));
+                    return '<div style="margin-bottom:0.6rem;"><strong style="display:block;font-size:0.82rem;margin-bottom:0.25rem;">' + titulo + (r ? '' : ' <span style="font-weight:400;">(opcional)</span>') + '</strong>' +
+                        '<div style="display:flex;flex-wrap:wrap;gap:0.5rem;">' +
+                        '<div class="form-group" style="flex:1 1 9rem;margin:0;"><label for="asiH' + pre + 'F">Fecha</label><input type="date" id="asiH' + pre + 'F" value="' + esc(f) + '" max="' + esc(hoy()) + '"></div>' +
+                        '<div class="form-group" style="flex:1 1 7rem;margin:0;"><label for="asiH' + pre + 'H">Hora</label><input type="time" id="asiH' + pre + 'H" value="' + esc(r ? r.hora : '') + '"></div></div>' +
+                        (r && r.editado ? '<small>Original: ' + esc(fechaVis(r.fechaOriginal || r.fecha) + ' ' + (r.horaOriginal || '')) + '</small>' : '') + '</div>';
+                };
+                mostrarModal('<div id="asiHorasForm"><p style="margin:0 0 0.7rem;font-size:0.85rem;"><strong>' + esc(t.nombre) + '</strong></p>' +
+                    campo('E', 'Ingreso', t.entrada) + campo('S', 'Salida', t.salida) +
+                    '<p id="asiHDur" style="margin:0 0 0.6rem;font-size:0.8rem;"></p>' +
+                    '<div class="form-group"><label for="asiHMotivo">Motivo de la edición</label><input type="text" id="asiHMotivo" maxlength="120" placeholder="Ej: ingresó a tiempo y olvidó marcar"></div></div>',
+                    'Editar horas de ingreso y salida', 'Guardar horas');
+                Array.prototype.forEach.call($('asiHorasForm').querySelectorAll('input'), function (inp) { inp.disabled = false; });
+                var leer = function (pre, r) {
+                    var f = $('asiH' + pre + 'F').value, h = $('asiH' + pre + 'H').value;
+                    if (!h && !r) return null;
+                    var ms = r && f === r.fecha && h === r.hora ? Number(r.ms) : msSantiago(f, h);
+                    return { r: r, fecha: f, hora: h, ms: ms };
+                };
+                var resumen = function () {
+                    var e = leer('E', t.entrada), s2 = leer('S', t.salida);
+                    if (!e || !s2) { $('asiHDur').textContent = ''; return; }
+                    var d = Math.round((s2.ms - e.ms) / 60000);
+                    $('asiHDur').textContent = isFinite(d) && d > 0 ? 'Duración del turno: ' + dur(d) : 'La salida debe ser posterior al ingreso.';
+                };
+                $('asiHorasForm').addEventListener('input', resumen);
+                $('asiHorasForm').addEventListener('change', resumen);
+                resumen();
+                var btn = $('modalDinamicoBoton');
+                btn.onclick = async function () {
+                    if (!puedeEditar()) return;
+                    var e = leer('E', t.entrada), s2 = leer('S', t.salida), motivo = $('asiHMotivo').value.trim();
+                    var marcas = [e && Object.assign(e, { tipo: 'entrada' }), s2 && Object.assign(s2, { tipo: 'salida' })].filter(Boolean);
+                    var aviso2 = function (txt) { mostrarToast(txt, 'warning'); };
+                    if (marcas.some(function (x) { return !isFinite(x.ms); })) { aviso2('Complete la fecha y la hora.'); return; }
+                    if (marcas.some(function (x) { return x.ms > Date.now() + 60000; })) { aviso2('No se pueden registrar horas futuras.'); return; }
+                    var d = e && s2 ? Math.round((s2.ms - e.ms) / 60000) : null;
+                    if (d != null && d < 1) { aviso2('La salida debe ser posterior al ingreso. Si el turno cruza la medianoche, cambie la fecha de salida.'); return; }
+                    if (d != null && d >= 20 * 60) { aviso2('El turno debe durar menos de 20 horas.'); return; }
+                    var cambios = marcas.filter(function (x) { return !x.r || x.ms !== Number(x.r.ms); });
+                    if (!cambios.length) { aviso2('No hay cambios de horario para guardar.'); return; }
+                    if (!motivo) { aviso2('Indique el motivo de la edición.'); $('asiHMotivo').focus(); return; }
+                    btn.disabled = true;
+                    try {
+                        var ids = marcas.filter(function (x) { return x.r; }).map(function (x) { return x.r.id; });
+                        var snapP = await st.db.collection(COL_REG).where('personalId', '==', base.personalId).get();
+                        var otros = lista(snapP).filter(function (x) { return x.personalId === base.personalId && ids.indexOf(x.id) < 0; });
+                        var ini = marcas[0].ms, fin = marcas[marcas.length - 1].ms;
+                        var viejoIni = Number(base.ms), viejoFin = Number((t.salida || t.entrada).ms);
+                        var choque = otros.filter(function (x) {
+                            var v = Number(x.ms) || 0;
+                            if (v >= ini && v <= fin) return true;
+                            if (v < viejoIni && v > ini) return true;
+                            if (v > viejoFin && v < fin) return true;
+                            return false;
+                        })[0];
+                        if (choque) { aviso2('Ese horario se cruza con otra marca de ' + t.nombre + ' (' + fechaVis(choque.fecha) + ' ' + choque.hora + ').'); btn.disabled = false; return; }
+                        var autor = (auth && auth.currentUser && auth.currentUser.email) || 'Gestión';
+                        var ahoraIso = new Date().toISOString();
+                        await st.db.runTransaction(async function (tx) {
+                            var refPer = st.db.collection(COL_PER).doc(base.personalId);
+                            var sp = await tx.get(refPer);
+                            for (var i = 0; i < marcas.length; i++) {
+                                var x = marcas[i];
+                                x.ref = st.db.collection(COL_REG).doc(x.r ? x.r.id : 'manual_' + (x.tipo === 'entrada' ? 'e_' : '') + base.id);
+                                var sx = await tx.get(x.ref);
+                                if (x.r ? (!sx.exists || Number((sx.data() || {}).ms) !== Number(x.r.ms)) : sx.exists) throw new Error('El registro cambió mientras lo editaba.');
+                            }
+                            marcas.forEach(function (x) {
+                                var datos = { ms: x.ms, iso: new Date(x.ms).toISOString(), fecha: x.fecha, hora: x.hora, mes: x.fecha.slice(0, 7) };
+                                if (x.tipo === 'salida' && d != null) datos.duracionMin = d;
+                                if (!x.r) {
+                                    tx.set(x.ref, Object.assign(datos, { personalId: base.personalId, nombre: base.nombre, cargo: base.cargo || '', tipo: x.tipo, mini: '', observacion: 'Corrección manual: ' + motivo, registradoPor: autor, manual: true, entradaId: x.tipo === 'salida' ? e.r.id : '', correoAdminEstado: 'manual', correoEmpleadoEstado: 'manual', correoIntento: 0 }));
+                                } else if (x.ms !== Number(x.r.ms)) {
+                                    tx.update(x.ref, Object.assign(datos, { editado: true, editadoPor: autor, editadoAt: ahoraIso, motivoEdicion: motivo, horaOriginal: x.r.horaOriginal || x.r.hora, fechaOriginal: x.r.fechaOriginal || x.r.fecha, msOriginal: x.r.msOriginal || x.r.ms }));
+                                } else if (x.tipo === 'salida' && d != null && d !== x.r.duracionMin) {
+                                    tx.update(x.ref, { duracionMin: d });
+                                }
+                                x.refId = x.r ? x.r.id : 'manual_' + (x.tipo === 'entrada' ? 'e_' : '') + base.id;
+                            });
+                            var ult = marcas[marcas.length - 1];
+                            if (sp.exists && ids.indexOf((sp.data() || {}).ultimaMarcaId) >= 0) {
+                                tx.update(refPer, { ultimaMarca: ult.tipo, ultimaMarcaMs: ult.ms, ultimaMarcaId: ult.refId });
+                            }
+                        });
+                        cerrarModalDinamico();
+                        if (marcas.some(function (x) { return x.fecha.slice(0, 7) !== st.mes || (x.r && x.r.mes !== st.mes); })) await cargarVecinos(st.mes);
+                        mostrarToast('Horario actualizado.', 'success');
+                    } catch (err) { error(err, err && /cambió/.test(err.message || '') ? err.message + ' Vuelva a intentarlo.' : 'No se pudo guardar el horario.'); }
+                    btn.disabled = false;
+                };
             }
             function cerrarTurno(id) {
                 var r = reg(id);
@@ -25939,6 +26086,11 @@ window.ARTURO_CARGA_CFG = {
                 $('asiFiltroEstado').addEventListener('change', pintar);
                 $('asiFiltroBuscar').addEventListener('input', pintar);
                 $('asiExportarResumen').addEventListener('click', exportarResumen);
+                pintarTablas(plegadas());
+                $('asiTablasTodas').addEventListener('click', function () {
+                    var o = plegadas();
+                    plegar('*', !['resumen', 'historial', 'personal'].every(function (k) { return o[k]; }));
+                });
                 $('asiAlertasMas').addEventListener('click', function () { st.todasAlertas = !st.todasAlertas; pintarAlertas(); });
                 setInterval(function () { if (st.db && $('controlAsistencia').classList.contains('active')) pintarVivos(); }, 60000);
                 $('asiLimpiar').addEventListener('click', function () {
@@ -25959,6 +26111,7 @@ window.ARTURO_CARGA_CFG = {
                     var b = e.target.closest('[data-asi]');
                     if (!b) return;
                     var id = b.getAttribute('data-id'), acc = b.getAttribute('data-asi');
+                    if (acc === 'tabla') { plegar(id); return; }
                     if (acc === 'foto') return verFoto(id);
                     if (acc === 'dia') { st.dia = id; st.diaFijo = true; pintarCalendario(); return; }
                     if (acc === 'irdia') { st.dia = id; st.diaFijo = true; pintarCalendario(); $('asiCal').scrollIntoView({ behavior: 'smooth', block: 'center' }); return; }
@@ -25976,6 +26129,7 @@ window.ARTURO_CARGA_CFG = {
                     if (acc === 'borrar') return borrar(id);
                     if (acc === 'editar') editar(id);
                     if (acc === 'cerrar') cerrarTurno(id);
+                    if (acc === 'horas') editarHoras(id);
                     if (acc === 'reenviar') return reenviar(id);
                     if (acc === 'alternar') {
                         var p = emp(id);
