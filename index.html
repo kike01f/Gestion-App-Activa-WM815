@@ -1381,6 +1381,21 @@
         #checklistTurnos .chk-act .btn { padding: 0.22rem 0.5rem; font-size: 0.7rem; }
         #checklistTurnos .empty-state { padding: 0.7rem 0.4rem; }
         #checklistTurnos .empty-state p { margin: 0; }
+        #controlAsistencia [hidden] { display: none !important; }
+        #controlAsistencia.tab-content .form-section { padding: 1rem 1.15rem; margin-bottom: 0.85rem; }
+        #controlAsistencia.tab-content .form-section h3 { margin: 0 0 0.5rem; font-size: 0.95rem; }
+        #controlAsistencia .table-section { margin: 0; }
+        #controlAsistencia table { font-size: 0.75rem; table-layout: auto; width: 100%; }
+        #controlAsistencia.tab-content th, #controlAsistencia.tab-content td { padding: 0.38rem 0.45rem; font-size: 0.75rem; vertical-align: middle; white-space: nowrap; line-height: 1.25; }
+        #controlAsistencia.tab-content td.asi-obs { white-space: normal; min-width: 8rem; max-width: 16rem; }
+        #controlAsistencia .asi-thumb { width: 2.6rem; height: 2.6rem; border-radius: 8px; object-fit: cover; cursor: zoom-in; display: block; border: 1px solid var(--border-color); }
+        #controlAsistencia .asi-sub { display: block; font-size: 0.68rem; color: var(--gray-600); }
+        #controlAsistencia .chk-est.salida { background: #dbeafe; color: #1e40af; }
+        #controlAsistencia .chk-est.neutro { background: #e5e7eb; color: #374151; }
+        #controlAsistencia .asi-btn { padding: 0.3rem 0.6rem; font-size: 0.75rem; }
+        #controlAsistencia.permisos-modulo-solo-lectura .asi-editar { display: none !important; }
+        #controlAsistencia .empty-state { padding: 0.7rem 0.4rem; }
+        #controlAsistencia .empty-state p { margin: 0; }
         .bloc-dash-alerta { display: none; margin: 0 0 0.75rem; padding: 0.7rem 0.85rem; border-radius: 12px; border: 1px solid rgba(245,158,11,0.45); background: rgba(245,158,11,0.12); color: #fde68a; }
         .bloc-dash-alerta.is-on { display: block; }
         .bloc-dash-alerta h3 { margin: 0 0 0.35rem; font-size: 0.82rem; font-weight: 800; color: #fde68a; }
@@ -9829,6 +9844,12 @@ body.carga-bloqueada { overflow: hidden; }
                 </span>
                 <span>Checklist de Turnos</span>
             </button>
+            <button class="tab-button" data-tab="controlAsistencia">
+                <span>
+                    <svg class="menu-icon" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path fill="currentColor" d="M9 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4zm7.76-4.64L15.34 7.94l-1.41 1.41 2.83 2.83 5.66-5.66-1.41-1.41-4.25 4.25z"/></svg>
+                </span>
+                <span>Control de Asistencia</span>
+            </button>
             <button class="tab-button" data-tab="ocupacion">
                 <span>
                     <svg class="menu-icon" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 21h18"/><path d="M5 21V7l8-4v18"/><path d="M19 21V11l-6-4"/><path d="M9 9v.01"/><path d="M9 12v.01"/><path d="M9 15v.01"/><path d="M9 18v.01"/></svg>
@@ -12735,6 +12756,59 @@ body.carga-bloqueada { overflow: hidden; }
                     </div>
                 </div>
             </details>
+        </div>
+
+        <div id="controlAsistencia" class="tab-content">
+            <header style="margin-bottom: 0.7rem;">
+                <h2 style="margin: 0; font-size: 1.35rem; font-weight: 700; color: var(--gray-900);">Control de Asistencia</h2>
+                <p style="margin: 0.25rem 0 0; color: var(--gray-600); font-size: 0.82rem; max-width: 42rem; line-height: 1.4;">Entradas y salidas del personal registradas con fotografía en Conserjería WM.</p>
+            </header>
+            <section class="form-section">
+                <h3>Resumen</h3>
+                <div id="asiKpis" class="chk-turnos-kpis"></div>
+            </section>
+            <section class="form-section">
+                <h3>Historial</h3>
+                <div class="chk-filtros" id="asiFiltros">
+                    <div class="form-group"><label for="asiFiltroMes">Mes</label><input type="month" id="asiFiltroMes"></div>
+                    <div class="form-group" style="flex:1 1 12rem;"><label for="asiFiltroEmp">Empleado</label><select id="asiFiltroEmp"><option value="">Todos</option></select></div>
+                    <div class="form-group"><label for="asiFiltroTipo">Tipo</label>
+                        <select id="asiFiltroTipo"><option value="">Todos</option><option value="entrada">Entrada</option><option value="salida">Salida</option></select>
+                    </div>
+                    <button type="button" class="btn btn-secondary asi-btn" id="asiLimpiar">Limpiar</button>
+                    <button type="button" class="btn btn-secondary asi-btn" id="asiExportar">Exportar CSV</button>
+                </div>
+                <div class="table-section" style="padding:0; box-shadow:none; border:none;">
+                    <div style="overflow-x:auto;">
+                        <table data-no-filtro="1">
+                            <thead><tr><th>Foto</th><th>Fecha</th><th>Hora</th><th>Empleado</th><th>Marca</th><th>Tiempo</th><th>Correo admin</th><th>Correo empleado</th><th>Observación</th><th class="asi-editar"></th></tr></thead>
+                            <tbody id="asiTbody"><tr><td colspan="10" class="empty-state"><p>Cargando asistencia…</p></td></tr></tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+            <section class="form-section">
+                <h3>Personal</h3>
+                <form id="asiPersonalForm" class="chk-filtros asi-editar" novalidate>
+                    <div class="form-group" style="flex:1 1 11rem;"><label for="asiPNombre">Nombre</label><input type="text" id="asiPNombre" maxlength="80" list="asiPSugeridos" autocomplete="off"><datalist id="asiPSugeridos"></datalist></div>
+                    <div class="form-group" style="flex:1 1 9rem;"><label for="asiPCargo">Cargo</label><input type="text" id="asiPCargo" maxlength="60" placeholder="Ej: Conserje"></div>
+                    <div class="form-group" style="flex:1 1 13rem;"><label for="asiPCorreo">Correo del empleado</label><input type="email" id="asiPCorreo" maxlength="120" autocomplete="off"></div>
+                    <button type="submit" class="btn btn-primary asi-btn" id="asiPGuardar">Agregar</button>
+                    <button type="button" class="btn btn-secondary asi-btn" id="asiPCancelar" hidden>Cancelar</button>
+                </form>
+                <div class="table-section" style="padding:0; box-shadow:none; border:none;">
+                    <div style="overflow-x:auto;">
+                        <table data-no-filtro="1">
+                            <thead><tr><th>Nombre</th><th>Cargo</th><th>Correo</th><th>Estado</th><th>Última marca</th><th class="asi-editar"></th></tr></thead>
+                            <tbody id="asiPersonalTbody"></tbody>
+                        </table>
+                    </div>
+                </div>
+                <form id="asiCfgForm" class="chk-filtros asi-editar" style="margin-top:0.8rem;" novalidate>
+                    <div class="form-group" style="flex:1 1 18rem;"><label for="asiCorreoAdmin">Correo de administración</label><input type="text" id="asiCorreoAdmin" maxlength="240" placeholder="Uno o más correos separados por coma"></div>
+                    <button type="submit" class="btn btn-primary asi-btn">Guardar</button>
+                </form>
+            </section>
         </div>
 
         <div id="checklistTurnos" class="tab-content">
@@ -17632,6 +17706,8 @@ window.ARTURO_CARGA_CFG = {
                         cargasModulo.push(lanzarCarga(typeof window.cargarModuloConserjeriaGestion === 'function' ? window.cargarModuloConserjeriaGestion : null));
                     } else if (tabName === 'checklistTurnos') {
                         cargasModulo.push(lanzarCarga(typeof window.cargarChecklistTurnosGestion === 'function' ? window.cargarChecklistTurnosGestion : null));
+                    } else if (tabName === 'controlAsistencia') {
+                        cargasModulo.push(lanzarCarga(typeof window.cargarControlAsistenciaGestion === 'function' ? window.cargarControlAsistenciaGestion : null));
                     } else if (tabName === 'postventa') {
                         cargasModulo.push(lanzarCarga(typeof window.cargarPostventa === 'function' ? window.cargarPostventa : null));
                     } else if (tabName === 'comite') {
@@ -18120,6 +18196,9 @@ window.ARTURO_CARGA_CFG = {
                             });
                             
                             // Intentar subir a Storage para enlaces (opcional, no crítico)
+                            if (opciones && opciones.adjuntosSinStorage) {
+                                continue;
+                            }
                             if (firebaseInitialized && storage) {
                                 try {
                                     // Convertir base64 a Blob
@@ -25174,6 +25253,253 @@ window.ARTURO_CARGA_CFG = {
             }
         }, 2500);
 
+        (function iniciarControlAsistenciaGestion() {
+            var COL_PER = 'pcsh_asistencia_personal';
+            var COL_REG = 'pcsh_asistencia_registros';
+            var COL_FOTO = 'pcsh_asistencia_fotos';
+            var ADMIN_BASE = 'edificio.wm815@gmail.com';
+            var CORREO = { pendiente: 'Pendiente', enviado: 'Enviado', encolado: 'En cola', sin_correo: 'Sin correo', error: 'Error' };
+            var st = { ui: false, db: null, personal: [], regs: [], mes: '', unsubReg: null, editando: '', sugeridos: {}, carga: null, cargaMes: null };
+            function $(id) { return document.getElementById(id); }
+            function esc(s) { return escaparHtmlModuloConserjeria(s); }
+            function img(s) { return /^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(String(s || '')) ? s : ''; }
+            function hoy() { return obtenerFechaSantiago(); }
+            function fechaVis(f) { var p = String(f || '').split('-'); return p.length === 3 ? p[2] + '-' + p[1] + '-' + p[0] : (f || '—'); }
+            function tipoTxt(t) { return t === 'salida' ? 'Salida' : 'Entrada'; }
+            function dur(min) { min = Math.max(0, Math.round(Number(min) || 0)); var h = Math.floor(min / 60), m = min % 60; return h ? h + ' h ' + (m < 10 ? '0' : '') + m + ' min' : m + ' min'; }
+            function correoOk(c) { return /^[^\s@,;]+@[^\s@,;]+\.[^\s@,;]+$/.test(String(c || '').trim()); }
+            function puedeEditar() { var s = window._permisosSesion; return !!s && !s.bloqueado && (s.todos || usuarioPuedeEditar('controlAsistencia')); }
+            function lista(snap) { var out = []; snap.forEach(function (d) { var x = d.data() || {}; x.id = d.id; out.push(x); }); return out; }
+            function emp(id) { return st.personal.filter(function (p) { return p.id === id; })[0] || null; }
+            function reg(id) { return st.regs.filter(function (r) { return r.id === id; })[0] || null; }
+            function enTurno(p) { return p.ultimaMarca === 'entrada' && Date.now() - (Number(p.ultimaMarcaMs) || 0) < 20 * 3600000; }
+            function vacio(n, txt) { return '<tr><td colspan="' + n + '" class="empty-state"><p>' + esc(txt) + '</p></td></tr>'; }
+            function error(e, base) { console.warn('[asistencia]', e); mostrarToast(base, 'error'); }
+
+            function escucharMes() {
+                var mes = $('asiFiltroMes').value || hoy().slice(0, 7);
+                if (st.unsubReg && st.mes === mes) { pintar(); return st.cargaMes; }
+                if (st.unsubReg) st.unsubReg();
+                st.mes = mes;
+                st.regs = [];
+                $('asiTbody').innerHTML = vacio(10, 'Cargando asistencia…');
+                st.cargaMes = new Promise(function (ok) {
+                    st.unsubReg = st.db.collection(COL_REG).where('mes', '==', mes).onSnapshot(function (snap) {
+                        st.regs = lista(snap).filter(function (r) { return r.mes === mes; }).sort(function (a, b) { return (Number(b.ms) || 0) - (Number(a.ms) || 0); });
+                        pintar();
+                        ok();
+                    }, function (e) {
+                        console.warn('[asistencia]', e);
+                        $('asiTbody').innerHTML = vacio(10, 'No se pudo leer la asistencia de Conserjería WM.');
+                        st.unsubReg = null;
+                        ok();
+                    });
+                });
+                return st.cargaMes;
+            }
+            function filtrados() {
+                var e = $('asiFiltroEmp').value, t = $('asiFiltroTipo').value;
+                return st.regs.filter(function (r) { return (!e || r.personalId === e) && (!t || r.tipo === t); });
+            }
+            function badgeCorreo(est) {
+                var c = est === 'enviado' || est === 'encolado' ? 'ok' : est === 'error' ? 'incidencia' : est === 'sin_correo' ? 'observaciones' : 'neutro';
+                return '<span class="chk-est ' + c + '">' + esc(CORREO[est] || 'Pendiente') + '</span>';
+            }
+            function pintar() {
+                var l = filtrados();
+                var d = hoy();
+                var activos = st.personal.filter(function (p) { return p.activo !== false; });
+                var minutos = l.reduce(function (s, r) { return s + (Number(r.duracionMin) || 0); }, 0);
+                var kpi = function (v, lbl, c) { return '<div class="chk-turnos-kpi ' + (c || '') + '"><div class="val">' + esc(v) + '</div><div class="lbl">' + esc(lbl) + '</div></div>'; };
+                $('asiKpis').innerHTML =
+                    kpi(activos.filter(enTurno).length, 'En turno ahora', 'ok') +
+                    (st.mes === d.slice(0, 7) ? kpi(st.regs.filter(function (r) { return r.fecha === d; }).length, 'Marcas de hoy') : '') +
+                    kpi(l.length, 'Marcas del filtro') +
+                    kpi(dur(minutos), 'Tiempo trabajado') +
+                    kpi(activos.length, 'Personal activo');
+                if (!l.length) { $('asiTbody').innerHTML = vacio(10, 'No hay marcas de asistencia para este filtro.'); return; }
+                $('asiTbody').innerHTML = l.map(function (r) {
+                    var m = img(r.mini);
+                    return '<tr><td>' + (m ? '<img class="asi-thumb" src="' + m + '" alt="Ver foto de ' + esc(r.nombre) + '" data-asi="foto" data-id="' + esc(r.id) + '" tabindex="0" role="button">' : '—') + '</td>' +
+                        '<td>' + esc(fechaVis(r.fecha)) + '</td><td><strong>' + esc(r.hora) + '</strong></td>' +
+                        '<td>' + esc(r.nombre) + (r.cargo ? '<span class="asi-sub">' + esc(r.cargo) + '</span>' : '') + '</td>' +
+                        '<td><span class="chk-est ' + (r.tipo === 'salida' ? 'salida' : 'ok') + '">' + tipoTxt(r.tipo) + '</span></td>' +
+                        '<td>' + (r.duracionMin != null ? esc(dur(r.duracionMin)) : '—') + '</td>' +
+                        '<td>' + badgeCorreo(r.correoAdminEstado) + '</td><td>' + badgeCorreo(r.correoEmpleadoEstado) + '</td>' +
+                        '<td class="asi-obs">' + esc(r.observacion || '—') + '</td>' +
+                        '<td class="asi-editar"><button type="button" class="btn btn-secondary asi-btn" data-asi="borrar" data-id="' + esc(r.id) + '">Eliminar</button></td></tr>';
+                }).join('');
+            }
+            function pintarPersonal() {
+                var sel = $('asiFiltroEmp'), v = sel.value;
+                sel.innerHTML = '<option value="">Todos</option>' + st.personal.map(function (p) { return '<option value="' + esc(p.id) + '">' + esc(p.nombre) + '</option>'; }).join('');
+                sel.value = v;
+                if (sel.value !== v) sel.value = '';
+                var usados = {};
+                st.personal.forEach(function (p) { usados[String(p.nombre || '').toLowerCase()] = 1; });
+                $('asiPSugeridos').innerHTML = Object.keys(st.sugeridos).filter(function (n) { return !usados[n.toLowerCase()]; }).map(function (n) { return '<option value="' + esc(n) + '"></option>'; }).join('');
+                $('asiPersonalTbody').innerHTML = st.personal.length ? st.personal.map(function (p) {
+                    var act = p.activo !== false;
+                    var ult = p.ultimaMarcaMs ? tipoTxt(p.ultimaMarca) + ' · ' + new Date(Number(p.ultimaMarcaMs)).toLocaleString('es-CL', { timeZone: 'America/Santiago', day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit', hour12: false }) : '—';
+                    return '<tr><td>' + esc(p.nombre) + '</td><td>' + esc(p.cargo || '—') + '</td><td>' + esc(p.correo || '—') + '</td>' +
+                        '<td><span class="chk-est ' + (act ? 'ok' : 'neutro') + '">' + (act ? (enTurno(p) ? 'En turno' : 'Activo') : 'Inactivo') + '</span></td>' +
+                        '<td>' + esc(ult) + '</td>' +
+                        '<td class="asi-editar"><button type="button" class="btn btn-secondary asi-btn" data-asi="editar" data-id="' + esc(p.id) + '">Editar</button> ' +
+                        '<button type="button" class="btn btn-secondary asi-btn" data-asi="alternar" data-id="' + esc(p.id) + '">' + (act ? 'Desactivar' : 'Activar') + '</button></td></tr>';
+                }).join('') : vacio(6, 'Agregue al personal para que pueda marcar asistencia en Conserjería.');
+                if (st.unsubReg) pintar();
+            }
+            async function verFoto(id) {
+                var r = reg(id);
+                if (!r) return;
+                var src = img(r.mini);
+                try {
+                    var s = await st.db.collection(COL_FOTO).doc(id).get();
+                    if (s.exists) src = img((s.data() || {}).data) || src;
+                } catch (e) { console.warn('[asistencia] foto', e); }
+                mostrarModal('<div style="text-align:center;"><img src="' + src + '" alt="Fotografía de asistencia" style="max-width:100%;max-height:60vh;border-radius:12px;">' +
+                    '<p style="margin:0.6rem 0 0;">' + esc(r.nombre + ' · ' + tipoTxt(r.tipo) + ' · ' + fechaVis(r.fecha) + ' ' + r.hora) + '</p></div>', 'Fotografía de asistencia');
+            }
+            async function borrar(id) {
+                var r = reg(id);
+                if (!r || !puedeEditar()) return;
+                if (!(await confirmarAccion('¿Eliminar la ' + tipoTxt(r.tipo).toLowerCase() + ' de ' + r.nombre + ' del ' + fechaVis(r.fecha) + ' a las ' + r.hora + '?', 'Eliminar marca'))) return;
+                try {
+                    var b = st.db.batch();
+                    b.delete(st.db.collection(COL_REG).doc(id));
+                    b.delete(st.db.collection(COL_FOTO).doc(id));
+                    await b.commit();
+                    var p = emp(r.personalId);
+                    if (p && p.ultimaMarcaId === id) {
+                        var snap = await st.db.collection(COL_REG).where('personalId', '==', r.personalId).get();
+                        var prev = lista(snap).filter(function (x) { return x.personalId === r.personalId && x.id !== id; }).sort(function (a, c) { return (Number(c.ms) || 0) - (Number(a.ms) || 0); })[0];
+                        await st.db.collection(COL_PER).doc(r.personalId).update(prev ? { ultimaMarca: prev.tipo, ultimaMarcaMs: prev.ms, ultimaMarcaId: prev.id } : { ultimaMarca: '', ultimaMarcaMs: 0, ultimaMarcaId: '' });
+                    }
+                    mostrarToast('Marca eliminada.', 'success');
+                } catch (e) { error(e, 'No se pudo eliminar la marca.'); }
+            }
+            function editar(id) {
+                var p = id ? emp(id) : null;
+                st.editando = p ? p.id : '';
+                $('asiPNombre').value = p ? p.nombre || '' : '';
+                $('asiPCargo').value = p ? p.cargo || '' : '';
+                $('asiPCorreo').value = p ? p.correo || '' : '';
+                $('asiPGuardar').textContent = p ? 'Guardar cambios' : 'Agregar';
+                $('asiPCancelar').hidden = !p;
+                if (p) $('asiPNombre').focus();
+            }
+            async function guardarPersonal(ev) {
+                ev.preventDefault();
+                if (!st.db || !puedeEditar()) return;
+                var nombre = $('asiPNombre').value.trim().replace(/\s+/g, ' ');
+                var cargo = $('asiPCargo').value.trim();
+                var correo = $('asiPCorreo').value.trim();
+                if (!nombre) { mostrarToast('Ingrese el nombre del empleado.', 'warning'); return; }
+                if (!correoOk(correo)) { mostrarToast('Ingrese un correo válido para el empleado.', 'warning'); return; }
+                if (st.personal.some(function (p) { return p.id !== st.editando && String(p.nombre || '').toLowerCase() === nombre.toLowerCase(); })) { mostrarToast('Ya existe un empleado con ese nombre.', 'warning'); return; }
+                var datos = { nombre: nombre, cargo: cargo, correo: correo, actualizadoAt: new Date().toISOString() };
+                try {
+                    if (st.editando) await st.db.collection(COL_PER).doc(st.editando).update(datos);
+                    else await st.db.collection(COL_PER).doc().set(Object.assign({ activo: true, creadoAt: datos.actualizadoAt }, datos));
+                    editar('');
+                    mostrarToast('Empleado guardado.', 'success');
+                } catch (e) { error(e, 'No se pudo guardar el empleado.'); }
+            }
+            async function guardarCfg(ev) {
+                ev.preventDefault();
+                if (!st.db || !puedeEditar()) return;
+                var l = $('asiCorreoAdmin').value.split(/[,;]/).map(function (x) { return x.trim(); }).filter(Boolean);
+                if (!l.length || !l.every(correoOk)) { mostrarToast('Ingrese un correo de administración válido.', 'warning'); return; }
+                try {
+                    await st.db.collection('pcsh_asistencia').doc('config').set({ correoAdmin: l.join(', '), actualizadoAt: new Date().toISOString() }, { merge: true });
+                    mostrarToast('Correo de administración guardado.', 'success');
+                } catch (e) { error(e, 'No se pudo guardar el correo.'); }
+            }
+            function exportar() {
+                var l = filtrados();
+                if (!l.length) { mostrarToast('No hay marcas para exportar.', 'info'); return; }
+                var celda = function (v) { var s = String(v == null ? '' : v); if (/^[=+\-@]/.test(s)) s = "'" + s; return '"' + s.replace(/"/g, '""') + '"'; };
+                var filas = [['Fecha', 'Hora', 'Empleado', 'Cargo', 'Marca', 'Minutos trabajados', 'Observación', 'Correo admin', 'Correo empleado']];
+                l.slice().reverse().forEach(function (r) {
+                    filas.push([fechaVis(r.fecha), r.hora, r.nombre, r.cargo, tipoTxt(r.tipo), r.duracionMin != null ? r.duracionMin : '', r.observacion, CORREO[r.correoAdminEstado] || '', CORREO[r.correoEmpleadoEstado] || '']);
+                });
+                var blob = new Blob(['\ufeff' + filas.map(function (f) { return f.map(celda).join(';'); }).join('\r\n')], { type: 'text/csv;charset=utf-8' });
+                var a = document.createElement('a');
+                a.href = URL.createObjectURL(blob);
+                a.download = 'asistencia-' + st.mes + '.csv';
+                document.body.appendChild(a);
+                a.click();
+                a.remove();
+                setTimeout(function () { URL.revokeObjectURL(a.href); }, 1000);
+            }
+            function bind() {
+                if (st.ui) return;
+                st.ui = true;
+                $('asiFiltroMes').value = /^\d{4}-\d{2}$/.test(String(window.mesEnConsulta || '')) ? window.mesEnConsulta : hoy().slice(0, 7);
+                $('asiFiltroMes').addEventListener('change', function () { if (st.db) return escucharMes(); });
+                $('asiFiltroEmp').addEventListener('change', pintar);
+                $('asiFiltroTipo').addEventListener('change', pintar);
+                $('asiLimpiar').addEventListener('click', function () {
+                    $('asiFiltroEmp').value = '';
+                    $('asiFiltroTipo').value = '';
+                    $('asiFiltroMes').value = hoy().slice(0, 7);
+                    if (st.db) return escucharMes();
+                });
+                $('asiExportar').addEventListener('click', exportar);
+                $('asiPersonalForm').addEventListener('submit', guardarPersonal);
+                $('asiPCancelar').addEventListener('click', function () { editar(''); });
+                $('asiPNombre').addEventListener('change', function () {
+                    var c = st.sugeridos[$('asiPNombre').value.trim()];
+                    if (c && !$('asiPCargo').value) $('asiPCargo').value = c;
+                });
+                $('asiCfgForm').addEventListener('submit', guardarCfg);
+                var raiz = $('controlAsistencia');
+                raiz.addEventListener('click', function (e) {
+                    var b = e.target.closest('[data-asi]');
+                    if (!b) return;
+                    var id = b.getAttribute('data-id'), acc = b.getAttribute('data-asi');
+                    if (acc === 'foto') return verFoto(id);
+                    if (!puedeEditar()) return;
+                    if (acc === 'borrar') return borrar(id);
+                    if (acc === 'editar') editar(id);
+                    if (acc === 'alternar') {
+                        var p = emp(id);
+                        if (p) return st.db.collection(COL_PER).doc(id).update({ activo: p.activo === false }).catch(function (er) { error(er, 'No se pudo actualizar el empleado.'); });
+                    }
+                });
+                raiz.addEventListener('keydown', function (e) {
+                    if ((e.key === 'Enter' || e.key === ' ') && e.target.matches && e.target.matches('.asi-thumb')) { e.preventDefault(); verFoto(e.target.getAttribute('data-id')); }
+                });
+            }
+            window.cargarControlAsistenciaGestion = async function () {
+                bind();
+                try {
+                    if (!st.db) {
+                        st.db = await obtenerDbConserjeriaOperativa();
+                        st.carga = new Promise(function (ok) {
+                            st.db.collection(COL_PER).onSnapshot(function (snap) {
+                                st.personal = lista(snap).sort(function (a, b) { return String(a.nombre || '').localeCompare(String(b.nombre || ''), 'es'); });
+                                pintarPersonal();
+                                ok();
+                            }, function (e) { console.warn('[asistencia] personal', e); $('asiPersonalTbody').innerHTML = vacio(6, 'No se pudo leer el personal.'); ok(); });
+                        });
+                        st.db.collection('pcsh_asistencia').doc('config').onSnapshot(function (snap) {
+                            var inp = $('asiCorreoAdmin');
+                            if (document.activeElement !== inp) inp.value = (snap.exists && (snap.data() || {}).correoAdmin) || ADMIN_BASE;
+                        }, function (e) { console.warn('[asistencia] config', e); });
+                        obtenerDatos('personalEdificio').then(function (arr) {
+                            (Array.isArray(arr) ? arr : []).forEach(function (p) { if (p && p.nombre) st.sugeridos[String(p.nombre).trim()] = p.cargo || ''; });
+                            pintarPersonal();
+                        }).catch(function () {});
+                    }
+                    await Promise.all([st.carga, escucharMes()]);
+                } catch (e) {
+                    console.warn('[asistencia]', e);
+                    $('asiTbody').innerHTML = vacio(10, 'No se pudo leer la asistencia de Conserjería WM.');
+                }
+            };
+        })();
+
         (function iniciarBlocNotasGestion() {
             var LS = 'blocNotas';
             var DOC = 'blocNotas';
@@ -28199,6 +28525,23 @@ document.getElementById('chatForm').onsubmit = function (e) {
                     if (bcc && ((Array.isArray(bcc) && bcc.length) || (typeof bcc === 'string' && bcc))) {
                         opciones.bcc = bcc;
                     }
+                    var adjuntosCola = null;
+                    if (esOperativo && job.fotoAsistencia) {
+                        try {
+                            var fotoSnap = await conLimiteColaCorreo(ref.firestore.collection('pcsh_asistencia_fotos').doc(String(job.fotoAsistencia)).get(), 10000);
+                            var fotoData = fotoSnap && fotoSnap.exists ? String((fotoSnap.data() || {}).data || '') : '';
+                            if (/^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(fotoData)) {
+                                adjuntosCola = [{
+                                    filename: 'asistencia-' + String(job.fotoAsistencia).replace(/[^A-Za-z0-9_-]/g, '') + '.jpg',
+                                    content: fotoData.split(',')[1],
+                                    contentType: 'image/jpeg'
+                                }];
+                                opciones.adjuntosSinStorage = true;
+                            }
+                        } catch (eFoto) {
+                            console.warn('[asistencia] foto del correo:', eFoto);
+                        }
+                    }
                     var resultado;
                     try {
                         resultado = await conLimiteColaCorreo(enviarCorreo(
@@ -28206,7 +28549,7 @@ document.getElementById('chatForm').onsubmit = function (e) {
                             asunto,
                             texto,
                             html,
-                            null,
+                            adjuntosCola,
                             opciones
                         ), 30000);
                     } catch (eEnv) {
@@ -28219,6 +28562,12 @@ document.getElementById('chatForm').onsubmit = function (e) {
                             sentAt: new Date().toISOString(),
                             mailId: resultado.docId
                         };
+                        if (job.origen === 'conserjeria-asistencia' && job.refId) {
+                            var campoAsi = String(job.fase || '').indexOf('empleado') === 0 ? 'correoEmpleadoEstado' : 'correoAdminEstado';
+                            var patchAsi = {};
+                            patchAsi[campoAsi] = 'enviado';
+                            ref.firestore.collection('pcsh_asistencia_registros').doc(String(job.refId)).update(patchAsi).catch(function () {});
+                        }
                         if (!esOperativo) {
                             marcarHuellasBienvenidaEnviadas(job.huellas || [], resultado.docId, patch.sentAt);
                             huellas = window._huellasBienvenidaCache || huellas;
@@ -30167,6 +30516,7 @@ document.getElementById('chatForm').onsubmit = function (e) {
             { id: 'dashboard', nombre: 'Panel de Control', grupo: 'operacion', subs: ['ver', 'gestionar'] },
             { id: 'conserjeria', nombre: 'Conserjería', grupo: 'operacion', subs: ['ver', 'editar'] },
             { id: 'checklistTurnos', nombre: 'Checklist de Turnos', grupo: 'operacion', subs: ['ver', 'editar'] },
+            { id: 'controlAsistencia', nombre: 'Control de Asistencia', grupo: 'operacion', subs: ['ver', 'editar'] },
             { id: 'ocupacion', nombre: 'Ocupación', grupo: 'comunidad', subs: ['ver', 'editar'] },
             { id: 'mudanzas', nombre: 'Mudanzas', grupo: 'comunidad', subs: ['ver', 'editar', 'eliminar'] },
             { id: 'aperturas', nombre: 'Aperturas de Puerta', grupo: 'comunidad', subs: ['ver', 'editar', 'eliminar'] },
@@ -56277,7 +56627,7 @@ ${cfgApp('fnGarantiaAseo') ? `      <tr><td style="padding:0 20px 12px;">
                     }
                 });
                 inputs.forEach(input => {
-                    if (!input.closest('#formProveedor')) {
+                    if (!input.closest('#formProveedor, #asiFiltros')) {
                         input.disabled = true;
                     }
                 });
@@ -56874,7 +57224,7 @@ ${cfgApp('fnGarantiaAseo') ? `      <tr><td style="padding:0 20px 12px;">
         }
 
         function montarSelectoresMesEnModulos() {
-            var skip = { dashboard: true, personalizacion: true, notificaciones: true };
+            var skip = { dashboard: true, personalizacion: true, notificaciones: true, controlAsistencia: true };
             document.querySelectorAll('.tab-content').forEach(function (tab) {
                 if (!tab.id || skip[tab.id] || tab.querySelector('.modulo-mes-consulta')) return;
                 var bar = document.createElement('div');
