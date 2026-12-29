@@ -6846,7 +6846,7 @@
       outline: none; border-color: color-mix(in srgb, var(--chat-accent) 35%, var(--chat-border));
       box-shadow: 0 0 0 2px var(--chat-accent-dim);
     }
-    /* Chat interno: novedades y seguimiento */
+    /* Chat interno: novedades */
     #chatDock .chat-flotante {
       width: min(460px, calc(100vw - 2rem));
       height: min(680px, calc(100vh - 6.5rem));
@@ -6868,9 +6868,6 @@
     }
     #chatDock .cx-tab:hover { color: var(--chat-text); background: color-mix(in srgb, var(--chat-text) 6%, transparent); }
     #chatDock .cx-tab[aria-selected="true"] { color: var(--chat-text); background: var(--chat-accent-dim); border-color: color-mix(in srgb, var(--chat-accent) 45%, transparent); }
-    #chatDock .cx-count { min-width: 1.1rem; padding: 0 0.3rem; border-radius: 999px; background: #f59e0b; color: #111; font-size: 0.66rem; line-height: 1.1rem; text-align: center; }
-    #chatDock .cx-count.is-urgent { background: #ef4444; color: #fff; }
-    #chatDock .cx-count:empty { display: none; }
     #chatDock .cx-panel { display: none; flex: 1 1 0; min-height: 0; flex-direction: column; background: var(--chat-deep); }
     #chatDock.cx-nov-on .cx-panel { display: flex; }
     #chatDock.cx-nov-on .chat-messages,
@@ -6896,8 +6893,6 @@
     }
     #chatDock .cx-chip:hover { color: var(--chat-text); }
     #chatDock .cx-chip[aria-pressed="true"] { color: var(--chat-text); background: var(--chat-accent-dim); border-color: color-mix(in srgb, var(--chat-accent) 55%, transparent); }
-    #chatDock .cx-chip[data-cx-tipo="solicitud"][aria-pressed="true"] { background: rgba(245, 158, 11, 0.18); border-color: #f59e0b; }
-    #chatDock .cx-chip[data-cx-tipo="urgente"][aria-pressed="true"] { background: rgba(239, 68, 68, 0.2); border-color: #ef4444; }
     #chatDock .cx-body { flex: 1 1 0; min-height: 0; overflow-y: auto; padding: 0.6rem 0.7rem 0.8rem; display: flex; flex-direction: column; gap: 0.5rem; }
     #chatDock .cx-body > * { flex-shrink: 0; }
     #chatDock .cx-vacio { margin: 1.5rem 0.5rem; text-align: center; color: var(--chat-muted); font-size: 0.8rem; line-height: 1.5; }
@@ -6931,19 +6926,13 @@
     #chatDock .cx-hilo small { display: block; color: var(--chat-muted); font-size: 0.68rem; margin-bottom: 0.1rem; }
     #chatDock .cx-tools { padding: 0.4rem 0.65rem 0; background: var(--chat-surface); border-top: 1px solid var(--chat-border); }
     #chatDock .cx-tools + .chat-input-form { border-top: 0; }
+    #chatDock .cx-tools:not(:has(> :not([hidden]))) { display: none; }
+    #chatDock .cx-tools:not(:has(> :not([hidden]))) + .chat-input-form { border-top: 1px solid var(--chat-border); }
     #chatDock .cx-rapidas { display: flex; flex-wrap: wrap; gap: 0.3rem; margin-bottom: 0.4rem; }
     #chatDock .cx-rapidas[hidden] { display: none; }
     #chatDock .chat-msg-cita-nov[data-cx-ver] { cursor: pointer; transition: filter 0.15s; }
     #chatDock .chat-msg-cita-nov[data-cx-ver]:hover, #chatDock .chat-msg-cita-nov[data-cx-ver]:focus-visible { filter: brightness(1.15); outline: 1px solid #38bdf8; }
     #chatDock .cx-ver { margin-top: 0.25rem; font-size: 0.68rem; font-weight: 700; color: #38bdf8; }
-    #chatDock .cx-seg { display: flex; flex-wrap: wrap; align-items: center; gap: 0.3rem; margin: 0.1rem 0 0.35rem; font-size: 0.68rem; }
-    #chatDock .cx-tag { padding: 0.08rem 0.45rem; border-radius: 999px; font-weight: 700; color: var(--chat-text); background: rgba(245, 158, 11, 0.2); border: 1px solid rgba(245, 158, 11, 0.55); }
-    #chatDock .cx-tag.is-urgente { background: rgba(239, 68, 68, 0.22); border-color: rgba(239, 68, 68, 0.65); }
-    #chatDock .cx-tag.is-en_curso { background: rgba(56, 189, 248, 0.18); border-color: rgba(56, 189, 248, 0.55); }
-    #chatDock .cx-tag.is-resuelto { background: rgba(34, 197, 94, 0.18); border-color: rgba(34, 197, 94, 0.55); }
-    #chatDock .chat-msg-bubble.cx-b-solicitud { border-left: 3px solid #f59e0b; }
-    #chatDock .chat-msg-bubble.cx-b-urgente { border-left: 3px solid #ef4444; }
-    #chatDock .chat-msg-bubble.cx-b-resuelto { border-left: 3px solid #22c55e; }
     #chatDock .cx-seg-acc { display: flex; flex-wrap: wrap; align-items: center; gap: 0.3rem; margin-top: 0.4rem; font-size: 0.68rem; color: var(--chat-muted); }
     #chatDock .cx-seg-acc .cx-btn { padding: 0.18rem 0.45rem; font-size: 0.68rem; }
     #chatDock .cx-enterados { margin-top: 0.3rem; font-size: 0.68rem; color: var(--chat-muted); }
@@ -6958,6 +6947,253 @@
       #chatDock .cx-search { font-size: 16px; }
     }
     @media (max-width: 380px) { #chatDock .cx-tab i { display: none; } }
+    /* Chat interno: interacción y Arturito */
+    #chatDock .cx-tabs { gap: 0.15rem; padding: 0.35rem 0.4rem; }
+    #chatDock .cx-tab { flex: 1 1 0; font-size: 0.74rem; padding: 0.38rem 0.25rem; gap: 0.25rem; position: relative; }
+    #chatDock .cx-art-ico { display: inline-flex; flex-shrink: 0; width: 1.9rem; height: 1.9rem; }
+    #chatDock .cx-art-ico svg { width: 100%; height: 100%; overflow: visible; }
+    #chatDock .cx-art-ico.mini { width: 1.05rem; height: 1.05rem; }
+    .cx-art-ico { align-items: center; justify-content: center; border-radius: 50%; }
+    .cx-art-ico > svg { animation: cxArtFlota 1.6s ease-in-out infinite; filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.35)); }
+    @keyframes cxArtFlota { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-7%); } }
+    .cx-art-ojo { transform-box: fill-box; transform-origin: center; animation: cxArtBlink 3.4s ease-in-out infinite; }
+    @keyframes cxArtBlink { 0%, 84%, 100% { transform: scaleY(1); } 90% { transform: scaleY(0.12); } }
+    .cx-art-ant { animation: cxArtAntena 0.9s ease-in-out infinite alternate; }
+    @keyframes cxArtAntena { from { opacity: 0.35; } to { opacity: 1; } }
+    .cx-art-ico.chat { background: radial-gradient(circle at 50% 40%, rgba(143, 203, 26, 0.35), transparent 70%); }
+    #chatDock .cx-dot { width: 0.45rem; height: 0.45rem; border-radius: 50%; background: #f59e0b; flex-shrink: 0; }
+    #chatDock .cx-dot.is-urgent { background: #ef4444; }
+    #chatDock .cx-dot[hidden], #chatDock .cx-fijado[hidden], #chatDock .cx-sug[hidden], #chatDock .cx-abajo[hidden] { display: none; }
+    #chatDock .cx-x { appearance: none; border: 0; background: transparent; color: var(--chat-muted); cursor: pointer; padding: 0.25rem 0.35rem; font-size: 0.75rem; border-radius: 6px; flex-shrink: 0; }
+    #chatDock .cx-x:hover { color: var(--chat-text); background: color-mix(in srgb, var(--chat-text) 8%, transparent); }
+    #chatDock .cx-fijado { flex-shrink: 0; display: flex; align-items: center; gap: 0.3rem; padding: 0.3rem 0.5rem; background: var(--chat-surface); border-bottom: 1px solid var(--chat-border); border-left: 3px solid var(--chat-accent); }
+    #chatDock .cx-fijado-main { flex: 1; min-width: 0; display: flex; align-items: center; gap: 0.5rem; appearance: none; border: 0; background: transparent; color: var(--chat-text); font: inherit; font-size: 0.76rem; text-align: left; cursor: pointer; padding: 0.1rem 0.2rem; }
+    #chatDock .cx-fijado-main > i { color: var(--chat-accent); }
+    #chatDock .cx-fijado-main span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    #chatDock .cx-fijado-main small { display: block; color: var(--chat-muted); font-size: 0.64rem; }
+    #chatDock .cx-abajo-wrap { position: relative; height: 0; flex-shrink: 0; z-index: 3; }
+    #chatDock .cx-abajo { position: absolute; right: 0.8rem; bottom: 0.6rem; appearance: none; display: inline-flex; align-items: center; gap: 0.3rem; min-width: 2rem; height: 2rem; justify-content: center; padding: 0 0.55rem; border-radius: 999px; border: 1px solid var(--chat-border); background: var(--chat-surface); color: var(--chat-text); font: inherit; font-size: 0.75rem; font-weight: 700; cursor: pointer; box-shadow: 0 4px 12px rgba(0,0,0,0.3); }
+    #chatDock .cx-abajo span:empty { display: none; }
+    #chatDock .cx-abajo span { color: var(--chat-accent); }
+    #chatDock .cx-nuevos { display: flex; align-items: center; gap: 0.5rem; margin: 0.5rem 0; color: var(--chat-accent); font-size: 0.68rem; font-weight: 700; }
+    #chatDock .cx-nuevos::before, #chatDock .cx-nuevos::after { content: ''; flex: 1; height: 1px; background: color-mix(in srgb, var(--chat-accent) 45%, transparent); }
+    #chatDock .cx-link { color: #38bdf8; text-decoration: underline; word-break: break-all; }
+    #chatDock .cx-ref { appearance: none; border: 0; background: rgba(56,189,248,0.14); color: #38bdf8; font: inherit; font-weight: 700; padding: 0 0.2rem; border-radius: 4px; cursor: pointer; }
+    #chatDock .chat-msg-bubble.cx-b-wide { min-width: min(250px, 72vw); }
+    #chatDock .cx-reacs, #chatDock .cx-reac-pick { display: flex; flex-wrap: wrap; gap: 0.25rem; margin-top: 0.3rem; }
+    #chatDock .cx-reac { appearance: none; display: inline-flex; align-items: center; gap: 0.25rem; border: 1px solid var(--chat-border); background: transparent; color: var(--chat-muted); border-radius: 999px; padding: 0.12rem 0.45rem; font: inherit; font-size: 0.68rem; font-weight: 700; cursor: pointer; line-height: 1.3; }
+    #chatDock .cx-reac:hover { color: var(--chat-text); }
+    #chatDock .cx-reac.is-on { color: var(--chat-text); background: var(--chat-accent-dim); border-color: color-mix(in srgb, var(--chat-accent) 60%, transparent); }
+    #chatDock .cx-reac-pick .cx-reac { width: 1.8rem; height: 1.8rem; justify-content: center; padding: 0; font-size: 0.78rem; }
+    #chatDock .cx-menu { margin-top: 0.35rem; padding-top: 0.2rem; border-top: 1px solid var(--chat-border); }
+    #chatDock .cx-menu-acc { display: flex; flex-wrap: wrap; gap: 0.3rem; margin: 0.4rem 0 0.15rem; }
+    #chatDock .cx-menu-acc .cx-btn { padding: 0.22rem 0.45rem; font-size: 0.68rem; }
+    #chatDock .cx-btn.is-art { border-color: rgba(127,186,2,0.6); background: rgba(127,186,2,0.12); }
+    #chatDock .cx-edit { resize: vertical; white-space: pre-wrap; }
+    #chatDock .cx-sug { display: flex; align-items: center; gap: 0.4rem; margin-bottom: 0.4rem; padding: 0.3rem 0.35rem 0.3rem 0.4rem; border-radius: 10px; background: rgba(127,186,2,0.08); border: 1px solid rgba(127,186,2,0.28); }
+    #chatDock .cx-sug-art { appearance: none; border: 0; background: transparent; padding: 0; cursor: pointer; flex-shrink: 0; }
+    #chatDock .cx-sug-art .cx-art-ico { width: 1.6rem; height: 1.6rem; }
+    #chatDock .cx-sug-body { flex: 1; min-width: 0; }
+    #chatDock .cx-sug-t { display: block; font-size: 0.72rem; color: var(--chat-text); margin-bottom: 0.2rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    #chatDock .cx-art { display: none; flex: 1 1 0; min-height: 0; flex-direction: column; background: var(--chat-deep); }
+    #chatDock.cx-art-on .cx-art { display: flex; }
+    #chatDock.cx-art-on .chat-messages,
+    #chatDock.cx-art-on .chat-search-bar,
+    #chatDock.cx-art-on .chat-typing-indicator,
+    #chatDock.cx-art-on .chat-reply-bar,
+    #chatDock.cx-art-on .chat-cita-nov-bar,
+    #chatDock.cx-art-on .cx-tools,
+    #chatDock.cx-art-on .cx-abajo-wrap,
+    #chatDock.cx-nov-on .cx-abajo-wrap,
+    #chatDock.cx-art-on .chat-input-form { display: none; }
+    #chatDock .cx-art-top { flex-shrink: 0; display: flex; align-items: center; justify-content: space-between; padding: 0.25rem 0.5rem 0.25rem 0.75rem; font-size: 0.68rem; color: var(--chat-muted); border-bottom: 1px solid var(--chat-border); }
+    #chatDock .cx-art-log { position: relative; flex: 1 1 0; min-height: 0; overflow-y: auto; padding: 0.7rem; display: flex; flex-direction: column; gap: 0.6rem; }
+    #chatDock .cx-art-log > * { flex-shrink: 0; }
+    #chatDock .cx-art-row { display: flex; align-items: flex-start; gap: 0.45rem; }
+    #chatDock .cx-art-b { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 0.4rem; padding: 0.6rem 0.7rem; border-radius: 4px 12px 12px 12px; background: var(--chat-surface); border: 1px solid rgba(127,186,2,0.3); font-size: 0.8rem; line-height: 1.45; }
+    #chatDock .cx-art-b > strong { font-size: 0.84rem; }
+    #chatDock .cx-art-b p { margin: 0; }
+    #chatDock .cx-art-b .cx-h { margin-top: 0.15rem; font-size: 0.64rem; }
+    #chatDock .cx-art-i { display: block; width: 100%; appearance: none; text-align: left; font: inherit; font-size: 0.76rem; line-height: 1.4; color: var(--chat-text); background: color-mix(in srgb, var(--chat-text) 5%, transparent); border: 0; border-left: 3px solid var(--cx-c, var(--chat-border)); border-radius: 6px; padding: 0.35rem 0.5rem; word-break: break-word; }
+    #chatDock button.cx-art-i { cursor: pointer; }
+    #chatDock button.cx-art-i:hover { background: color-mix(in srgb, var(--chat-text) 10%, transparent); }
+    #chatDock .cx-art-i b { display: block; font-weight: 700; }
+    #chatDock .cx-art-i small { display: block; color: var(--chat-muted); font-size: 0.66rem; font-weight: 600; }
+    #chatDock .cx-art-draft { white-space: pre-wrap; word-break: break-word; padding: 0.5rem 0.6rem; border-radius: 8px; border: 1px dashed color-mix(in srgb, var(--chat-accent) 55%, var(--chat-border)); background: var(--chat-accent-dim); }
+    #chatDock .cx-art-yo { align-self: flex-end; max-width: 85%; padding: 0.4rem 0.65rem; border-radius: 12px 12px 4px 12px; background: var(--chat-bubble-me); border: 1px solid var(--chat-border); font-size: 0.8rem; word-break: break-word; }
+    #chatDock .cx-art-dots { flex: 0 0 auto; flex-direction: row; gap: 0.25rem; padding: 0.75rem; }
+    #chatDock .cx-art-dots i { width: 0.4rem; height: 0.4rem; border-radius: 50%; background: #7FBA02; animation: cxArtDot 1s infinite; }
+    #chatDock .cx-art-dots i:nth-child(2) { animation-delay: 0.15s; }
+    #chatDock .cx-art-dots i:nth-child(3) { animation-delay: 0.3s; }
+    @keyframes cxArtDot { 0%, 100% { opacity: 0.3; } 50% { opacity: 1; } }
+    #chatDock .cx-art-foot { flex-shrink: 0; display: flex; flex-direction: column; gap: 0.4rem; padding: 0.45rem 0.65rem 0.6rem; background: var(--chat-surface); border-top: 1px solid var(--chat-border); }
+    #chatDock .cx-art-form { display: flex; gap: 0.4rem; margin: 0; }
+    #chatDock .cx-art-form .cx-search { flex: 1; min-width: 0; }
+    @media (max-width: 480px) { #chatDock .cx-tab i { display: none; } #chatDock .cx-tab { font-size: 0.66rem; } }
+    @media (prefers-reduced-motion: reduce) { #chatDock .cx-art-ojo, #chatDock .cx-art-dots i { animation: none; } }
+    /* Chat interno: adjuntos */
+    #chatDock .cx-cola[hidden], #chatDock .cx-rec[hidden], #chatDock .cx-drop[hidden], #chatDock .cx-adjmenu[hidden], #chatDock .chat-msg-body[hidden] { display: none; }
+    #chatDock .chat-input-wrap.cx-con-adj { position: relative; }
+    #chatDock .cx-con-adj .chat-input { padding-left: 2.3rem; }
+    #chatDock .cx-clip { position: absolute; left: 0.3rem; bottom: 0.32rem; z-index: 1; width: 1.8rem; height: 1.8rem; display: flex; align-items: center; justify-content: center; appearance: none; border: 0; border-radius: 6px; background: transparent; color: var(--chat-muted); font-size: 0.9rem; padding: 0; cursor: pointer; }
+    #chatDock .cx-clip:hover, #chatDock .cx-clip[aria-expanded="true"] { color: var(--chat-text); background: color-mix(in srgb, var(--chat-text) 10%, transparent); }
+    #chatDock .cx-adjmenu { position: absolute; left: 0.65rem; bottom: calc(100% - 0.2rem); z-index: 20; min-width: 14rem; display: flex; flex-direction: column; padding: 0.35rem; border-radius: 10px; border: 1px solid var(--chat-border); background: var(--chat-surface); box-shadow: 0 10px 28px rgba(0,0,0,0.4); }
+    #chatDock .cx-adjmenu button { display: flex; align-items: center; gap: 0.6rem; appearance: none; border: 0; background: transparent; color: var(--chat-text); font: inherit; font-size: 0.8rem; text-align: left; padding: 0.5rem 0.55rem; border-radius: 7px; cursor: pointer; }
+    #chatDock .cx-adjmenu button:hover, #chatDock .cx-adjmenu button:focus-visible { background: color-mix(in srgb, var(--chat-text) 8%, transparent); outline: none; }
+    #chatDock .cx-adjmenu i { width: 1rem; text-align: center; color: var(--chat-accent); }
+    #chatDock .cx-adjmenu p { margin: 0.25rem 0.5rem 0.2rem; padding-top: 0.35rem; border-top: 1px solid var(--chat-border); font-size: 0.68rem; color: var(--chat-muted); }
+    #chatDock .cx-drop { position: absolute; inset: 0; z-index: 40; display: flex; align-items: center; justify-content: center; padding: 0.8rem; background: color-mix(in srgb, var(--chat-deep) 88%, transparent); pointer-events: none; }
+    #chatDock .cx-drop > div { width: 100%; height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0.4rem; text-align: center; border: 2px dashed var(--chat-accent); border-radius: 12px; background: var(--chat-accent-dim); color: var(--chat-text); }
+    #chatDock .cx-drop i { font-size: 2rem; color: var(--chat-accent); }
+    #chatDock .cx-drop small { color: var(--chat-muted); font-size: 0.72rem; padding: 0 1rem; }
+    #chatDock .cx-cola { margin-bottom: 0.45rem; }
+    #chatDock .cx-cola-top { display: flex; align-items: center; justify-content: space-between; font-size: 0.7rem; color: var(--chat-muted); margin-bottom: 0.25rem; }
+    #chatDock .cx-cola-l { display: flex; gap: 0.4rem; overflow-x: auto; padding-bottom: 0.2rem; scrollbar-width: thin; }
+    #chatDock .cx-cola-i { flex: 0 0 auto; width: 13.5rem; display: flex; align-items: center; gap: 0.4rem; padding: 0.3rem; border: 1px solid var(--chat-border); border-radius: 9px; background: var(--chat-deep); }
+    #chatDock .cx-cola-v { flex-shrink: 0; width: 2.6rem; height: 2.6rem; display: flex; align-items: center; justify-content: center; overflow: hidden; appearance: none; border: 0; padding: 0; border-radius: 6px; background: color-mix(in srgb, var(--cx-c) 18%, transparent); color: var(--cx-c); font-size: 1.1rem; cursor: pointer; }
+    #chatDock .cx-cola-v img { width: 100%; height: 100%; object-fit: cover; }
+    #chatDock .cx-cola-t { flex: 1; min-width: 0; }
+    #chatDock .cx-cola-n { width: 100%; margin: 0; padding: 0.1rem 0.2rem; border: 1px solid transparent; border-radius: 4px; background: transparent; color: var(--chat-text); font: inherit; font-size: 0.74rem; font-weight: 600; min-height: 0; height: auto; box-shadow: none; text-overflow: ellipsis; }
+    #chatDock .cx-cola-n:hover, #chatDock .cx-cola-n:focus { border-color: var(--chat-border); outline: none; background: var(--chat-surface); }
+    #chatDock .cx-cola-t small { display: block; padding: 0 0.25rem; font-size: 0.64rem; color: var(--chat-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    #chatDock .cx-cola-a { display: flex; flex-direction: column; align-items: center; }
+    #chatDock .cx-cola-a .cx-x { padding: 0.08rem 0.25rem; font-size: 0.62rem; font-weight: 700; line-height: 1.2; }
+    #chatDock .cx-x.is-on { color: var(--chat-accent); }
+    #chatDock .cx-prog { height: 3px; border-radius: 3px; background: var(--chat-border); margin-bottom: 0.35rem; overflow: hidden; }
+    #chatDock .cx-prog span { display: block; height: 100%; background: var(--chat-accent); transition: width 0.2s; }
+    #chatDock .cx-rec { display: flex; align-items: center; gap: 0.45rem; margin-bottom: 0.45rem; padding: 0.35rem 0.5rem; border-radius: 9px; background: rgba(239,68,68,0.12); border: 1px solid rgba(239,68,68,0.4); font-size: 0.76rem; }
+    #chatDock .cx-rec-dot { width: 0.55rem; height: 0.55rem; border-radius: 50%; background: #ef4444; animation: cxArtDot 1s infinite; }
+    #chatDock .cx-rec-l { flex: 1; color: var(--chat-muted); }
+    #chatDock .cx-adjs { display: flex; flex-direction: column; gap: 0.35rem; margin: 0.15rem 0 0.3rem; }
+    #chatDock .cx-gal { display: grid; grid-template-columns: 1fr 1fr; gap: 3px; width: min(260px, 64vw); border-radius: 8px; overflow: hidden; }
+    #chatDock .cx-gal.n1 { grid-template-columns: 1fr; }
+    #chatDock .cx-gal-i { appearance: none; border: 0; padding: 0; margin: 0; aspect-ratio: 1; overflow: hidden; background: var(--chat-deep); cursor: zoom-in; display: block; width: 100%; }
+    #chatDock .cx-gal.n1 .cx-gal-i { aspect-ratio: 4 / 3; max-height: 280px; }
+    #chatDock .cx-gal.n3 .cx-gal-i:first-child { grid-column: span 2; aspect-ratio: 2 / 1; }
+    #chatDock .cx-gal-i img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform 0.2s; }
+    #chatDock .cx-gal-i:hover img { transform: scale(1.03); }
+    #chatDock .cx-file { display: flex; align-items: center; gap: 0.2rem; min-width: min(230px, 60vw); max-width: min(300px, 70vw); padding: 0.25rem; border-radius: 8px; border: 1px solid var(--chat-border); background: color-mix(in srgb, var(--chat-text) 4%, transparent); }
+    #chatDock .cx-file-m { flex: 1; min-width: 0; display: flex; align-items: center; gap: 0.5rem; appearance: none; border: 0; background: transparent; color: var(--chat-text); font: inherit; text-align: left; padding: 0.15rem; cursor: pointer; }
+    #chatDock .cx-file-ic { flex-shrink: 0; width: 2.1rem; height: 2.1rem; display: flex; align-items: center; justify-content: center; border-radius: 7px; background: color-mix(in srgb, var(--cx-c) 18%, transparent); color: var(--cx-c); font-size: 0.95rem; }
+    #chatDock .cx-file-t { min-width: 0; }
+    #chatDock .cx-file-t b { display: block; font-size: 0.76rem; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    #chatDock .cx-file-t small { display: block; font-size: 0.64rem; color: var(--chat-muted); }
+    #chatDock .cx-audio { width: min(260px, 64vw); height: 2.2rem; }
+    #chatDock.cx-capa-on { z-index: 100000 !important; }
+    #chatDock .cx-capa { margin: 0; border: 0; width: auto; height: auto; max-width: none; max-height: none; overflow: hidden; color: var(--chat-text); }
+    #chatDock .cx-capa { position: fixed; inset: 0; z-index: 100000; display: flex; align-items: center; justify-content: center; padding: 1rem; background: rgba(5,7,10,0.82); pointer-events: auto; }
+    #chatDock .cx-visor { position: relative; width: min(1000px, 100%); height: min(860px, 100%); display: flex; flex-direction: column; overflow: hidden; border-radius: 12px; border: 1px solid var(--chat-border); background: var(--chat-deep); color: var(--chat-text); }
+    #chatDock .cx-galeria { width: min(720px, 100%); height: min(680px, 100%); }
+    #chatDock .cx-vtop { flex-shrink: 0; display: flex; align-items: center; flex-wrap: wrap; gap: 0.25rem; padding: 0.5rem 0.6rem; background: var(--chat-surface); border-bottom: 1px solid var(--chat-border); }
+    #chatDock .cx-vt { flex: 1 1 10rem; min-width: 0; }
+    #chatDock .cx-vt b { display: block; font-size: 0.86rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    #chatDock .cx-vt small { display: block; font-size: 0.7rem; color: var(--chat-muted); }
+    #chatDock .cx-vbtn { width: 2.1rem; height: 2.1rem; display: flex; align-items: center; justify-content: center; appearance: none; border: 1px solid var(--chat-border); border-radius: 8px; background: transparent; color: var(--chat-text); font-size: 0.82rem; padding: 0; cursor: pointer; }
+    #chatDock .cx-vbtn:hover { background: color-mix(in srgb, var(--chat-text) 10%, transparent); }
+    #chatDock .cx-vbody { flex: 1 1 0; min-height: 0; display: flex; align-items: center; justify-content: center; overflow: hidden; background: #0b0d11; }
+    #chatDock .cx-vimg { max-width: 100%; max-height: 100%; object-fit: contain; transition: transform 0.15s; }
+    #chatDock .cx-vpdf { width: 100%; height: 100%; border: 0; background: #fff; }
+    #chatDock .cx-vvid { max-width: 100%; max-height: 100%; }
+    #chatDock .cx-vtxt { align-self: stretch; flex: 1; margin: 0; padding: 1rem; overflow: auto; white-space: pre-wrap; word-break: break-word; font-size: 0.8rem; line-height: 1.5; color: #e5e7eb; background: #11141a; }
+    #chatDock .cx-vtxt table { border-collapse: collapse; white-space: nowrap; }
+    #chatDock .cx-vtxt th, #chatDock .cx-vtxt td { border: 1px solid #2a3140; padding: 0.3rem 0.5rem; text-align: left; color: #e5e7eb; background: transparent; }
+    #chatDock .cx-vtxt th { background: #1c2230; }
+    #chatDock .cx-vcargando { color: #cbd5e1; font-size: 0.85rem; padding: 1rem; text-align: center; }
+    #chatDock .cx-vnada { display: flex; flex-direction: column; align-items: center; gap: 0.5rem; padding: 1.5rem; text-align: center; color: #e5e7eb; }
+    #chatDock .cx-vnada > i { font-size: 3rem; color: var(--cx-c); }
+    #chatDock .cx-vnada p { margin: 0; word-break: break-all; }
+    #chatDock .cx-vnada small { color: #94a3b8; }
+    #chatDock .cx-vnada .cx-btn { color: #fff; }
+    #chatDock .cx-vnav { position: absolute; top: 50%; transform: translateY(-50%); width: 2.6rem; height: 2.6rem; border-radius: 50%; appearance: none; border: 1px solid rgba(255,255,255,0.2); background: rgba(15,18,24,0.75); color: #fff; cursor: pointer; padding: 0; }
+    #chatDock .cx-vnav.prev { left: 0.7rem; }
+    #chatDock .cx-vnav.next { right: 0.7rem; }
+    #chatDock .cx-vcount { position: absolute; bottom: 0.7rem; left: 50%; transform: translateX(-50%); padding: 0.15rem 0.6rem; border-radius: 999px; background: rgba(15,18,24,0.75); color: #fff; font-size: 0.72rem; }
+    #chatDock .cx-vtoast { position: absolute; left: 50%; bottom: 2.6rem; transform: translateX(-50%); z-index: 2; padding: 0.45rem 0.9rem; border-radius: 8px; background: #166534; color: #fff; font-size: 0.8rem; font-weight: 600; }
+    #chatDock .cx-vtoast.is-err { background: #991b1b; }
+    #chatDock .cx-ggrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 0.55rem; }
+    #chatDock .cx-gcard { display: flex; flex-direction: column; gap: 0.15rem; min-width: 0; appearance: none; border: 1px solid var(--chat-border); border-radius: 10px; background: var(--chat-surface); color: var(--chat-text); font: inherit; text-align: left; padding: 0 0 0.4rem; overflow: hidden; cursor: pointer; }
+    #chatDock .cx-gcard:hover { border-color: var(--chat-accent); }
+    #chatDock .cx-gimg { display: flex; align-items: center; justify-content: center; aspect-ratio: 4 / 3; width: 100%; overflow: hidden; background: color-mix(in srgb, var(--cx-c) 14%, transparent); color: var(--cx-c); font-size: 1.8rem; }
+    #chatDock .cx-gimg img { width: 100%; height: 100%; object-fit: cover; }
+    #chatDock .cx-gcard b, #chatDock .cx-gcard small { padding: 0 0.45rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    #chatDock .cx-gcard b { font-size: 0.72rem; font-weight: 600; margin-top: 0.2rem; }
+    #chatDock .cx-gcard small { font-size: 0.62rem; color: var(--chat-muted); }
+    @media (max-width: 600px) { #chatDock .cx-capa { padding: 0; } #chatDock .cx-visor { border-radius: 0; height: 100%; } }
+    /* Chat interno: imagen y guía */
+    .cx-nav-ic { display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; width: 1.45rem; height: 1.45rem; margin: -0.15rem 0; }
+    .cx-nav-ic .cx-art-ico, .cx-nav-ic .cx-av { display: inline-flex; width: 100%; height: 100%; }
+    .cx-nav-ic .cx-art-ico svg { width: 100%; height: 100%; overflow: visible; }
+    #chatBtn .cx-nav-ic .cx-art-ico svg { width: 100%; height: 100%; min-width: 0; min-height: 0; }
+    .cx-av { display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; overflow: hidden; border-radius: 50%; background: #334155; color: #f8fafc; font-weight: 700; line-height: 1; font-size: 0.7rem; }
+    .cx-av img { width: 100%; height: 100%; object-fit: cover; display: block; border: 0; margin: 0; }
+    .cx-av-e { font-size: 1.35em; line-height: 1; }
+    .cx-nav-ic.cx-ic-usr { position: relative; }
+    .cx-nav-ic.cx-ic-usr::after { content: ''; position: absolute; right: -1px; bottom: -1px; width: 0.45rem; height: 0.45rem; border-radius: 50%; background: var(--chat-presence-color, #22c55e); border: 1.5px solid #0f172a; }
+    #chatDock .chat-header-ic { width: 2.6rem; height: 2.6rem; border-radius: 50%; }
+    #chatDock .chat-header-ic .cx-art-ico.chat { width: 2.1rem; height: 2.1rem; }
+    #chatDock .chat-header-ic.cx-ic-usr { background: transparent; border-width: 2px; }
+    #chatDock .chat-header-ic .cx-av { width: 100%; height: 100%; font-size: 0.85rem; }
+    #chatDock .chat-header-ic.cx-escribiendo { animation: cxPulso 1.4s ease-out infinite; }
+    @keyframes cxPulso { 0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--chat-accent) 60%, transparent); } 100% { box-shadow: 0 0 0 7px transparent; } }
+    #chatDock .chat-fab-ic { width: 2rem; height: 2rem; border-radius: 50%; background: #0f172a; }
+    #chatDock .chat-fab-ic .cx-art-ico { width: 1.6rem; height: 1.6rem; }
+    #chatDock .chat-fab-ic .cx-av { width: 100%; height: 100%; }
+    #chatDock .chat-fab { padding-top: 0.45rem; padding-bottom: 0.45rem; padding-left: 0.5rem; }
+    @media (max-width: 768px) { #chatDock .chat-fab { padding: 0; } }
+    #chatDock .cx-av.mini { width: 1.25rem; height: 1.25rem; font-size: 0.5rem; }
+    #chatDock .chat-msg-author.cx-autor { display: flex; align-items: center; gap: 0.35rem; margin-bottom: 0.25rem; }
+    #chatDock .chat-typing-indicator .cx-av { margin-right: 0.4rem; vertical-align: middle; }
+    #chatDock .cx-oculto, #chatDock .cx-desc[hidden], #chatDock .cx-intro[hidden], #chatDock .cx-guia[hidden] { display: none !important; }
+    #chatDock .cx-desc { flex-shrink: 0; padding: 0.35rem 0.75rem; font-size: 0.7rem; line-height: 1.35; color: var(--chat-muted); background: var(--chat-surface); border-bottom: 1px solid var(--chat-border); }
+    #chatDock .cx-intro { flex-shrink: 0; display: flex; align-items: center; gap: 0.5rem; margin: 0.45rem 0.6rem 0; padding: 0.45rem 0.5rem; border-radius: 10px; border: 1px solid rgba(127,186,2,0.35); background: rgba(127,186,2,0.08); font-size: 0.76rem; }
+    #chatDock .cx-intro > div { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+    #chatDock .cx-intro small { color: var(--chat-muted); font-size: 0.68rem; }
+    #chatDock .cx-intro .cx-btn { flex-shrink: 0; padding: 0.25rem 0.55rem; font-size: 0.7rem; }
+    #chatDock .cx-guia { position: absolute; inset: 0; z-index: 30; display: flex; flex-direction: column; background: var(--chat-deep); border-radius: inherit; overflow: hidden; }
+    #chatDock .cx-guia-top { flex-shrink: 0; display: flex; align-items: center; gap: 0.6rem; padding: 0.7rem 0.8rem; background: var(--chat-surface); border-bottom: 1px solid var(--chat-border); box-shadow: inset 0 3px 0 #7FBA02; }
+    #chatDock .cx-guia-top .cx-art-ico { width: 2.4rem; height: 2.4rem; }
+    #chatDock .cx-guia-top > div { flex: 1; display: flex; flex-direction: column; font-size: 0.92rem; }
+    #chatDock .cx-guia-top small { color: var(--chat-muted); font-size: 0.7rem; }
+    #chatDock .cx-guia-top .cx-x { font-size: 1rem; }
+    #chatDock .cx-guia-body { flex: 1 1 0; min-height: 0; overflow-y: auto; padding: 0.3rem 0.7rem 0.9rem; display: flex; flex-direction: column; gap: 0.3rem; }
+    #chatDock .cx-guia-body > * { flex-shrink: 0; }
+    #chatDock .cx-guia-h { margin: 0.55rem 0.1rem 0.1rem; font-size: 0.66rem; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase; color: var(--chat-muted); }
+    #chatDock .cx-guia-i { display: flex; align-items: center; gap: 0.6rem; width: 100%; appearance: none; text-align: left; font: inherit; color: var(--chat-text); background: var(--chat-surface); border: 1px solid var(--chat-border); border-radius: 9px; padding: 0.45rem 0.6rem; }
+    #chatDock button.cx-guia-i { cursor: pointer; }
+    #chatDock button.cx-guia-i:hover, #chatDock button.cx-guia-i:focus-visible { border-color: var(--chat-accent); outline: none; }
+    #chatDock .cx-guia-i > i { color: var(--chat-muted); font-size: 0.65rem; }
+    #chatDock .cx-guia-ic, #chatDock .cx-guia-i .cx-art-ico { width: 1.8rem; height: 1.8rem; flex-shrink: 0; display: inline-flex; align-items: center; justify-content: center; }
+    #chatDock .cx-guia-ic { border-radius: 8px; background: var(--chat-accent-dim); color: var(--chat-accent); font-size: 0.8rem; }
+    #chatDock .cx-guia-t { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 0.05rem; font-size: 0.78rem; }
+    #chatDock .cx-guia-t small { color: var(--chat-muted); font-size: 0.7rem; line-height: 1.35; }
+    #chatDock .cx-sub-top { flex: 0 0 100%; display: flex; align-items: center; justify-content: space-between; font-size: 0.72rem; font-weight: 700; color: var(--chat-text); }
+    #chatDock .cx-clip { color: var(--chat-accent); background: var(--chat-accent-dim); border-radius: 50%; }
+    #chatDock .cx-adjmenu { width: min(18rem, calc(100% - 1.3rem)); max-height: min(26rem, 60vh); overflow-y: auto; }
+    #chatDock .cx-adjmenu > * { flex-shrink: 0; }
+    #chatDock .cx-adjmenu button { padding: 0.4rem 0.55rem; }
+    #chatDock .cx-adjmenu button > span { display: flex; flex-direction: column; min-width: 0; }
+    #chatDock .cx-adjmenu button small { color: var(--chat-muted); font-size: 0.66rem; line-height: 1.3; }
+    #chatDock .cx-adjmenu hr { border: 0; border-top: 1px solid var(--chat-border); margin: 0.25rem 0.4rem; }
+    #chatDock .chat-msg-actions { gap: 0.15rem; top: -1.45rem; z-index: 3; padding: 0.12rem; border-radius: 999px; background: var(--chat-surface); border: 1px solid var(--chat-border); box-shadow: 0 4px 12px rgba(0,0,0,0.3); }
+    #chatDock .chat-msg-action-btn { width: auto; height: 1.5rem; padding: 0 0.45rem; gap: 0.25rem; border-radius: 999px; border: 0; background: transparent; font-family: inherit; font-size: 0.66rem; font-weight: 600; white-space: nowrap; }
+    #chatDock .chat-msg-action-btn[data-l]::after { content: attr(data-l); }
+    #chatDock .chat-messages { padding-top: 1.6rem; }
+    @media (hover: none) {
+      #chatDock .chat-msg-actions { position: static; align-self: flex-start; order: 2; margin: 0.1rem 0 0.25rem; padding: 0; border: 0; background: transparent; box-shadow: none; opacity: 1; flex-wrap: wrap; }
+      #chatDock .chat-msg-row.propio .chat-msg-actions { align-self: flex-end; }
+      #chatDock .chat-msg-action-btn { height: 1.4rem; font-size: 0.62rem; }
+    }
+    #chatDock .cx-menu-t { margin: 0.35rem 0 0; font-size: 0.64rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; color: var(--chat-muted); }
+    #chatDock .cx-reac-pick .cx-reac { width: auto; height: auto; padding: 0.18rem 0.45rem; font-size: 0.66rem; }
+    #chatDock .cx-art-ops { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.35rem; }
+    #chatDock .cx-art-op { display: flex; align-items: flex-start; gap: 0.45rem; appearance: none; text-align: left; font: inherit; color: var(--chat-text); background: color-mix(in srgb, var(--chat-text) 5%, transparent); border: 1px solid var(--chat-border); border-radius: 9px; padding: 0.45rem 0.5rem; cursor: pointer; min-width: 0; }
+    #chatDock .cx-art-op:hover, #chatDock .cx-art-op:focus-visible { border-color: #7FBA02; background: rgba(127,186,2,0.1); outline: none; }
+    #chatDock .cx-art-op > i { width: 1rem; margin-top: 0.15rem; text-align: center; color: #7FBA02; font-size: 0.8rem; flex-shrink: 0; }
+    #chatDock .cx-art-op > span { display: flex; flex-direction: column; min-width: 0; font-size: 0.74rem; line-height: 1.3; }
+    #chatDock .cx-art-op small { color: var(--chat-muted); font-size: 0.65rem; }
+    #chatDock .cx-art-foot .cx-chips[hidden] { display: none; }
+    @media (max-width: 360px) { #chatDock .cx-art-ops { grid-template-columns: 1fr; } }
+    @media (prefers-reduced-motion: reduce) { .cx-art-ico > svg, .cx-art-ojo, .cx-art-ant, #chatDock .chat-header-ic.cx-escribiendo { animation: none; } }
     .chat-messages {
       flex: 1; min-height: 200px; max-height: 360px;
       overflow-y: auto; overflow-x: hidden;
@@ -27627,6 +27863,7 @@ function pcshChatGuardarPresencia(patch) {
   pcshChatApplyPresenciaUi();
   pcshChatCachePresenciaLocal();
   var payload = pcshChatPresenciaPayload();
+  setTimeout(pcshChatLatidoUsuario, 0);
   _pcshChatPresencia.nombre = payload.nombre;
   try {
     pcshChatDb().collection('pcsh_settings').doc('chatPresencia').set(payload).catch(function (err) {
@@ -27674,12 +27911,82 @@ function pcshChatStartPresenciaListener(sdb) {
 }
 
 function pcshChatIdentidadMensaje() {
+  var u = pcshChatUsuarioGestion();
   return {
     autor: pcshChatAutorActual(),
-    displayName: pcshChatNombreVisibleGestion(),
+    displayName: (u && u.nombre) || pcshChatNombreVisibleGestion(),
     origen: 'gestion-wm',
-    estadoLabel: (_pcshChatPresencia && _pcshChatPresencia.estadoLabel) || ''
+    estadoLabel: (_pcshChatPresencia && _pcshChatPresencia.estadoLabel) || '',
+    usuarioId: u ? u.id : ''
   };
+}
+
+/* Perfil y conexión del usuario de Gestión, visibles en el chat de Conserjería. */
+var _pcshChatUsr = { id: '', firma: '', timer: 0, ref: null, fotoSrc: '', foto: '' };
+function pcshChatUsuarioGestion() {
+  var user = typeof auth !== 'undefined' && auth && auth.currentUser;
+  if (!user || !user.email || typeof perfilIdSesion !== 'function') return null;
+  var mail = bitacoraNormCorreo(user.email);
+  var p = perfilDeCorreo(mail) || perfilLoginMapaLocal()[mail] || {};
+  var ses = window._permisosSesion || {};
+  var admin = !!esAdminPrincipal(mail);
+  var perfil = String(p.nombre || ses.nombre || user.displayName || '').trim();
+  var visible = String(pcshChatNombreVisibleGestion() || '').trim();
+  var nombre;
+  if (admin) nombre = visible && visible.indexOf('@') < 0 ? visible : (perfil || visible);
+  else nombre = perfil || mail.split('@')[0];
+  var meta = perfilAvatarMeta(p.avatarId);
+  return { id: 'u' + pcshChatTypingSlug(mail) + pcshChatTypingSlug(mail.split('').reverse().join('') + 'wm'), nombre: String(nombre || 'Gestión').slice(0, 60), foto: p.fotoUrl || '', emoji: meta ? meta.emoji : '', admin: admin };
+}
+function pcshChatFotoReducida(src) {
+  if (!src) return Promise.resolve('');
+  if (_pcshChatUsr.fotoSrc === src) return Promise.resolve(_pcshChatUsr.foto);
+  if (src.indexOf('data:image/') !== 0) return Promise.resolve(/^https:\/\//.test(src) ? src : '');
+  return new Promise(function (ok) {
+    var im = new Image();
+    im.onload = function () {
+      var cv = document.createElement('canvas');
+      cv.width = cv.height = 96;
+      var l = Math.min(im.width, im.height);
+      cv.getContext('2d').drawImage(im, (im.width - l) / 2, (im.height - l) / 2, l, l, 0, 0, 96, 96);
+      _pcshChatUsr.fotoSrc = src;
+      _pcshChatUsr.foto = cv.toDataURL('image/jpeg', 0.8);
+      ok(_pcshChatUsr.foto);
+    };
+    im.onerror = function () { ok(''); };
+    im.src = src;
+  });
+}
+function pcshChatLatidoUsuario() {
+  var ses = window._permisosSesion;
+  var sdb = window._chatDbConserjeria;
+  if (!sdb || !ses || ses.bloqueado || ses.pendiente || ses.chat === false || document.body.classList.contains('bitacora-solo')) return;
+  var u = pcshChatUsuarioGestion();
+  if (!u) return;
+  if (_pcshChatUsr.id && _pcshChatUsr.id !== u.id) pcshChatSalirUsuario();
+  _pcshChatUsr.id = u.id;
+  var ref = _pcshChatUsr.ref = sdb.collection('chat_usuarios').doc(u.id);
+  var firma = [u.nombre, u.emoji, u.admin, u.foto.length, u.foto.slice(-32)].join('|');
+  var datos = { online: true, visto: Date.now() };
+  if (firma === _pcshChatUsr.firma) { ref.set(datos, { merge: true }).catch(function () {}); return; }
+  _pcshChatUsr.firma = firma;
+  pcshChatFotoReducida(u.foto).then(function (foto) {
+    if (_pcshChatUsr.id !== u.id) return;
+    return ref.set(Object.assign(datos, { nombre: u.nombre, foto: foto, emoji: u.emoji, admin: u.admin }), { merge: true });
+  }).catch(function (err) { _pcshChatUsr.firma = ''; console.warn('[chat] usuario', err); });
+}
+function pcshChatSalirUsuario() {
+  var ref = _pcshChatUsr.ref;
+  _pcshChatUsr.id = ''; _pcshChatUsr.firma = ''; _pcshChatUsr.ref = null;
+  if (ref) ref.set({ online: false, visto: Date.now() }, { merge: true }).catch(function () {});
+}
+function pcshChatIniciarUsuario() {
+  pcshChatLatidoUsuario();
+  if (_pcshChatUsr.timer) return;
+  _pcshChatUsr.timer = setInterval(pcshChatLatidoUsuario, 30000);
+  window.addEventListener('pagehide', pcshChatSalirUsuario);
+  window.addEventListener('pageshow', function (e) { if (e.persisted) pcshChatLatidoUsuario(); });
+  document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible') pcshChatLatidoUsuario(); });
 }
 
 function pcshChatLastReadStorageKey() {
@@ -27939,13 +28246,14 @@ function pcshChatPingMyTyping() {
     return;
   }
   var me = pcshChatAutorActual();
-  var vis = typeof pcshChatNombreVisibleGestion === 'function' ? pcshChatNombreVisibleGestion() : me;
-  var slug = pcshChatTypingSlug(me);
+  var ug = pcshChatUsuarioGestion();
+  var vis = (ug && ug.nombre) || pcshChatNombreVisibleGestion();
+  var slug = pcshChatTypingSlug(ug ? ug.id : me);
   window.__pcshChatTypingSlugCached = slug;
   try {
     pcshChatDb().collection('chat_typing')
       .doc(slug)
-      .set({ name: vis || me, autor: me, ts: Date.now() })
+      .set({ name: vis || me, autor: me, usuarioId: ug ? ug.id : '', ts: Date.now() })
       .catch(function () {});
   } catch (e) {}
 }
@@ -28177,6 +28485,7 @@ function pcshChatBuildMenuPopover() {
             .then(function (s) {
               var ops = [];
               s.forEach(function (doc) {
+                if (ChatFlujo) ops.push(ChatFlujo.borrarAdjuntos(doc.data()));
                 ops.push(pcshChatDb().collection('chat').doc(doc.id).delete());
               });
               return Promise.all(ops);
@@ -28477,7 +28786,7 @@ function pcshChatRenderMessages(snap) {
           String(cn.conserje || '')
         ].join(' ')
       : '';
-    return coincidirFiltroInteligente([texto, entry.d.autor, stickerAlt, citaTxt].join(' '), q);
+    return coincidirFiltroInteligente([texto, entry.d.autor, stickerAlt, citaTxt, ChatFlujo ? ChatFlujo.nombresAdjuntos(entry.d) : ''].join(' '), q);
   });
 
   items = ChatFlujo.filtrar(items);
@@ -28625,6 +28934,8 @@ function pcshChatRenderMessages(snap) {
       btnD.className = 'chat-msg-action-btn chat-msg-del';
       btnD.setAttribute('data-chat-del', entry.id);
       btnD.setAttribute('title', 'Eliminar para todos');
+      btnD.setAttribute('aria-label', 'Eliminar para todos');
+      btnD.setAttribute('data-l', 'Eliminar');
       btnD.innerHTML = '<i class="fa-solid fa-trash" aria-hidden="true"></i>';
       actions.appendChild(btnD);
     }
@@ -28762,6 +29073,8 @@ async function initChat() {
   window._chatDbConserjeria = sdb;
   window._chatInternoGestionInited = true;
   if (typeof pcshChatStartPresenciaListener === 'function') pcshChatStartPresenciaListener(sdb);
+  pcshChatIniciarUsuario();
+  if (ChatFlujo) ChatFlujo.escucharUsuarios();
   chatCollection = sdb.collection('chat');
   window._pcshChatSeenIds = window._pcshChatSeenIds || {};
   window._pcshChatBaselineReady = false;
@@ -29135,9 +29448,11 @@ async function initChat() {
         showConfirmDialog(
           '¿Eliminar este mensaje para todos?',
           function () {
+            var cxDel = chatLastSnapshotDocs.filter(function (r) { return r.id === did; })[0];
             pcshChatDb().collection('chat')
               .doc(did)
               .delete()
+              .then(function () { if (cxDel && ChatFlujo) ChatFlujo.borrarAdjuntos(cxDel.d); })
               .catch(function () {
                 showMsg('No se pudo eliminar.', 'error');
               });
@@ -29319,6 +29634,7 @@ document.addEventListener('keydown', function (e) {
   }
 });
 function pcshChatEnviarMensajeDesdeFormulario() {
+  if (ChatFlujo && ChatFlujo.interceptarEnvio()) return;
   if (typeof pcshChatClearMyTyping === 'function') pcshChatClearMyTyping();
   var inp = document.getElementById('chatInput');
   if (!inp) return;
@@ -29374,6 +29690,7 @@ function pcshChatEnviarMensajeDesdeFormulario() {
 
 document.getElementById('chatForm').onsubmit = function (e) {
   e.preventDefault();
+  if (ChatFlujo && ChatFlujo.interceptarEnvio()) return;
   if (chatCollection) {
     pcshChatEnviarMensajeDesdeFormulario();
     return;
@@ -29396,6 +29713,29 @@ function chatFlujoLibroGestion() {
   return mod.length ? mod : _chatFlujoLibro.lista;
 }
 var CHAT_FLUJO_APP = {
+  db: function () { return pcshChatDb(); },
+  rol: 'gestion',
+  contextoTitulo: 'Avisos del Panel de Control',
+  contextoChip: 'Panel',
+  contextoVacio: 'No tengo avisos pendientes del Panel de Control en este momento.',
+  identidad: function () { return pcshChatIdentidadMensaje(); },
+  usuarioId: function () { var u = pcshChatUsuarioGestion(); return u ? u.id : ''; },
+  agenda: async function () {
+    var sdb = window._chatDbConserjeria || await obtenerDbConserjeriaOperativa();
+    var doc = await sdb.collection('pcsh_settings').doc('agendaGestion').get();
+    var d = doc.exists ? (doc.data() || {}) : {};
+    return Array.isArray(d.items) ? d.items : [];
+  },
+  contexto: function () { return window.PanelControl && window.PanelControl.avisos ? window.PanelControl.avisos() : []; },
+  tema: function (t) {
+    var l = CHAT_FLUJO_APP.contexto().filter(function (c) {
+      var k = String(c.k || '').toLowerCase();
+      var alias = { morosos: /moros|deuda|cobranza/, mantenciones: /mantencion/, multas: /multa/, reclamos: /reclamo/, nomina: /nomina/, insumos: /insumo/, lecturas: /lectura|agua caliente/, aseos: /aseo/, pagosAseo: /aseo/, postventa: /postventa/, finanzas: /finanza|gastos|ingresos|balance|caja/, comite: /comite/, checklist: /checklist/ };
+      var re = alias[c.k] || alias[k];
+      return re && re.test(t);
+    });
+    return l.length ? { titulo: 'Aviso de Arturito', items: l } : null;
+  },
   libroLabel: 'Ver en Conserjería',
   yo: function () { return pcshChatNombreVisibleGestion() || 'Admin'; },
   lista: chatFlujoLibroGestion,
@@ -29462,10 +29802,9 @@ var CHAT_FLUJO_APP = {
 /* Chat interno: consulta de novedades, citas y seguimiento de solicitudes. */
 var ChatFlujo = (function (app) {
   var st = {
-    vista: 'chat', tipo: '', detalle: 0, desde: 'novedades', filtro: 'todas', q: '', max: 30,
+    vista: 'chat', detalle: 0, desde: 'novedades', filtro: 'todas', q: '', max: 30,
     cargando: false, error: '', ultimoId: null, busqueda: '', forzarFondo: false, rapidas: false
   };
-  var ESTADOS = { pendiente: 'Pendiente', en_curso: 'En curso', resuelto: 'Resuelto' };
   var RAPIDAS = ['Recibido, me encargo.', '¿Me confirma el estado?', 'Ya quedó resuelto.', 'Necesito más información.', 'Por favor, revise esta novedad.', 'Gracias.'];
   var cacheNov = null;
 
@@ -29498,8 +29837,6 @@ var ChatFlujo = (function (app) {
     c = Number(c);
     return isFinite(c) && c > 0 ? c : 0;
   }
-  function seg(m) { return m && m.seguimiento && m.seguimiento.tipo ? m.seguimiento : null; }
-  function abierto(m) { var s = seg(m); return !!s && s.estado !== 'resuelto'; }
   function enterados(m) { return Array.isArray(m.enterados) ? m.enterados.filter(Boolean) : []; }
   function notaInterna(t) {
     var s = String(t || '').trim();
@@ -29541,8 +29878,7 @@ var ChatFlujo = (function (app) {
     tabs.setAttribute('role', 'tablist');
     tabs.innerHTML =
       '<button type="button" class="cx-tab" role="tab" data-cx-vista="chat" aria-selected="true"><i class="fa-solid fa-comments" aria-hidden="true"></i> Conversación</button>' +
-      '<button type="button" class="cx-tab" role="tab" data-cx-vista="novedades" aria-selected="false"><i class="fa-solid fa-book" aria-hidden="true"></i> Novedades</button>' +
-      '<button type="button" class="cx-tab" role="tab" data-cx-vista="pendientes" aria-selected="false"><i class="fa-solid fa-list-check" aria-hidden="true"></i> Pendientes <span class="cx-count" id="cxPendCount"></span></button>';
+      '<button type="button" class="cx-tab" role="tab" data-cx-vista="novedades" aria-selected="false"><i class="fa-solid fa-book" aria-hidden="true"></i> Novedades</button>';
     var header = panel.querySelector('.chat-header');
     panel.insertBefore(tabs, header.nextSibling);
 
@@ -29559,16 +29895,13 @@ var ChatFlujo = (function (app) {
     var tools = document.createElement('div');
     tools.className = 'cx-tools';
     tools.innerHTML =
-      '<div class="cx-rapidas" id="cxRapidas" hidden>' + RAPIDAS.map(function (t, i) {
+      '<div class="cx-rapidas" id="cxRapidas" hidden><div class="cx-sub-top">Elige una respuesta rápida<button type="button" class="cx-x" data-ad="rapidas-no" aria-label="Cerrar respuestas rápidas" title="Cerrar"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button></div>' + RAPIDAS.map(function (t, i) {
         return '<button type="button" class="cx-chip" data-cx-rapida="' + i + '">' + esc(t) + '</button>';
-      }).join('') + '</div>' +
-      '<div class="cx-chips" role="group" aria-label="Tipo de mensaje">' +
-      '<button type="button" class="cx-chip" data-cx-tipo="" aria-pressed="true" title="Mensaje normal">Mensaje</button>' +
-      '<button type="button" class="cx-chip" data-cx-tipo="solicitud" aria-pressed="false" title="Queda pendiente hasta que alguien lo resuelva"><i class="fa-solid fa-list-check" aria-hidden="true"></i> Solicitud</button>' +
-      '<button type="button" class="cx-chip" data-cx-tipo="urgente" aria-pressed="false" title="Solicitud prioritaria"><i class="fa-solid fa-triangle-exclamation" aria-hidden="true"></i> Urgente</button>' +
-      '<button type="button" class="cx-chip" id="cxRapidasBtn" aria-pressed="false" title="Respuestas rápidas"><i class="fa-solid fa-bolt" aria-hidden="true"></i> Rápidas</button>' +
-      '</div>';
+      }).join('') + '</div>';
     panel.insertBefore(tools, form);
+    montarExtra(panel, box, tools);
+    montarAdj(panel, tools);
+    montarGuia(panel, tools);
 
     $('cxBuscar').addEventListener('input', function () {
       st.q = this.value;
@@ -29595,7 +29928,7 @@ var ChatFlujo = (function (app) {
       }, true);
     }
     var buscarChat = $('chatSearchToggle');
-    if (buscarChat) buscarChat.addEventListener('click', function () { if (st.vista === 'novedades') vista('chat'); }, true);
+    if (buscarChat) buscarChat.addEventListener('click', function () { if (st.vista === 'novedades' || st.vista === 'arturito') vista('chat'); }, true);
     window.addEventListener('keydown', function (e) {
       if (e.key !== 'Escape' || !chatVisible || st.vista === 'chat') return;
       if (dock.classList.contains('chat-emoji-open') || dock.classList.contains('chat-search-on')) return;
@@ -29616,9 +29949,12 @@ var ChatFlujo = (function (app) {
     var t = e.target.closest ? e.target : null;
     if (!t) return;
     var b;
+    if ((b = t.closest('[data-gx]'))) return accionGx(b);
+    if ((b = t.closest('[data-ad]'))) return accionAd(b);
+    if ((b = t.closest('[data-sm]'))) return accionSm(b);
     if ((b = t.closest('[data-cx-vista]'))) return vista(b.getAttribute('data-cx-vista'));
     if ((b = t.closest('[data-cx-ver]'))) return ver(Number(b.getAttribute('data-cx-ver')));
-    if ((b = t.closest('[data-cx-citar]'))) return citar(Number(b.getAttribute('data-cx-citar')), b.getAttribute('data-cx-modo') || '');
+    if ((b = t.closest('[data-cx-citar]'))) return citar(Number(b.getAttribute('data-cx-citar')));
     if ((b = t.closest('[data-cx-filtro]'))) {
       st.filtro = b.getAttribute('data-cx-filtro');
       st.max = 30;
@@ -29634,11 +29970,6 @@ var ChatFlujo = (function (app) {
       setChatOpen(false);
       return app.irAlLibro(cor);
     }
-    if ((b = t.closest('[data-cx-tipo]'))) {
-      ponerTipo(b.getAttribute('data-cx-tipo'));
-      return enfocar();
-    }
-    if (t.closest('#cxRapidasBtn')) return rapidas(!st.rapidas);
     if ((b = t.closest('[data-cx-rapida]'))) {
       var inp = $('chatInput');
       var txt = RAPIDAS[Number(b.getAttribute('data-cx-rapida'))];
@@ -29647,7 +29978,6 @@ var ChatFlujo = (function (app) {
       rapidas(false);
       return enfocar();
     }
-    if ((b = t.closest('[data-cx-estado]'))) return cambiarEstado(b.getAttribute('data-cx-id'), b.getAttribute('data-cx-estado'), b);
     if ((b = t.closest('[data-cx-enterado]'))) return alternarEnterado(b.getAttribute('data-cx-enterado'), b);
   }
 
@@ -29655,21 +29985,20 @@ var ChatFlujo = (function (app) {
   function rapidas(on) {
     st.rapidas = !!on;
     $('cxRapidas').hidden = !st.rapidas;
-    $('cxRapidasBtn').setAttribute('aria-pressed', st.rapidas ? 'true' : 'false');
-  }
-  function ponerTipo(tipo) {
-    st.tipo = tipo === 'solicitud' || tipo === 'urgente' ? tipo : '';
-    document.querySelectorAll('#chatDock [data-cx-tipo]').forEach(function (b) {
-      b.setAttribute('aria-pressed', b.getAttribute('data-cx-tipo') === st.tipo ? 'true' : 'false');
-    });
+    pintarSugerencias();
   }
 
   function vista(v, mantenerDetalle) {
+    if (v !== 'novedades' && v !== 'arturito') v = 'chat';
     var dock = $('chatDock');
     var prev = st.vista;
     st.vista = v;
     if (!mantenerDetalle) st.detalle = 0;
     dock.classList.toggle('cx-nov-on', v === 'novedades');
+    dock.classList.toggle('cx-art-on', v === 'arturito');
+    pintarDescVista();
+    pintarFijado();
+    pintarSugerencias();
     dock.classList.remove('chat-emoji-open');
     var eb = $('chatEmojiBtn');
     if (eb) eb.setAttribute('aria-expanded', 'false');
@@ -29678,6 +30007,11 @@ var ChatFlujo = (function (app) {
     document.querySelectorAll('#chatDock [data-cx-vista]').forEach(function (b) {
       b.setAttribute('aria-selected', b.getAttribute('data-cx-vista') === v ? 'true' : 'false');
     });
+    if (v === 'arturito') {
+      if (typeof pcshChatClearMyTyping === 'function') pcshChatClearMyTyping();
+      artAbrir();
+      return;
+    }
     if (v === 'novedades') {
       if (typeof pcshChatClearMyTyping === 'function') pcshChatClearMyTyping();
       pintarPanel();
@@ -29705,6 +30039,8 @@ var ChatFlujo = (function (app) {
     }).then(function () {
       cacheNov = null;
       if (st.vista === 'novedades') pintarPanel(true);
+      else if (st.vista === 'chat' && mensajes().some(function (r) { return /#\d/.test(String(r.d.texto || '')); })) pcshChatRedrawFromCache();
+      pintarSugerencias();
     });
     return st.cargaFin;
   }
@@ -29776,11 +30112,9 @@ var ChatFlujo = (function (app) {
       var cor = Number(n.correlativo);
       var cat = app.categoria(n);
       var h = hs[cor] || [];
-      var pend = h.filter(function (r) { return abierto(r.d); }).length;
       var notas = app.notas(cor).length;
       var info = [];
       if (h.length) info.push('<i class="fa-solid fa-comments" aria-hidden="true"></i> ' + h.length + (h.length === 1 ? ' mensaje' : ' mensajes'));
-      if (pend) info.push('<span class="cx-tag">' + pend + ' pendiente' + (pend === 1 ? '' : 's') + '</span>');
       if (notas) info.push(notas + (notas === 1 ? ' nota' : ' notas'));
       return '<div class="cx-nov" style="--cx-c:' + esc(cat.color) + '">' +
         '<button type="button" class="cx-nov-main" data-cx-ver="' + cor + '" title="Ver novedad completa">' + metaHtml(n, cat) +
@@ -29823,7 +30157,6 @@ var ChatFlujo = (function (app) {
         (ni ? '<div class="cx-nota"><small>Nota interna</small>' + esc(ni) + '</div>' : '') + '</div>';
       html += '<div class="cx-acciones">' +
         '<button type="button" class="cx-btn is-primary" data-cx-citar="' + cor + '"><i class="fa-solid fa-quote-left" aria-hidden="true"></i> Citar en el chat</button>' +
-        '<button type="button" class="cx-btn" data-cx-citar="' + cor + '" data-cx-modo="solicitud"><i class="fa-solid fa-list-check" aria-hidden="true"></i> Pedir seguimiento</button>' +
         (app.puedeIrAlLibro(cor) ? '<button type="button" class="cx-btn" data-cx-libro="' + cor + '"><i class="fa-solid fa-book-open" aria-hidden="true"></i> ' + esc(app.libroLabel) + '</button>' : '') +
         '</div>';
       var notas = app.notas(cor);
@@ -29847,21 +30180,20 @@ var ChatFlujo = (function (app) {
     }
     html += '<p class="cx-h">Conversación sobre esta novedad (' + h.length + ')</p>';
     html += h.length ? h.map(function (r) {
-      var m = r.d, s = seg(m), ts = pcshChatMsgTimestamp(m);
+      var m = r.d, ts = pcshChatMsgTimestamp(m);
       var cuando = ts ? new Date(ts).toLocaleDateString('es-CL') + ' ' + pcshChatFormatTime(ts) : '';
       return '<button type="button" class="cx-hilo" data-cx-ir="' + esc(r.id) + '" title="Ir al mensaje"><small>' + esc(autorDe(m) + ' · ' + cuando) +
-        (s ? ' · ' + esc(ESTADOS[s.estado] || 'Pendiente') : '') + '</small>' + esc(m.texto || '') + '</button>';
+        '</small>' + esc(m.texto || '') + '</button>';
     }).join('') : '<p class="cx-vacio" style="margin:0.3rem 0">Nadie la ha comentado todavía.</p>';
     body.innerHTML = html;
     body.scrollTop = conservar ? top : 0;
   }
 
-  function citar(cor, modo) {
+  function citar(cor) {
     var n = libro().porCor[cor];
     if (!n) return;
     vista('chat');
     pcshChatSetCitaNovedadFromNov(app.paraCitar ? app.paraCitar(n, numero(n)) : n);
-    if (modo) ponerTipo(modo);
     enfocar();
   }
 
@@ -29898,16 +30230,10 @@ var ChatFlujo = (function (app) {
     if (!chatCollection) return;
     if (btn) btn.disabled = true;
     chatCollection.doc(id).update(cambios).catch(function (e) {
-      console.warn('[chat] seguimiento', e);
+      console.warn('[chat] actualizar', e);
       if (btn) btn.disabled = false;
       showMsg('No se pudo actualizar el mensaje. Revise la conexión.', 'error');
     });
-  }
-  function cambiarEstado(id, estado, btn) {
-    var r = msgPorId(id);
-    var s = r && seg(r.d);
-    if (!s || !ESTADOS[estado]) return;
-    guardar(id, { seguimiento: { tipo: s.tipo, estado: estado, por: yo(), at: Date.now() } }, btn);
   }
   function alternarEnterado(id, btn) {
     var r = msgPorId(id);
@@ -29919,16 +30245,10 @@ var ChatFlujo = (function (app) {
     guardar(id, { enterados: l }, btn);
   }
 
-  function filtrar(items) {
-    if (st.vista !== 'pendientes') return items;
-    return items.filter(function (r) { return abierto(r.d); }).sort(function (a, b) {
-      var ua = seg(a.d).tipo === 'urgente' ? 1 : 0, ub = seg(b.d).tipo === 'urgente' ? 1 : 0;
-      return ub - ua || pcshChatMsgTimestamp(a.d) - pcshChatMsgTimestamp(b.d);
-    });
-  }
+  function filtrar(items) { return items; }
 
   function decorar(entry, bubble, actions, propio) {
-    var m = entry.d, id = esc(entry.id);
+    var m = entry.d;
     var cdiv = bubble.querySelector('.chat-msg-cita-nov');
     var cor = corDe(m);
     if (cdiv && cor) {
@@ -29956,29 +30276,7 @@ var ChatFlujo = (function (app) {
       link.innerHTML = '<i class="fa-solid fa-book" aria-hidden="true"></i> Sobre la novedad #' + esc(numH);
       bubble.insertBefore(link, bubble.querySelector('.chat-msg-body'));
     }
-    var s = seg(m);
     var meta = bubble.querySelector('.chat-msg-meta');
-    if (s) {
-      var est = ESTADOS[s.estado] ? s.estado : 'pendiente';
-      var urg = s.tipo === 'urgente';
-      bubble.classList.add(est === 'resuelto' ? 'cx-b-resuelto' : (urg ? 'cx-b-urgente' : 'cx-b-solicitud'));
-      var cab = document.createElement('div');
-      cab.className = 'cx-seg';
-      cab.innerHTML = '<span class="cx-tag' + (urg ? ' is-urgente' : '') + '">' + (urg ? 'Urgente' : 'Solicitud') + '</span>' +
-        '<span class="cx-tag is-' + est + '">' + ESTADOS[est] + '</span>';
-      var au = bubble.querySelector('.chat-msg-author');
-      bubble.insertBefore(cab, au ? au.nextSibling : bubble.firstChild);
-      var acc = document.createElement('div');
-      acc.className = 'cx-seg-acc';
-      function bt(e2, txt, prim) {
-        return '<button type="button" class="cx-btn' + (prim ? ' is-primary' : '') + '" data-cx-id="' + id + '" data-cx-estado="' + e2 + '">' + txt + '</button>';
-      }
-      var por = s.por && est !== 'pendiente' ? '<span>por ' + esc(s.por) + '</span>' : '';
-      if (est === 'pendiente') acc.innerHTML = bt('en_curso', 'Me encargo', true) + bt('resuelto', 'Resuelto');
-      else if (est === 'en_curso') acc.innerHTML = por + bt('resuelto', 'Marcar resuelto', true);
-      else acc.innerHTML = por + bt('pendiente', 'Reabrir');
-      bubble.insertBefore(acc, meta);
-    }
     var en = enterados(m);
     if (en.length) {
       var e1 = document.createElement('div');
@@ -29996,47 +30294,57 @@ var ChatFlujo = (function (app) {
       b.title = on ? 'Quitar enterado' : 'Marcar como enterado';
       b.setAttribute('aria-label', b.title);
       b.innerHTML = '<i class="fa-solid fa-check" aria-hidden="true"></i>';
+      b.setAttribute('data-l', 'Enterado');
       actions.appendChild(b);
     }
+    var br = actions.querySelector('[data-chat-reply]');
+    if (br) { br.setAttribute('data-l', 'Responder'); br.setAttribute('aria-label', 'Responder'); }
+    decorarUsuario(entry, bubble, propio);
+    decorarExtra(entry, bubble, actions, propio);
+    decorarAdj(entry, bubble);
   }
 
   function antesDePintar(box) {
+    var ed = $('cxEdit');
+    sm.editFoco = ed && document.activeElement === ed ? [ed.selectionStart, ed.selectionEnd] : null;
     return { top: box.scrollTop, fondo: box.scrollHeight - box.scrollTop - box.clientHeight < 80 };
   }
 
   function despuesDePintar(box, all, items, antes) {
-    var pend = all.filter(function (r) { return abierto(r.d); });
-    var cnt = $('cxPendCount');
-    if (cnt) {
-      cnt.textContent = pend.length ? String(pend.length) : '';
-      cnt.classList.toggle('is-urgent', pend.some(function (r) { return seg(r.d).tipo === 'urgente'; }));
-    }
-    if (!items.length && (st.vista === 'pendientes' || all.length)) {
+    if (!items.length && all.length) {
       var p = document.createElement('p');
       p.className = 'cx-vacio';
-      p.textContent = st.vista === 'pendientes'
-        ? 'No hay solicitudes pendientes. Envíe un mensaje como Solicitud o Urgente para darle seguimiento aquí.'
-        : 'Ningún mensaje coincide con la búsqueda.';
+      p.textContent = 'Ningún mensaje coincide con la búsqueda.';
       box.appendChild(p);
     }
+    marcarNuevos(box);
     var ultimo = all.length ? all[all.length - 1] : null;
     var uid = ultimo ? ultimo.id : null;
     var nuevoPropio = ultimo && uid !== st.ultimoId && (ultimo.d.autor || '') === pcshChatAutorActual();
     var irFondo = st.busqueda !== chatSearchQuery || st.forzarFondo || !antes || antes.fondo || nuevoPropio || st.ultimoId == null;
+    if (sm.fijo) irFondo = false;
+    if (!irFondo && ultimo && st.ultimoId != null && uid !== st.ultimoId) sm.nuevos++;
     st.ultimoId = uid;
     st.busqueda = chatSearchQuery;
     st.forzarFondo = false;
     box.style.scrollBehavior = 'auto';
-    if (st.vista === 'pendientes') box.scrollTop = irFondo ? 0 : antes.top;
-    else box.scrollTop = irFondo ? box.scrollHeight : antes.top;
+    box.scrollTop = irFondo ? box.scrollHeight : antes.top;
     box.style.scrollBehavior = '';
+    var ed = $('cxEdit');
+    if (ed && sm.editFoco) { ed.focus({ preventScroll: true }); ed.setSelectionRange(sm.editFoco[0], sm.editFoco[1]); }
+    sm.editFoco = null;
+    pintarFijado();
+    pintarAbajo();
+    artIndicador();
+    pintarSugerencias();
+    refrescarImagen();
     if (st.vista === 'novedades' && $('cxBody')) {
       if (st.detalle) pintarDetalle(true); else pintarLista(true);
     }
   }
 
   function completarEnvio(payload) {
-    if (st.tipo) payload.seguimiento = { tipo: st.tipo, estado: 'pendiente', por: '', at: Date.now() };
+    if (app.usuarioId && app.usuarioId()) payload.usuarioId = app.usuarioId();
     if (!payload.citaNovedad && payload.replyTo) {
       var r = msgPorId(payload.replyTo.id);
       var cor = r && corDe(r.d);
@@ -30049,12 +30357,20 @@ var ChatFlujo = (function (app) {
     st.forzarFondo = true;
   }
   function trasEnviar() {
-    if (st.vista === 'pendientes' && !st.tipo) vista('chat');
-    ponerTipo('');
+    sm.descartado = '';
     rapidas(false);
   }
   function alAbrir() {
+    sm.leido = pcshChatReadLastTs() || 0;
+    cerrarVisor();
+    if (adj.menu) menuAdj(false);
+    if ($('cxGuia')) guia(false);
+    sm.menu = ''; sm.editar = ''; sm.nuevos = 0;
     if (st.vista !== 'chat') vista('chat');
+    else if (mensajes().length) pcshChatRedrawFromCache();
+    pintarSugerencias();
+    cargarAgenda();
+    if (app.cargar && mensajes().some(function (r) { return /#\d/.test(String(r.d.texto || '')); })) cargar(false);
     var box = $('chatMessages');
     if (box) {
       box.style.scrollBehavior = 'auto';
@@ -30063,9 +30379,1978 @@ var ChatFlujo = (function (app) {
     }
   }
 
+  /* ---------- Interacción con mensajes ---------- */
+  var REACCIONES = [['ok', 'thumbs-up', 'De acuerdo'], ['listo', 'circle-check', 'Listo'], ['gracias', 'heart', 'Gracias'], ['ojo', 'eye', 'Lo estoy viendo'], ['alerta', 'triangle-exclamation', 'Atención']];
+  var sm = { menu: '', editar: '', editTxt: '', leido: 0, nuevos: 0, descartado: '', sugerencias: [], agenda: null, agendaAt: 0, agendaP: null };
+
+  function fa(n) { return '<i class="fa-solid fa-' + n + '" aria-hidden="true"></i>'; }
+  function corto(s, n) { s = String(s || '').replace(/\s+/g, ' ').trim(); return s.length > n ? s.slice(0, n - 1) + '…' : s; }
+  function pl(n, a, b) { return n + ' ' + (n === 1 ? a : b); }
+  function esMio(m) { return (m.autor || '') === pcshChatAutorActual(); }
+  function iso(f) {
+    var p = fecha(f).split('-');
+    return p.length === 3 && p[2].length === 4 ? p[2] + '-' + p[1] + '-' + p[0] : '';
+  }
+  function hoyIso() { return iso(fechaActual()); }
+  function masDias(f, n) {
+    var p = f.split('-').map(Number);
+    var d = new Date(p[0], p[1] - 1, p[2] + n, 12);
+    return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+  }
+  function diaRel(f) {
+    var h = hoyIso();
+    if (f === h) return 'Hoy';
+    if (f === masDias(h, 1)) return 'Mañana';
+    if (f === masDias(h, -1)) return 'Ayer';
+    var p = f.split('-').map(Number);
+    return new Date(p[0], p[1] - 1, p[2], 12).toLocaleDateString('es-CL', { weekday: 'short', day: 'numeric', month: 'short' });
+  }
+  function hace(ts) {
+    var min = Math.max(0, Math.round((Date.now() - ts) / 60000));
+    if (min < 1) return 'recién';
+    if (min < 60) return 'hace ' + min + ' min';
+    var h = Math.round(min / 60);
+    if (h < 24) return 'hace ' + h + ' h';
+    return 'hace ' + pl(Math.round(h / 24), 'día', 'días');
+  }
+  function cuando(ts) {
+    if (!ts) return '';
+    return (new Date(ts).toDateString() === new Date().toDateString() ? '' : new Date(ts).toLocaleDateString('es-CL', { day: '2-digit', month: '2-digit' }) + ' ') + pcshChatFormatTime(ts);
+  }
+
+  function novPorNumero(num) {
+    var L = libro();
+    if (!L.porNum) {
+      L.porNum = {};
+      L.filas.forEach(function (n) { var k = String(numero(n)); if (!L.porNum[k]) L.porNum[k] = n; });
+    }
+    return L.porNum[String(num)] || null;
+  }
+  function unidadDe(txt) {
+    var m = norm(txt).match(/(?:^|[^a-z])(?:depto|dpto|dpto\.|depto\.|departamento|unidad|unid|dep|apto|oficina)\.?\s*(?:n[°ºo]\.?\s*|#)?([a-z]?\d{2,4}[a-z]?)\b/);
+    return m ? m[1].toUpperCase() : '';
+  }
+  function mismaUnidad(a, b) { return !!a && !!b && String(a).trim().toUpperCase() === String(b).trim().toUpperCase(); }
+  function novDeUnidad(n, u) {
+    if (mismaUnidad(n.depto, u)) return true;
+    if (mismaUnidad(unidadDe(n.texto), u)) return true;
+    return new RegExp('(?:depto|dpto|departamento|unidad|unid|dep)\\.?\\s*(?:n[°ºo]\\.?\\s*|#)?' + u.toLowerCase() + '\\b').test(norm(n.texto));
+  }
+
+  var RE_URGENTE = /\b(urgente|urgencia|emergencia|incendio|fuego|humo|olor a gas|fuga|inundacion|inundando|filtracion grave|accidente|ambulancia|bomberos|carabineros|robo|intruso|herido|desmay|atrapad[oa]|cortocircuito|sin luz|corte de luz|corte de agua|alarma)\b/;
+  var RE_SOLICITUD = /\b(por favor|favor de|necesito|necesitamos|podrias|podria|pueden|puedes|me ayudas|solicito|revisar|revisa|revise|verificar|verifica|verifique|confirmar|confirma|confirme|avisar|avise|coordinar|coordine|enviar|envie|informar|informe)\b/;
+  function intencion(txt) {
+    var t = norm(txt);
+    if (RE_URGENTE.test(t)) return 'urgente';
+    if (RE_SOLICITUD.test(t)) return 'solicitud';
+    return '';
+  }
+
+  function textoRico(texto) {
+    var out = '', i = 0;
+    var re = /(https?:\/\/[^\s<>"']+)|#(\d{1,6})\b/g;
+    var m;
+    while ((m = re.exec(texto))) {
+      if (m[2] && m.index > 0 && !/[\s(]/.test(texto.charAt(m.index - 1))) continue;
+      out += esc(texto.slice(i, m.index));
+      if (m[1]) {
+        var url = m[1].replace(/[.,;:!?)]+$/, '');
+        re.lastIndex = m.index + url.length;
+        out += '<a class="cx-link" href="' + esc(url) + '" target="_blank" rel="noopener noreferrer">' + esc(url) + '</a>';
+        i = re.lastIndex;
+        continue;
+      }
+      var n = novPorNumero(m[2]);
+      out += n ? '<button type="button" class="cx-ref" data-cx-ver="' + Number(n.correlativo) + '" title="Ver novedad #' + esc(m[2]) + '">#' + esc(m[2]) + '</button>' : esc(m[0]);
+      i = m.index + m[0].length;
+    }
+    return out + esc(texto.slice(i));
+  }
+
+  function reacciones(m) { return Array.isArray(m.reacciones) ? m.reacciones.filter(function (r) { return r && r.e && r.por; }) : []; }
+  function reaccionar(id, e) {
+    var r = msgPorId(id);
+    if (!r) return;
+    var me = yo();
+    var l = reacciones(r.d).slice();
+    var ix = l.findIndex(function (x) { return x.e === e && x.por === me; });
+    if (ix >= 0) l.splice(ix, 1); else l.push({ e: e, por: me });
+    sm.menu = '';
+    guardar(id, { reacciones: l });
+  }
+  function fijado() {
+    var best = null;
+    mensajes().forEach(function (r) {
+      if (r.d.fijado && r.d.fijado.at && (!best || r.d.fijado.at > best.d.fijado.at)) best = r;
+    });
+    return best;
+  }
+  function alternarFijado(id) {
+    var r = msgPorId(id);
+    if (!r) return;
+    sm.menu = '';
+    if (r.d.fijado && r.d.fijado.at) return guardar(id, { fijado: null });
+    mensajes().forEach(function (x) { if (x.id !== id && x.d.fijado && x.d.fijado.at) guardar(x.id, { fijado: null }); });
+    guardar(id, { fijado: { por: yo(), at: Date.now() } });
+  }
+  function pintarFijado() {
+    var bar = $('cxFijado');
+    if (!bar) return;
+    var r = fijado();
+    var h = r ? '<button type="button" class="cx-fijado-main" data-cx-ir="' + esc(r.id) + '">' + fa('thumbtack') + '<span><small>Fijado por ' + esc(r.d.fijado.por || '—') + '</small>' + esc(corto(r.d.texto || r.d.stickerAlt || 'Mensaje', 90)) + '</span></button>' +
+      '<button type="button" class="cx-x" data-sm="fijar" data-id="' + esc(r.id) + '" aria-label="Quitar mensaje fijado" title="Quitar mensaje fijado">' + fa('xmark') + '</button>' : '';
+    if (bar._h !== h) { bar._h = h; bar.innerHTML = h; }
+    bar.hidden = !r || st.vista === 'novedades' || st.vista === 'arturito';
+  }
+
+  function ponerTexto(t) {
+    var inp = $('chatInput');
+    inp.value = String(t || '').slice(0, 2000);
+    inp.dispatchEvent(new Event('input', { bubbles: true }));
+  }
+  function copiar(t) {
+    var ok = function () { showMsg('Texto copiado.', 'success'); };
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(ok, function () { showMsg('No se pudo copiar el texto.', 'error'); });
+    else showMsg('No se pudo copiar el texto.', 'error');
+  }
+  function menuHtml(entry, propio) {
+    var m = entry.d, id = esc(entry.id), me = yo();
+    var rs = reacciones(m);
+    var b = function (a, ic, t) { return '<button type="button" class="cx-btn" data-sm="' + a + '" data-id="' + id + '">' + fa(ic) + ' ' + t + '</button>'; };
+    var h = '<p class="cx-menu-t">Reaccionar</p><div class="cx-reac-pick">' + REACCIONES.map(function (r) {
+      var on = rs.some(function (x) { return x.e === r[0] && x.por === me; });
+      return '<button type="button" class="cx-reac' + (on ? ' is-on' : '') + '" data-sm="reac" data-id="' + id + '" data-v="' + r[0] + '" title="' + r[2] + '" aria-label="' + r[2] + '" aria-pressed="' + on + '">' + fa(r[1]) + ' ' + r[2] + '</button>';
+    }).join('') + '</div><p class="cx-menu-t">Acciones</p><div class="cx-menu-acc">';
+    h += '<button type="button" class="cx-btn is-art" data-sm="art-msg" data-id="' + id + '">' + artSvg('mini') + ' Analizar con Arturito</button>';
+    h += b('fijar', 'thumbtack', m.fijado && m.fijado.at ? 'Quitar de arriba' : 'Fijar arriba');
+    if (m.texto && m.tipo !== 'sticker' && !m.soloAdjunto) h += b('copiar', 'copy', 'Copiar texto');
+    if (propio && m.tipo !== 'sticker') h += b('editar', 'pen', m.soloAdjunto ? 'Agregar comentario' : 'Editar');
+    return h + '</div>';
+  }
+  function guardarEdicion(id) {
+    var r = msgPorId(id);
+    var t = sm.editTxt.trim().slice(0, 2000);
+    if (!r || !t) return;
+    sm.editar = '';
+    if (t === String(r.d.texto || '')) return pcshChatRedrawFromCache();
+    guardar(id, r.d.soloAdjunto ? { texto: t, soloAdjunto: false } : { texto: t, editadoAt: Date.now() });
+  }
+
+  function decorarExtra(entry, bubble, actions, propio) {
+    var m = entry.d, id = entry.id;
+    var body = bubble.querySelector('.chat-msg-body');
+    var meta = bubble.querySelector('.chat-msg-meta');
+    if (body && m.tipo !== 'sticker') {
+      var t = String(m.texto || '');
+      if (sm.editar === id) {
+        body.innerHTML = '<textarea class="cx-search cx-edit" id="cxEdit" maxlength="2000" rows="3" aria-label="Editar mensaje">' + esc(sm.editTxt) + '</textarea>' +
+          '<div class="cx-seg-acc"><button type="button" class="cx-btn is-primary" data-sm="edit-ok" data-id="' + esc(id) + '">Guardar</button><button type="button" class="cx-btn" data-sm="edit-no">Cancelar</button></div>';
+        bubble.classList.add('cx-b-wide');
+      } else if (/https?:\/\/|#\d/.test(t)) body.innerHTML = textoRico(t);
+    }
+    var rs = reacciones(m);
+    if (rs.length) {
+      var me = yo();
+      var h = REACCIONES.map(function (r) {
+        var q = rs.filter(function (x) { return x.e === r[0]; }).map(function (x) { return x.por; });
+        if (!q.length) return '';
+        var on = q.indexOf(me) >= 0;
+        return '<button type="button" class="cx-reac' + (on ? ' is-on' : '') + '" data-sm="reac" data-id="' + esc(id) + '" data-v="' + r[0] + '" title="' + esc(r[2] + ': ' + q.join(', ')) + '" aria-pressed="' + on + '">' + fa(r[1]) + ' ' + q.length + '</button>';
+      }).join('');
+      if (h) meta.insertAdjacentHTML('beforebegin', '<div class="cx-reacs">' + h + '</div>');
+    }
+    if (m.editadoAt && meta) meta.insertAdjacentHTML('afterbegin', '<span class="chat-msg-time">editado</span>');
+    if (m.fijado && m.fijado.at && meta) meta.insertAdjacentHTML('afterbegin', '<span class="chat-msg-time" title="Mensaje fijado">' + fa('thumbtack') + '</span>');
+    if (sm.menu === id) {
+      bubble.classList.add('cx-b-wide');
+      bubble.insertAdjacentHTML('beforeend', '<div class="cx-menu">' + menuHtml(entry, propio) + '</div>');
+    }
+    var mb = document.createElement('button');
+    mb.type = 'button';
+    mb.className = 'chat-msg-action-btn';
+    mb.setAttribute('data-sm', 'menu');
+    mb.setAttribute('data-id', id);
+    mb.setAttribute('aria-expanded', sm.menu === id ? 'true' : 'false');
+    mb.title = 'Opciones del mensaje';
+    mb.setAttribute('aria-label', 'Opciones del mensaje');
+    mb.setAttribute('data-l', 'Opciones');
+    mb.innerHTML = fa('ellipsis');
+    actions.appendChild(mb);
+  }
+
+  function filaDe(id) {
+    var rows = $('chatMessages').querySelectorAll('[data-chat-id]');
+    for (var i = 0; i < rows.length; i++) if (rows[i].getAttribute('data-chat-id') === id) return rows[i];
+    return null;
+  }
+  function redibujarEn(id, sel) {
+    var box = $('chatMessages'), r0 = filaDe(id);
+    var off = r0 ? r0.getBoundingClientRect().top - box.getBoundingClientRect().top : 0;
+    sm.fijo = true;
+    pcshChatRedrawFromCache();
+    sm.fijo = false;
+    var r = filaDe(id);
+    if (!r) return;
+    box.style.scrollBehavior = 'auto';
+    box.scrollTop += r.getBoundingClientRect().top - box.getBoundingClientRect().top - off;
+    var sobra = r.getBoundingClientRect().bottom - box.getBoundingClientRect().bottom;
+    if (sobra > 0) box.scrollTop += Math.min(sobra + 8, Math.max(0, r.getBoundingClientRect().top - box.getBoundingClientRect().top));
+    box.style.scrollBehavior = '';
+    var f = sel && r.querySelector(sel);
+    if (f) {
+      f.focus({ preventScroll: true });
+      if (f.setSelectionRange) f.setSelectionRange(f.value.length, f.value.length);
+    }
+  }
+
+  function accionSm(b) {
+    var a = b.getAttribute('data-sm'), id = b.getAttribute('data-id'), v = b.getAttribute('data-v');
+    var r = id ? msgPorId(id) : null;
+    switch (a) {
+      case 'menu':
+        sm.menu = sm.menu === id ? '' : id;
+        sm.editar = '';
+        return redibujarEn(id, sm.menu ? '.cx-menu button' : '[data-sm="menu"]');
+      case 'reac': return reaccionar(id, v);
+      case 'fijar': return alternarFijado(id);
+      case 'copiar':
+        sm.menu = '';
+        if (r) copiar(String(r.d.texto || ''));
+        return redibujarEn(id);
+      case 'editar':
+        if (!r) return;
+        sm.menu = ''; sm.editar = id; sm.editTxt = r.d.soloAdjunto ? '' : String(r.d.texto || '');
+        return redibujarEn(id, '#cxEdit');
+      case 'edit-ok': return guardarEdicion(id);
+      case 'edit-no':
+        var eid = sm.editar; sm.editar = '';
+        return redibujarEn(eid);
+      case 'art-msg':
+        sm.menu = '';
+        pcshChatRedrawFromCache();
+        vista('arturito');
+        return artPreguntar({ k: 'mensaje', id: id }, 'Analiza este mensaje');
+      case 'abajo':
+        var box = $('chatMessages');
+        box.scrollTop = box.scrollHeight;
+        return;
+      case 'sug':
+        var s = sm.sugerencias[Number(v)];
+        if (s) s.fn();
+        return;
+      case 'sug-no':
+        sm.descartado = sm.claveSug;
+        return pintarSugerencias();
+      case 'art': return artPreguntar(v, b.getAttribute('data-l'));
+      case 'art-acc':
+        var fn = art.acciones[Number(v)];
+        if (fn) fn();
+        return;
+      case 'art-limpiar':
+        art.log = [];
+        return artInicio();
+    }
+  }
+
+  /* ---------- Sugerencias de Arturito al escribir ---------- */
+  function respuestasPara(m) {
+    var t = norm(m.texto);
+    if (m.soloAdjunto) return ['Recibido, gracias.', 'Lo reviso y te comento.'];
+    var u0 = unidadDe(m.texto);
+    var mud = u0 && /mudanza/.test(t) ? (sm.agenda || []).filter(function (x) { return x.tipo === 'mudanza' && mismaUnidad(x.unidad, u0) && x.fecha >= hoyIso(); })[0] : null;
+    if (mud && mud.estado !== 'si') {
+      if (app.rol === 'gestion') return ['Aún no está autorizada. No la inicien por ahora.', 'Lo reviso y te confirmo.'];
+      return ['La mudanza de la unidad ' + u0 + ' figura como ' + agEstado(mud).toLowerCase() + '. ¿Me confirman si puede realizarse?', 'Lo reviso y te confirmo.'];
+    }
+    if (mud && app.rol === 'gestion') return ['Sí, la mudanza de la unidad ' + u0 + ' está autorizada.', 'Lo reviso y te confirmo.'];
+    if (/\bgracias\b/.test(t)) return ['De nada.', 'Con gusto.'];
+    if (/\b(resuelto|listo|solucionado|quedo bien|ya esta|terminado)\b/.test(t)) return ['Perfecto, gracias.', 'Excelente.'];
+    if (/^(hola|buen[oa]s?\b|buenos dias|buenas tardes|buenas noches)/.test(t) && t.length < 40) return [saludo() + '.', 'Hola, ¿en qué te ayudo?'];
+    if (/[?¿]/.test(t)) {
+      if (/\b(donde|a que hora|cuando|quien|cuanto|cuantos|cual|que paso|como)\b/.test(t)) return ['Lo reviso y te confirmo.', 'Déjame verificarlo.'];
+      return ['Sí, confirmo.', 'No por ahora.', 'Lo reviso y te confirmo.'];
+    }
+    if (intencion(t) === 'urgente') return ['Voy de inmediato.', 'Recibido, ya estoy en eso.'];
+    if (intencion(t) === 'solicitud') return ['Recibido, me encargo.', 'Lo reviso en unos minutos.'];
+    if (corDe(m)) return ['Gracias por avisar.', '¿Me confirma el estado?', 'Ya quedó resuelto.'];
+    return ['Recibido, gracias.', 'Entendido.'];
+  }
+  function saludo() {
+    var h = Number(String(horaActual()).slice(0, 2));
+    return h >= 5 && h < 12 ? 'Buenos días' : (h >= 12 && h < 20 ? 'Buenas tardes' : 'Buenas noches');
+  }
+  function responderCon(id, txt) {
+    var r = msgPorId(id);
+    if (r && !chatCitaNovedadTarget && (!chatReplyTarget || chatReplyTarget.id !== id)) pcshChatSetReplyFromMessage(id, r.d.autor, r.d.texto);
+    ponerTexto(txt);
+    enfocar();
+  }
+  function comandoArt(t) {
+    var m = String(t || '').match(/^\s*(?:@arturito|\/arturito|\/a|arturito\s*[,:])\s*([\s\S]*)$/i);
+    return m ? m[1].trim() : null;
+  }
+
+  function calcularSugerencias() {
+    var inp = $('chatInput');
+    var txt = inp.value.trim();
+    var out = [], titulo = '';
+    var cmd = comandoArt(txt);
+    if (adj.enviando) return null;
+    if (cmd != null) {
+      return { clave: 'cmd', titulo: 'Pulsa Enter para preguntarme en privado.', items: [{ t: 'Preguntar a Arturito', i: 'paper-plane', fn: function () { interceptarEnvio(); } }] };
+    }
+    if (txt.length >= 3) {
+      var num = txt.match(/(?:^|\s)#(\d{1,6})\s*$/);
+      if (num && !chatCitaNovedadTarget) {
+        var n = novPorNumero(num[1]);
+        if (n) {
+          titulo = 'Novedad #' + num[1] + ': ' + corto(n.texto, 70);
+          out.push({ t: 'Citar #' + num[1], i: 'quote-left', fn: function () {
+            ponerTexto(inp.value.replace(/#\d{1,6}\s*$/, '').trim());
+            citar(Number(n.correlativo));
+          } });
+          out.push({ t: 'Ver', i: 'eye', fn: function () { ver(Number(n.correlativo)); } });
+          return { clave: 'num' + num[1], titulo: titulo, items: out };
+        }
+      }
+      var u = unidadDe(txt);
+      if (u) {
+        var rel = libro().filas.filter(function (x) { return novDeUnidad(x, u); });
+        var ag = (sm.agenda || []).filter(function (x) { return mismaUnidad(x.unidad, u) && x.fecha >= hoyIso(); });
+        if (rel.length || ag.length) {
+          if (!titulo) titulo = 'Unidad ' + u + ': ' + [rel.length ? pl(rel.length, 'novedad', 'novedades') : '', ag.length ? pl(ag.length, 'actividad próxima', 'actividades próximas') : ''].filter(Boolean).join(' y ') + '.';
+          if (rel.length && !chatCitaNovedadTarget && !chatReplyTarget) out.push({ t: 'Citar #' + numero(rel[0]), i: 'quote-left', fn: function () { citar(Number(rel[0].correlativo)); } });
+          out.push({ t: 'Ver unidad ' + u, i: 'building', fn: function () { vista('arturito'); artPreguntar('unidad ' + u); } });
+        }
+      }
+      if (txt.length >= 25 && mejorar(txt).replace(/\.$/, '') !== txt.replace(/\.$/, '')) {
+        if (!titulo) titulo = 'Puedo ordenar la redacción.';
+        out.push({ t: 'Mejorar redacción', i: 'wand-magic-sparkles', fn: function () { ponerTexto(mejorar(inp.value)); enfocar(); } });
+      }
+      return out.length ? { clave: 'txt:' + out.map(function (o) { return o.t; }).join('|'), titulo: titulo, items: out } : null;
+    }
+    if (txt) return null;
+    if (adj.cola.length) return sugerenciaAdj();
+    if (chatCitaNovedadTarget) {
+      var cor = Number(chatCitaNovedadTarget.correlativo);
+      var opts = ['Te comparto esta novedad.', '¿Me confirma el estado?', 'Ya quedó resuelto.'];
+      opts.forEach(function (o) { out.push({ t: o, fn: function () { ponerTexto(o); enfocar(); } }); });
+      return { clave: 'cita' + cor, titulo: '', items: out };
+    }
+    var l = mensajes();
+    var obj = chatReplyTarget ? msgPorId(chatReplyTarget.id) : l[l.length - 1];
+    if (!obj || esMio(obj.d) || obj.d.tipo === 'sticker') return null;
+    if (!chatReplyTarget && Date.now() - pcshChatMsgTimestamp(obj.d) > 12 * 3600000) return null;
+    respuestasPara(obj.d).forEach(function (o) { out.push({ t: o, fn: function () { responderCon(obj.id, o); } }); });
+    return out.length ? { clave: 'r' + obj.id, titulo: '', items: out } : null;
+  }
+
+  function pintarSugerencias() {
+    var el = $('cxSug');
+    if (!el) return;
+    var s = (st.rapidas || st.vista !== 'chat') ? null : calcularSugerencias();
+    if (s && s.clave === sm.descartado) s = null;
+    sm.sugerencias = s ? s.items : [];
+    sm.claveSug = s ? s.clave : '';
+    var h = s ? '<button type="button" class="cx-sug-art" data-cx-vista="arturito" title="Abrir Arturito" aria-label="Abrir Arturito">' + artSvg('mini') + '</button>' +
+      '<div class="cx-sug-body"><span class="cx-sug-t">' + esc(s.titulo || 'Arturito sugiere') + '</span>' +
+      '<div class="cx-chips">' + s.items.map(function (o, i) { return '<button type="button" class="cx-chip" data-sm="sug" data-v="' + i + '" title="' + esc(o.t) + '">' + (o.i ? fa(o.i) + ' ' : '') + esc(corto(o.t, 48)) + '</button>'; }).join('') + '</div></div>' +
+      '<button type="button" class="cx-x" data-sm="sug-no" aria-label="Ocultar sugerencia" title="Ocultar sugerencia">' + fa('xmark') + '</button>' : '';
+    if (el._h !== h) { el._h = h; el.innerHTML = h; }
+    el.hidden = !s;
+  }
+
+  function interceptarEnvio() {
+    var inp = $('chatInput');
+    var cmd = inp ? comandoArt(inp.value) : null;
+    if (cmd == null) return enviarConAdj();
+    if (typeof pcshChatClearMyTyping === 'function') pcshChatClearMyTyping();
+    ponerTexto('');
+    try { localStorage.removeItem(PCSH_CHAT_DRAFT_LS); } catch (e) {}
+    vista('arturito');
+    if (cmd) artPreguntar(cmd);
+    return true;
+  }
+
+  var ABREV = [[/\bq\b/gi, 'que'], [/\bpq\b/gi, 'porque'], [/\bxq\b/gi, 'porque'], [/\bxfa\b/gi, 'por favor'], [/\btbn\b|\btmb\b/gi, 'también'], [/\bmsj\b/gi, 'mensaje'], [/\binfo\b/gi, 'información'], [/\bporfa\b/gi, 'por favor'], [/\bok\b/gi, 'de acuerdo']];
+  function mejorar(t) {
+    t = String(t || '').trim();
+    if (!t) return t;
+    var letras = t.replace(/[^A-Za-zÁÉÍÓÚÑáéíóúñ]/g, '');
+    if (letras.length > 12 && letras === letras.toUpperCase()) t = t.toLowerCase();
+    return t.split('\n').map(function (line) {
+      line = line.replace(/[ \t]+/g, ' ').trim();
+      if (/https?:\/\//.test(line)) return line;
+      ABREV.forEach(function (a) { line = line.replace(a[0], a[1]); });
+      line = line.replace(/\s+([,.;:!?])/g, '$1').replace(/([,;])(?=[^\s\d])/g, '$1 ').replace(/([!?])\1+/g, '$1');
+      line = line.replace(/(^|[.!?]\s+)([¿¡]?)([a-záéíóúñ])/g, function (_, p, s, c) { return p + s + c.toUpperCase(); });
+      if (/\?$/.test(line) && line.indexOf('¿') < 0) {
+        var k = Math.max(line.lastIndexOf('. ', line.length - 2), line.lastIndexOf('! ', line.length - 2));
+        line = k >= 0 ? line.slice(0, k + 2) + '¿' + line.slice(k + 2) : '¿' + line;
+      }
+      if (/[A-Za-zÁÉÍÓÚÑáéíóúñ0-9]$/.test(line) && line.length > 20 && !/^[-•*]/.test(line)) line += '.';
+      return line;
+    }).join('\n');
+  }
+
+  /* ---------- Arturito ---------- */
+  var art = { log: [], acciones: [], ocupado: false, cola: [] };
+  function artSvg(cls, animo) {
+    var boca = animo === 'alerta' ? 'M27 41 Q32 38 37 41' : (animo === 'piensa' ? 'M27 40 L37 40' : 'M26 39 Q32 44 38 39');
+    return '<span class="cx-art-ico ' + (cls || '') + '" aria-hidden="true"><svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg">' +
+      '<line x1="32" y1="12" x2="32" y2="5" stroke="#5a8501" stroke-width="2.4"/><circle class="cx-art-ant" cx="32" cy="4.5" r="3.2" fill="' + (animo === 'alerta' ? '#ef4444' : '#FFD700') + '"/>' +
+      '<rect x="10" y="14" width="44" height="42" rx="12" fill="#7FBA02"/><rect x="15" y="20" width="34" height="24" rx="6" fill="#1a1a1a"/>' +
+      '<ellipse class="cx-art-ojo" cx="26" cy="31" rx="3.1" ry="3.1" fill="#7FBA02"/><ellipse class="cx-art-ojo" cx="38" cy="31" rx="3.1" ry="3.1" fill="#7FBA02"/>' +
+      '<path d="' + boca + '" stroke="#7FBA02" stroke-width="2.2" fill="none" stroke-linecap="round"/></svg></span>';
+  }
+  function sinRespuesta() {
+    var l = mensajes(), out = [];
+    var desde = Date.now() - 48 * 3600000;
+    l.forEach(function (r, i) {
+      var m = r.d, ts = pcshChatMsgTimestamp(m);
+      if (ts < desde || esMio(m) || m.tipo === 'sticker') return;
+      var t = String(m.texto || '');
+      if (!/[?¿]/.test(t) && !intencion(t)) return;
+      if (enterados(m).indexOf(yo()) >= 0) return;
+      for (var j = i + 1; j < l.length; j++) {
+        var n = l[j].d;
+        if ((n.replyTo && n.replyTo.id === r.id) || (esMio(n) && pcshChatMsgTimestamp(n) - ts < 2 * 3600000)) return;
+      }
+      out.push(r);
+    });
+    return out.slice(-5).reverse();
+  }
+  function cargarAgenda() {
+    if (sm.agendaP) return sm.agendaP;
+    if (sm.agenda && Date.now() - sm.agendaAt < 60000) return Promise.resolve(sm.agenda);
+    sm.agendaP = Promise.resolve().then(function () { return app.agenda ? app.agenda() : []; }).then(function (l) {
+      sm.agenda = (l || []).filter(function (x) { return x && /^\d{4}-\d{2}-\d{2}$/.test(String(x.fecha || '')); }).sort(function (a, b) { return a.fecha < b.fecha ? -1 : a.fecha > b.fecha ? 1 : 0; });
+      sm.agendaAt = Date.now();
+    }, function (e) { console.warn('[chat] agenda', e); if (!sm.agenda) sm.agenda = []; }).then(function () {
+      sm.agendaP = null;
+      pintarSugerencias();
+      return sm.agenda;
+    });
+    return sm.agendaP;
+  }
+  function contexto() {
+    try { return (app.contexto && app.contexto()) || []; } catch (e) { console.warn('[chat] contexto', e); return []; }
+  }
+
+  /* Construcción de respuestas */
+  function R(titulo) { return { titulo: titulo || '', partes: [], acc: [], animo: '' }; }
+  function p(r, t) { r.partes.push({ k: 'p', t: t }); return r; }
+  function h(r, t) { r.partes.push({ k: 'h', t: t }); return r; }
+  function item(r, o) { o.k = 'i'; r.partes.push(o); return r; }
+  function acc(r, t, i, fn, prim) { r.acc.push({ t: t, i: i, fn: fn, prim: prim }); return r; }
+  function borrador(r, texto, o) {
+    o = o || {};
+    r.partes.push({ k: 'b', t: texto });
+    acc(r, 'Usar en el chat', 'pen-to-square', function () { usarBorrador(texto, o); }, true);
+    acc(r, 'Copiar', 'copy', function () { copiar(texto); });
+    return r;
+  }
+  function usarBorrador(texto, o) {
+    vista('chat');
+    if (o.cor && libro().porCor[o.cor]) citar(o.cor);
+    else if (o.reply) {
+      var r = msgPorId(o.reply);
+      if (r) pcshChatSetReplyFromMessage(r.id, r.d.autor, r.d.texto);
+    }
+    ponerTexto(texto);
+    enfocar();
+  }
+  function itemMsg(r, x, extra) {
+    var ts = pcshChatMsgTimestamp(x.d);
+    var meta = autorDe(x.d) + ' · ' + cuando(ts) + (extra ? ' · ' + extra : '');
+    item(r, { m: meta, t: corto(x.d.texto || x.d.stickerAlt, 160), fn: function () { irAMensaje(x.id); } });
+  }
+  function itemNov(r, n) {
+    var cat = app.categoria(n);
+    item(r, { m: '#' + numero(n) + ' · ' + cat.label + ' · ' + [fecha(n.fecha), hora(n.hora), n.depto ? 'Unid. ' + n.depto : ''].filter(Boolean).join(' · '), t: corto(n.texto, 160), c: cat.color, fn: function () { ver(Number(n.correlativo)); } });
+  }
+  function agTitulo(x) { return x.tipo === 'mudanza' ? (x.movimiento === 'salida' ? 'Mudanza de salida' : 'Mudanza de ingreso') : (x.espacio || 'Espacio común'); }
+  function agEstado(x) { return x.tipo !== 'mudanza' ? (x.aseo ? 'Con aseo' : '') : (x.estado === 'si' ? 'Autorizada' : x.estado === 'pendiente' ? 'Pendiente de documentación' : 'No autorizada'); }
+  function agLinea(x) { return [diaRel(x.fecha), agTitulo(x), x.unidad ? 'Unidad ' + x.unidad : '', x.nombre || '', agEstado(x)].filter(Boolean).join(' · '); }
+  function itemAg(r, x) {
+    var alerta = x.tipo === 'mudanza' && x.estado !== 'si';
+    item(r, { m: diaRel(x.fecha) + ' · ' + agTitulo(x) + (agEstado(x) ? ' · ' + agEstado(x) : ''), t: [x.unidad ? 'Unidad ' + x.unidad : '', x.nombre || ''].filter(Boolean).join(' · ') + (alerta && x.faltan && x.faltan.length ? '. Falta: ' + x.faltan.join(', ') : ''), c: alerta ? (x.estado === 'no' ? '#ef4444' : '#f59e0b') : (x.tipo === 'mudanza' ? '#38bdf8' : '#a78bfa'),
+      fn: function () { artPreguntar({ k: 'ag', x: x }, agTitulo(x) + (x.unidad ? ' unidad ' + x.unidad : '')); } });
+  }
+  function itemCtx(r, c) {
+    item(r, { m: c.t, fuerte: true, t: c.d || '', c: c.p === 'urgente' ? '#ef4444' : c.p === 'importante' ? '#f59e0b' : '#38bdf8', fn: c.ir ? function () { setChatOpen(false); c.ir(); } : null });
+  }
+
+  function rResumen() {
+    var l = mensajes();
+    var r = R('Resumen del chat');
+    var desde = sm.leido && l.filter(function (x) { return pcshChatMsgTimestamp(x.d) > sm.leido && !esMio(x.d); }).length >= 3 ? sm.leido : 0;
+    var tramo = l.filter(function (x) { return pcshChatMsgTimestamp(x.d) > (desde || Date.now() - 24 * 3600000); });
+    var etiqueta = desde ? 'desde tu última visita' : 'en las últimas 24 horas';
+    if (!tramo.length) { tramo = l.slice(-10); etiqueta = 'en los últimos mensajes'; }
+    if (!tramo.length) return p(r, 'Todavía no hay mensajes en el chat.');
+    var autores = {};
+    tramo.forEach(function (x) { var a = autorDe(x.d); autores[a] = (autores[a] || 0) + 1; });
+    p(r, pl(tramo.length, 'mensaje', 'mensajes') + ' ' + etiqueta + '. Participaron: ' + Object.keys(autores).map(function (a) { return a + ' (' + autores[a] + ')'; }).join(', ') + '.');
+    var temas = temasDe(tramo.map(function (x) { return x.d.texto; }).join(' '));
+    if (temas.length) p(r, 'Temas más mencionados: ' + temas.join(', ') + '.');
+    var sr = sinRespuesta();
+    if (sr.length) { h(r, 'Posibles mensajes sin respuesta'); sr.forEach(function (x) { itemMsg(r, x); }); }
+    var cors = {};
+    tramo.forEach(function (x) { var c = corDe(x.d); if (c && libro().porCor[c]) cors[c] = 1; });
+    var cs = Object.keys(cors);
+    if (cs.length) { h(r, 'Novedades conversadas'); cs.slice(0, 4).forEach(function (c) { itemNov(r, libro().porCor[c]); }); }
+    if (!sr.length) p(r, 'No veo preguntas sin responder.');
+    if (sr.length) acc(r, 'Responder a ' + autorDe(sr[0].d), 'reply', function () { artPreguntar({ k: 'mensaje', id: sr[0].id }, 'Analiza este mensaje'); }, true);
+    return r;
+  }
+  var STOP = ('para pero como esta este esto estos estas todo todos toda sobre desde hasta entre cuando donde porque tiene tienen tengo hacer hace hay hola gracias favor puede pueden podria bueno bien quedo queda ahora luego despues antes mismo misma otro otra unos unas ellos ellas nosotros usted ustedes sido estar estan estoy somos fueron sera seria debe deben aqui alli tambien solo mas menos muy mucho poco algo nada cada cual quien quienes donde mensaje recibido confirma estado resuelto encargo informacion').split(' ');
+  var STOPM = {};
+  STOP.forEach(function (w) { STOPM[w] = 1; });
+  function palabras(t) { return norm(t).replace(/[^a-z0-9ñ\s]/g, ' ').split(/\s+/).filter(function (w) { return w.length > 3 && !STOPM[w]; }); }
+  function temasDe(t) {
+    var c = {};
+    palabras(t).forEach(function (w) { if (!/^\d+$/.test(w)) c[w] = (c[w] || 0) + 1; });
+    return Object.keys(c).filter(function (w) { return c[w] > 1; }).sort(function (a, b) { return c[b] - c[a]; }).slice(0, 5);
+  }
+  function rSinRespuesta() {
+    var sr = sinRespuesta();
+    var r = R('Mensajes sin respuesta');
+    if (!sr.length) return p(r, 'Todo al día en el chat. No veo mensajes esperando respuesta.');
+    p(r, 'Estos mensajes podrían estar esperando respuesta:');
+    sr.forEach(function (x) { itemMsg(r, x); });
+    acc(r, 'Responder a ' + autorDe(sr[0].d), 'reply', function () { artPreguntar({ k: 'mensaje', id: sr[0].id }, 'Analiza este mensaje'); }, true);
+    return r;
+  }
+  function rNovedades(rango, q) {
+    var filas = libro().filas;
+    var r = R('Novedades');
+    if (!filas.length) return p(r, st.error || 'Aún no hay novedades en el libro.');
+    var hoy = hoyIso();
+    var sel, et;
+    if (rango === 'ayer') { var ay = masDias(hoy, -1); sel = filas.filter(function (n) { return iso(n.fecha) === ay; }); et = 'ayer'; }
+    else if (rango === 'semana') { var ini = masDias(hoy, -6); sel = filas.filter(function (n) { return iso(n.fecha) >= ini; }); et = 'en los últimos 7 días'; }
+    else if (rango === 'dest') { sel = filas.filter(function (n) { return n.relevante || n.destacada; }); et = 'destacadas'; }
+    else { sel = filas.filter(function (n) { return iso(n.fecha) === hoy; }); et = 'hoy'; }
+    if (!sel.length) {
+      p(r, rango === 'dest' ? 'No hay novedades destacadas.' : 'No hay novedades registradas ' + et + '. Estas son las más recientes:');
+      filas.slice(0, 4).forEach(function (n) { itemNov(r, n); });
+      return r;
+    }
+    var cats = {};
+    sel.forEach(function (n) { var c = app.categoria(n).label; cats[c] = (cats[c] || 0) + 1; });
+    var top = Object.keys(cats).sort(function (a, b) { return cats[b] - cats[a]; });
+    p(r, pl(sel.length, 'novedad', 'novedades') + ' ' + et + '. ' + top.slice(0, 4).map(function (c) { return c + ': ' + cats[c]; }).join(' · ') + '.');
+    var hs = hilos();
+    var prio = sel.slice().sort(function (a, b) { return peso(b) - peso(a) || Number(b.correlativo) - Number(a.correlativo); });
+    function peso(n) { return (n.relevante || n.destacada ? 2 : 0) + (intencion(n.texto) === 'urgente' ? 3 : 0) + (hs[Number(n.correlativo)] ? -1 : 0); }
+    prio.slice(0, 6).forEach(function (n) { itemNov(r, n); });
+    var sinComentar = prio.filter(function (n) { return !hs[Number(n.correlativo)] && peso(n) > 0; })[0];
+    if (sinComentar) acc(r, 'Citar #' + numero(sinComentar), 'quote-left', function () { citar(Number(sinComentar.correlativo)); }, true);
+    acc(r, 'Ver todas', 'book', function () { st.filtro = rango === 'dest' ? 'dest' : (rango === 'hoy' || !rango ? 'hoy' : 'todas'); vista('novedades'); });
+    return r;
+  }
+  function rAgenda(tipo, rango) {
+    var hoy = hoyIso();
+    var hasta = rango === 'hoy' ? hoy : rango === 'manana' ? masDias(hoy, 1) : masDias(hoy, 7);
+    var desde = rango === 'manana' ? hasta : hoy;
+    var l = (sm.agenda || []).filter(function (x) { return x.fecha >= desde && x.fecha <= hasta && (!tipo || x.tipo === tipo); });
+    var nombre = tipo === 'mudanza' ? 'mudanzas' : tipo === 'espacio' ? 'eventos en espacios comunes' : 'actividades';
+    var et = rango === 'hoy' ? 'hoy' : rango === 'manana' ? 'mañana' : 'en los próximos 7 días';
+    var r = R('Agenda');
+    if (!l.length) {
+      p(r, 'No hay ' + nombre + ' ' + et + '.');
+      var prox = (sm.agenda || []).filter(function (x) { return x.fecha > hasta && (!tipo || x.tipo === tipo); })[0];
+      if (prox) { h(r, 'Lo siguiente'); itemAg(r, prox); }
+      else if (!(sm.agenda || []).length) p(r, 'La agenda llega desde Gestión. Si esperabas ver algo, pide a Administración que abra o recargue Gestión.');
+      return r;
+    }
+    p(r, 'Hay ' + pl(l.length, 'actividad', 'actividades') + ' ' + et + '.');
+    var alertas = l.filter(function (x) { return x.tipo === 'mudanza' && x.estado !== 'si'; });
+    if (alertas.length) { p(r, 'Ojo: ' + pl(alertas.length, 'mudanza requiere', 'mudanzas requieren') + ' confirmación de Administración.'); r.animo = 'alerta'; }
+    var porDia = {};
+    l.forEach(function (x) { if (x.tipo === 'mudanza') porDia[x.fecha] = (porDia[x.fecha] || 0) + 1; });
+    Object.keys(porDia).forEach(function (d) { if (porDia[d] > 1) p(r, diaRel(d) + ' hay ' + porDia[d] + ' mudanzas: conviene coordinar los ascensores.'); });
+    l.slice(0, 8).forEach(function (x) { itemAg(r, x); });
+    acc(r, 'Compartir en el chat', 'share', function () { usarBorrador('Agenda ' + et + ':\n' + l.slice(0, 10).map(function (x) { return '• ' + agLinea(x); }).join('\n'), {}); }, true);
+    return r;
+  }
+  function rAgItem(x) {
+    var r = R(agTitulo(x));
+    p(r, agLinea(x) + '.');
+    var alerta = x.tipo === 'mudanza' && x.estado !== 'si';
+    if (alerta) {
+      r.animo = 'alerta';
+      p(r, x.estado === 'no' ? 'Esta mudanza no está autorizada. Conviene confirmar con Administración antes de permitirla.' : 'Falta documentación' + (x.faltan && x.faltan.length ? ': ' + x.faltan.join(', ') : '') + '.');
+    }
+    var texto;
+    if (app.rol === 'gestion') texto = alerta ? 'Atención con la ' + agTitulo(x).toLowerCase() + ' de la unidad ' + x.unidad + ' (' + diaRel(x.fecha).toLowerCase() + '): ' + agEstado(x).toLowerCase() + '. Por favor, no iniciarla sin confirmar con Administración.' : 'Les recuerdo: ' + agLinea(x) + '. Por favor, tenerlo presente en el turno.';
+    else texto = alerta ? 'Consulta sobre la ' + agTitulo(x).toLowerCase() + ' de la unidad ' + x.unidad + ' (' + diaRel(x.fecha).toLowerCase() + '). Figura como ' + agEstado(x).toLowerCase() + '. ¿Me confirman si puede realizarse?' : 'Consulta sobre ' + agTitulo(x) + ' de la unidad ' + x.unidad + ' (' + diaRel(x.fecha).toLowerCase() + '): ';
+    return borrador(r, texto);
+  }
+  function rUnidad(u) {
+    var r = R('Unidad ' + u);
+    var novs = libro().filas.filter(function (n) { return novDeUnidad(n, u); });
+    var ag = (sm.agenda || []).filter(function (x) { return mismaUnidad(x.unidad, u) && x.fecha >= masDias(hoyIso(), -7); });
+    var ms = mensajes().filter(function (x) { return mismaUnidad(unidadDe(x.d.texto), u); }).slice(-4).reverse();
+    var extra = [];
+    try { extra = (app.unidad && app.unidad(u)) || []; } catch (e) {}
+    if (!novs.length && !ag.length && !ms.length && !extra.length) return p(r, 'No encontré novedades, actividades ni mensajes de la unidad ' + u + '.');
+    if (extra.length) { h(r, 'Ahora en el edificio'); extra.forEach(function (c) { itemCtx(r, c); }); }
+    if (ag.length) { h(r, 'Agenda'); ag.slice(0, 4).forEach(function (x) { itemAg(r, x); }); }
+    if (novs.length) { h(r, pl(novs.length, 'novedad', 'novedades')); novs.slice(0, 5).forEach(function (n) { itemNov(r, n); }); }
+    if (ms.length) { h(r, 'En el chat'); ms.forEach(function (x) { itemMsg(r, x); }); }
+    if (novs.length) acc(r, 'Citar #' + numero(novs[0]), 'quote-left', function () { citar(Number(novs[0].correlativo)); }, true);
+    return r;
+  }
+  function rContexto() {
+    var c = contexto();
+    var r = R(app.contextoTitulo || 'Estado actual');
+    if (!c.length) p(r, app.contextoVacio || 'No veo nada que requiera atención ahora.');
+    c.slice(0, 8).forEach(function (x) { itemCtx(r, x); });
+    if (c.some(function (x) { return x.p === 'urgente'; })) r.animo = 'alerta';
+    if (app.rol === 'gestion' && c.length) p(r, 'Esta información es solo para ti.');
+    return r;
+  }
+  function rTurno() {
+    var hoy = hoyIso();
+    var novs = libro().filas.filter(function (n) { return iso(n.fecha) === hoy; });
+    var ag = (sm.agenda || []).filter(function (x) { return x.fecha === hoy || x.fecha === masDias(hoy, 1); });
+    var lineas = [app.rol === 'gestion' ? 'Resumen para el equipo:' : 'Entrega de turno:'];
+    if (novs.length) {
+      lineas.push('Novedades de hoy (' + novs.length + '):');
+      novs.slice(0, 5).forEach(function (n) { lineas.push('• #' + numero(n) + ' ' + app.categoria(n).label + ': ' + corto(n.texto, 90)); });
+    } else lineas.push('Sin novedades registradas hoy.');
+    if (ag.length) {
+      lineas.push('Agenda:');
+      ag.slice(0, 5).forEach(function (x) { lineas.push('• ' + agLinea(x)); });
+    }
+    var cx = app.rol !== 'gestion' ? contexto().filter(function (c) { return c.compartir; }) : [];
+    if (cx.length) { lineas.push('Estado del edificio:'); cx.forEach(function (c) { lineas.push('• ' + c.t); }); }
+    var r = R(app.rol === 'gestion' ? 'Resumen para el equipo' : 'Entrega de turno');
+    p(r, 'Preparé este borrador con lo más relevante. Revísalo antes de enviarlo.');
+    return borrador(r, lineas.join('\n').slice(0, 2000));
+  }
+  function relacionadas(texto, excluir) {
+    var ws = palabras(texto).filter(function (w, i, a) { return a.indexOf(w) === i; });
+    var u = unidadDe(texto);
+    if (!ws.length && !u) return [];
+    var res = [];
+    libro().filas.slice(0, 600).forEach(function (n) {
+      if (Number(n.correlativo) === excluir) return;
+      var hay = ' ' + norm(n.texto + ' ' + app.categoria(n).label).replace(/[^a-z0-9ñ\s]/g, ' ') + ' ';
+      var sc = 0;
+      ws.forEach(function (w) { if (hay.indexOf(' ' + w) >= 0) sc++; });
+      if (u && novDeUnidad(n, u)) sc += 3;
+      if (sc >= 2) res.push({ n: n, s: sc });
+    });
+    return res.sort(function (a, b) { return b.s - a.s || Number(b.n.correlativo) - Number(a.n.correlativo); }).slice(0, 3).map(function (x) { return x.n; });
+  }
+  function rMensaje(id) {
+    var x = msgPorId(id);
+    var r = R('Sobre este mensaje');
+    if (!x) return p(r, 'Ese mensaje ya no está disponible.');
+    var m = x.d, t = String(m.texto || '');
+    itemMsg(r, x);
+    if (intencion(t) === 'urgente') { p(r, 'El contenido parece urgente. Conviene atenderlo pronto.'); r.animo = 'alerta'; }
+    var ad = adjuntosDe(m);
+    if (ad.length) { h(r, 'Adjuntos'); ad.forEach(function (a) { item(r, { m: TIPOS[tipoDe(a.nombre, a.mime)].l + ' · ' + peso(a.tam), t: a.nombre, c: TIPOS[tipoDe(a.nombre, a.mime)].c, fn: function () { abrirVisor(a, x); } }); }); }
+    var cor = corDe(m);
+    if (cor && libro().porCor[cor]) { h(r, 'Novedad'); itemNov(r, libro().porCor[cor]); }
+    var u = unidadDe(t);
+    var ag = u ? (sm.agenda || []).filter(function (a) { return mismaUnidad(a.unidad, u) && a.fecha >= hoyIso(); }) : [];
+    if (ag.length) { h(r, 'Agenda de la unidad ' + u); ag.slice(0, 3).forEach(function (a) { itemAg(r, a); }); }
+    var rel = relacionadas(m.soloAdjunto ? nombresAdj(m).replace(/[_\-.]+/g, ' ') : t, cor);
+    if (rel.length) { h(r, 'Novedades relacionadas'); rel.forEach(function (n) { itemNov(r, n); }); }
+    if (esMio(m)) {
+      if (!m.soloAdjunto && mejorar(t) !== t.trim()) { h(r, 'Redacción sugerida'); r.partes.push({ k: 'b', t: mejorar(t) }); acc(r, 'Aplicar al mensaje', 'check', function () { guardar(id, { texto: mejorar(t), editadoAt: Date.now() }); irAMensaje(id); }); }
+      if (!r.acc.length && r.partes.length === 1) p(r, 'Este mensaje se ve bien.');
+      return r;
+    }
+    var ops = respuestasPara(m);
+    var sug = ops[0] || 'Recibido, gracias.';
+    h(r, 'Respuesta sugerida');
+    borrador(r, sug, { reply: id });
+    ops.slice(1).forEach(function (o) { acc(r, corto(o, 40), 'reply', function () { usarBorrador(o, { reply: id }); }); });
+    if (rel.length && !cor) acc(r, 'Citar #' + numero(rel[0]), 'quote-left', function () { citar(Number(rel[0].correlativo)); });
+    return r;
+  }
+  function rRedactar(q) {
+    var r = R('Redacción');
+    var actual = $('chatInput').value.trim();
+    var cuerpo = String(q || '').replace(/^.*?\b(redacta|redactar|redactame|escribe|escribir|escribeme|prepara|preparar|crea|crear|arma|armar)\b\s*/i, '')
+      .replace(/^(un|una|el|la)\s+/i, '').replace(/^(mensaje|aviso|solicitud|recordatorio|comunicado|respuesta)\s*/i, '').replace(/^(para|sobre|de|que|a)\s+/i, '').replace(/^(que|el|la)\s+/i, '').trim();
+    var nq = norm(q);
+    if (/respuesta/.test(nq) && !cuerpo) {
+      var l = mensajes().filter(function (x) { return !esMio(x.d); });
+      if (l.length) return rMensaje(l[l.length - 1].id);
+    }
+    if (cuerpo.length < 4) {
+      if (actual) {
+        p(r, 'Así quedaría lo que tienes escrito:');
+        return borrador(r, mejorar(actual));
+      }
+      return p(r, 'Cuéntame qué quieres comunicar. Por ejemplo: «redacta un aviso de corte de agua mañana a las 10» o «redacta una solicitud para revisar el ascensor».');
+    }
+    var tipo = /urgente|emergencia/.test(nq) ? 'urgente' : (/solicitud|recordatorio/.test(nq) ? 'solicitud' : intencion(cuerpo));
+    var base = cuerpo.replace(/[.!?]+$/, '');
+    if (/^[A-ZÁÉÍÓÚÑ][a-záéíóúñ]/.test(base)) base = base.charAt(0).toLowerCase() + base.slice(1);
+    var texto;
+    if (/recordatorio/.test(nq)) texto = 'Les recuerdo ' + base + '.';
+    else if (tipo === 'urgente') texto = 'Urgente: ' + base + '. Por favor, atender a la brevedad.';
+    else if (tipo === 'solicitud') texto = 'Por favor, ' + base.replace(/^por favor,?\s*/i, '') + '. ¿Me confirman cuando esté listo?';
+    else if (/aviso|comunicado/.test(nq)) texto = 'Aviso: ' + base + '. Por favor, tenerlo presente.';
+    else texto = mejorar(cuerpo);
+    texto = mejorar(texto);
+    var u = unidadDe(texto);
+    var rel = relacionadas(texto, 0);
+    p(r, 'Te propongo este mensaje:');
+    borrador(r, texto);
+    if (rel.length) { h(r, 'Novedades que podrías citar'); rel.forEach(function (n) { itemNov(r, n); }); acc(r, 'Usar y citar #' + numero(rel[0]), 'quote-left', function () { usarBorrador(texto, { cor: Number(rel[0].correlativo) }); }); }
+    else if (u) acc(r, 'Ver unidad ' + u, 'building', function () { artPreguntar('unidad ' + u); });
+    return r;
+  }
+  function rBuscar(q) {
+    var ws = palabras(q).filter(function (w) { return !/^(busca|buscar|buscame|encuentra|muestra|muestrame|dime|sabes|paso|ocurrio|novedad|novedades|mensajes|chat|arturito|alguna|algun|tienes)$/.test(w); });
+    var r = R('Búsqueda');
+    if (!ws.length) return rAyuda();
+    function punt(t) { var hay = ' ' + norm(t).replace(/[^a-z0-9ñ\s]/g, ' ') + ' '; return ws.reduce(function (s, w) { return s + (hay.indexOf(' ' + w.slice(0, Math.max(4, w.length - 1))) >= 0 ? 1 : 0); }, 0); }
+    var min = ws.length > 2 ? Math.ceil(ws.length / 2) : ws.length;
+    var novs = libro().filas.map(function (n) { return { n: n, s: punt([n.texto, n.conserje, app.categoria(n).label, n.depto].join(' ')) }; }).filter(function (x) { return x.s >= min; }).sort(function (a, b) { return b.s - a.s || Number(b.n.correlativo) - Number(a.n.correlativo); });
+    var ms = mensajes().map(function (x) { return { x: x, s: punt((x.d.texto || '') + ' ' + autorDe(x.d) + ' ' + nombresAdj(x.d)) }; }).filter(function (o) { return o.s >= min; }).reverse();
+    var ag = (sm.agenda || []).filter(function (a) { return a.fecha >= hoyIso() && punt([agTitulo(a), a.nombre, a.unidad].join(' ')) >= min; });
+    var dicho = String(q).split(/[^\wáéíóúñüÁÉÍÓÚÑÜ]+/).filter(function (w) { return ws.indexOf(norm(w)) >= 0; }).join(' ') || ws.join(' ');
+    if (!novs.length && !ms.length && !ag.length) {
+      p(r, 'No encontré nada sobre «' + dicho + '».');
+      return p(r, 'Prueba con otra palabra o usa una de las opciones de abajo.');
+    }
+    p(r, 'Encontré ' + [novs.length ? pl(novs.length, 'novedad', 'novedades') : '', ms.length ? pl(ms.length, 'mensaje', 'mensajes') : '', ag.length ? pl(ag.length, 'actividad', 'actividades') : ''].filter(Boolean).join(', ') + ' sobre «' + dicho + '».');
+    ag.slice(0, 3).forEach(function (a) { itemAg(r, a); });
+    novs.slice(0, 5).forEach(function (o) { itemNov(r, o.n); });
+    ms.slice(0, 4).forEach(function (o) { itemMsg(r, o.x); });
+    if (novs.length) acc(r, 'Citar #' + numero(novs[0].n), 'quote-left', function () { citar(Number(novs[0].n.correlativo)); }, true);
+    return r;
+  }
+  function rAyuda() {
+    var r = R('Cómo puedo ayudarte');
+    p(r, 'Soy Arturito. Reviso el chat, el libro de novedades y la agenda para ayudarte a coordinarte. Lo que conversamos aquí es privado.');
+    ['«¿Qué me perdí?» o «resumen»', '«sin respuesta»', '«novedades de hoy», «de ayer» o «de la semana»', '«mudanzas de mañana» o «agenda»', '«unidad 504»', '«#120» para ver una novedad', '«busca filtración»', '«redacta una solicitud para revisar el ascensor»', app.rol === 'gestion' ? '«resumen para el equipo»' : '«entrega de turno»'].forEach(function (t) { item(r, { t: t }); });
+    p(r, 'También puedes escribir @arturito seguido de tu consulta en el chat.');
+    acc(r, 'Ver guía del chat', 'circle-question', function () { guia(true); });
+    return r;
+  }
+  function interpretar(q) {
+    var t = norm(q).trim();
+    if (/\b(redacta|redactar|redactame|escribe|escribir|escribeme|prepara|preparar|crea|crear|arma|armar)\b/.test(t) && !/turno|resumen/.test(t)) return rRedactar(q);
+    if (/\b(mejora|mejorar|corrige|corregir|ordena)\b/.test(t) && /redaccion|texto|mensaje|esto/.test(t)) return rRedactar('');
+    if (/\b(archivos?|adjuntos?|fotos?|imagen|imagenes|capturas?|pdf|documentos? compartidos?|notas? de voz)\b/.test(t) && !/novedad/.test(t)) return rArchivos(q);
+    if (/entrega de turno|cambio de turno|relevo|resumen para el equipo|para el equipo|^turno$/.test(t)) return rTurno();
+    var num = t.match(/(?:#|novedad\s*(?:n[°ºo]\.?\s*)?)(\d{1,6})\b/);
+    if (num) {
+      var n = novPorNumero(num[1]);
+      var rn = R('Novedad #' + num[1]);
+      if (!n) return p(rn, 'No encontré la novedad #' + num[1] + ' en el libro.');
+      itemNov(rn, n);
+      var hl = hilos()[Number(n.correlativo)] || [];
+      if (hl.length) { h(rn, 'Conversación'); hl.slice(-3).forEach(function (x) { itemMsg(rn, x); }); }
+      acc(rn, 'Citar', 'quote-left', function () { citar(Number(n.correlativo)); }, true);
+      return rn;
+    }
+    var u = unidadDe(q) || (/^\d{3,4}$/.test(t) ? t : '');
+    if (u) return rUnidad(u);
+    var rango = /\bmanana\b/.test(t) ? 'manana' : /\bhoy\b/.test(t) ? 'hoy' : '';
+    if (/mudanza/.test(t)) return rAgenda('mudanza', rango);
+    if (/evento|espacio|quincho|salon|reserva/.test(t) && !(app.tema && app.tema(t))) return rAgenda('espacio', rango);
+    if (/agenda|calendario|actividad/.test(t)) return rAgenda('', rango);
+    var tema = app.tema ? app.tema(t) : null;
+    if (tema) {
+      var rt = R(tema.titulo);
+      if (tema.texto) p(rt, tema.texto);
+      (tema.items || []).slice(0, 8).forEach(function (c) { itemCtx(rt, c); });
+      if (tema.borrador) borrador(rt, tema.borrador);
+      return rt;
+    }
+    if (/sin respuesta|sin responder|por responder|pendiente|que falta|por hacer/.test(t)) return rSinRespuesta();
+    if (/resumen|resume|perdi|que paso|novedades del chat|ponme al dia|actualiza/.test(t)) return rResumen();
+    if (/destacad/.test(t)) return rNovedades('dest');
+    if (/novedad|bitacora|libro/.test(t)) {
+      var resto = palabras(t).filter(function (w) { return !/^(novedad|novedades|bitacora|libro|semana|ultimas|recientes|muestra|muestrame|cuantas|ver)$/.test(w); });
+      if (resto.length) return rBuscar(resto.join(' '));
+      return rNovedades(/\bayer\b/.test(t) ? 'ayer' : /semana/.test(t) ? 'semana' : 'hoy');
+    }
+    if (/^estado|estado (del|actual)|como esta el edificio|panel|avisos|alertas|consejo|que hago|prioridad/.test(t)) return rContexto();
+    if (/ayuda|que puedes|que haces|como funciona/.test(t)) return rAyuda();
+    if (/^(hola|buenas|buenos|hey)\b/.test(t) && t.length < 25) return rInicio();
+    if (/^gracias/.test(t)) return p(R(''), '¡Con gusto! Aquí estoy si necesitas algo más.');
+    return rBuscar(q);
+  }
+  function rInicio() {
+    var nombre = /@/.test(String(yo() || '')) ? '' : String(yo() || '').trim().split(/\s/)[0];
+    var r = R(saludo() + (nombre && !/^(admin|invitado|administracion)$/i.test(norm(nombre)) ? ', ' + nombre : ''));
+    var sr = sinRespuesta();
+    var hoy = hoyIso();
+    var ag = (sm.agenda || []).filter(function (x) { return x.fecha === hoy; });
+    var ctx = contexto();
+    var frases = [];
+    if (sr.length) frases.push(pl(sr.length, 'mensaje que podría esperar respuesta', 'mensajes que podrían esperar respuesta'));
+    if (ag.length) frases.push(pl(ag.length, 'actividad en la agenda de hoy', 'actividades en la agenda de hoy'));
+    p(r, frases.length ? 'Tienes ' + frases.join(', ') + '.' : 'El chat está al día. ¿En qué te ayudo?');
+    if (sr.length) itemMsg(r, sr[0], 'sin respuesta');
+    ag.slice(0, 2).forEach(function (x) { itemAg(r, x); });
+    if (ctx.length) { h(r, app.contextoTitulo || 'Estado actual'); ctx.slice(0, 2).forEach(function (c) { itemCtx(r, c); }); }
+    r.ops = true;
+    return r;
+  }
+
+  function artHtml(r) {
+    var id = function (fn) { art.acciones.push(fn); return art.acciones.length - 1; };
+    var s = '<div class="cx-art-row">' + artSvg('', r.animo) + '<div class="cx-art-b">' + (r.titulo ? '<strong>' + esc(r.titulo) + '</strong>' : '');
+    var opsH = r.ops ? '<p class="cx-h">¿Qué quieres hacer?</p><div class="cx-art-ops">' + artOpciones().map(function (o) { return '<button type="button" class="cx-art-op" data-sm="art" data-v="' + esc(o[1]) + '" data-l="' + esc(o[0]) + '">' + fa(o[2]) + '<span><b>' + esc(o[0]) + '</b><small>' + esc(o[3]) + '</small></span></button>'; }).join('') + '</div>' : '';
+    r.partes.forEach(function (x, ix) {
+      if (ix === 1 && opsH) s += opsH;
+      if (x.k === 'p') s += '<p>' + esc(x.t) + '</p>';
+      else if (x.k === 'h') s += '<p class="cx-h">' + esc(x.t) + '</p>';
+      else if (x.k === 'b') s += '<div class="cx-art-draft">' + esc(x.t) + '</div>';
+      else {
+        var inner = (x.m ? (x.fuerte ? '<b>' + esc(x.m) + '</b>' : '<small>' + esc(x.m) + '</small>') : '') + esc(x.t);
+        var sty = x.c ? ' style="--cx-c:' + esc(x.c) + '"' : '';
+        s += x.fn ? '<button type="button" class="cx-art-i" data-sm="art-acc" data-v="' + id(x.fn) + '"' + sty + '>' + inner + '</button>' : '<div class="cx-art-i"' + sty + '>' + inner + '</div>';
+      }
+    });
+    if (opsH && r.partes.length < 2) s += opsH;
+    if (r.acc.length) s += '<div class="cx-acciones">' + r.acc.map(function (a) { return '<button type="button" class="cx-btn' + (a.prim ? ' is-primary' : '') + '" data-sm="art-acc" data-v="' + id(a.fn) + '">' + fa(a.i) + ' ' + esc(a.t) + '</button>'; }).join('') + '</div>';
+    return s + '</div></div>';
+  }
+  function artPintar() {
+    var box = $('cxArtLog');
+    if (!box) return;
+    art.acciones = [];
+    box.innerHTML = art.log.map(function (e) { return e.yo ? '<div class="cx-art-yo">' + esc(e.yo) + '</div>' : artHtml(e.r); }).join('') +
+      (art.ocupado ? '<div class="cx-art-row">' + artSvg('', 'piensa') + '<div class="cx-art-b cx-art-dots"><i></i><i></i><i></i></div></div>' : '');
+    var chipsA = $('cxArtChips');
+    if (chipsA) chipsA.hidden = !art.log.some(function (e) { return e.yo; });
+    var rows = box.querySelectorAll('.cx-art-row');
+    var last = rows[rows.length - 1];
+    if (last && last.offsetHeight > box.clientHeight) box.scrollTop = last.offsetTop - box.offsetTop - 8;
+    else box.scrollTop = box.scrollHeight;
+  }
+  function artDatos() {
+    return Promise.all([cargar(false), cargarAgenda()]);
+  }
+  function artInicio() {
+    art.log = [];
+    art.ocupado = true;
+    artPintar();
+    var marca = art.marca = {};
+    artDatos().then(function () {
+      if (art.marca !== marca) return;
+      art.ocupado = false;
+      art.log = [{ r: rInicio() }];
+      artPintar();
+      artSiguiente();
+    });
+  }
+  function artSiguiente() {
+    if (art.ocupado || !art.cola.length) return;
+    var q = art.cola.shift();
+    art.ocupado = true;
+    art.log.push({ yo: q.label });
+    artPintar();
+    var marca = art.marca;
+    Promise.all([artDatos(), new Promise(function (ok) { setTimeout(ok, 350); })]).then(function () {
+      if (art.marca !== marca) return;
+      var r;
+      try {
+        if (q.k === 'mensaje') r = rMensaje(q.id);
+        else if (q.k === 'ag') r = rAgItem(q.x);
+        else r = interpretar(q.q);
+      } catch (e) {
+        console.warn('[chat] arturito', e);
+        r = p(R(''), 'No pude revisar eso ahora. Inténtalo de nuevo.');
+      }
+      art.ocupado = false;
+      art.log.push({ r: r });
+      if (art.log.length > 24) art.log = art.log.slice(-24);
+      artPintar();
+      artSiguiente();
+    });
+  }
+  function artPreguntar(q, label) {
+    if (typeof q === 'string') {
+      q = q.trim();
+      if (!q) return;
+      art.cola.push({ q: q, label: label || q });
+    } else art.cola.push(Object.assign({ label: label }, q));
+    if (!art.log.length && !art.ocupado) artInicio();
+    else artSiguiente();
+  }
+  function artAbrir() {
+    if (!art.log.length && !art.ocupado) artInicio();
+    else if (art.log.length === 1 && !art.ocupado) { art.log = [{ r: rInicio() }]; artPintar(); }
+    else artPintar();
+    setTimeout(function () { if (st.vista === 'arturito') $('cxArtInput').focus(); }, 30);
+  }
+  function artIndicador() {
+    var tab = document.querySelector('#chatDock [data-cx-vista="arturito"]');
+    if (!tab) return;
+    var sr = sinRespuesta().length;
+    $('cxArtDot').hidden = !sr;
+    tab.title = sr ? 'Arturito: hay mensajes que podrían esperar respuesta' : 'Tu asistente privado: resume, busca y redacta';
+  }
+
+  function artOpciones() {
+    var g = app.rol === 'gestion';
+    return [
+      ['Resumen del chat', 'resumen', 'wand-magic-sparkles', 'Lo importante que pasó'],
+      ['Sin respuesta', 'sin respuesta', 'reply', 'Mensajes por contestar'],
+      ['Novedades de hoy', 'novedades de hoy', 'book', 'Lo registrado en el libro'],
+      ['Agenda', 'agenda', 'calendar-days', 'Mudanzas y espacios comunes'],
+      [g ? 'Avisos del panel' : 'Estado del edificio', 'estado', g ? 'gauge' : 'building', g ? 'Alertas de los módulos' : 'Encomiendas, visitas y reservas'],
+      [g ? 'Resumen para el equipo' : 'Entrega de turno', g ? 'resumen para el equipo' : 'entrega de turno', 'people-arrows', 'Un mensaje listo para enviar'],
+      ['Redactar mensaje', 'redacta', 'pen-nib', 'Te ayudo a escribirlo'],
+      ['Archivos', 'archivos', 'paperclip', 'Fotos y documentos del chat'],
+      ['Ayuda', 'ayuda', 'circle-question', 'Ejemplos de preguntas']
+    ];
+  }
+
+  function montarExtra(panel, box, tools) {
+    var tabs = $('cxTabs');
+    tabs.insertAdjacentHTML('beforeend', '<button type="button" class="cx-tab cx-tab-art" role="tab" data-cx-vista="arturito" aria-selected="false">' + artSvg('mini') + ' Arturito<span class="cx-dot" id="cxArtDot" hidden></span></button>');
+    var fij = document.createElement('div');
+    fij.id = 'cxFijado'; fij.className = 'cx-fijado'; fij.hidden = true;
+    panel.insertBefore(fij, box);
+    var abajo = document.createElement('div');
+    abajo.className = 'cx-abajo-wrap';
+    abajo.innerHTML = '<button type="button" class="cx-abajo" id="cxAbajo" data-sm="abajo" hidden aria-label="Ir al último mensaje">' + fa('arrow-down') + '<span id="cxAbajoN"></span></button>';
+    panel.insertBefore(abajo, box.nextSibling);
+    box.addEventListener('scroll', pintarAbajo, { passive: true });
+
+    var ap = document.createElement('div');
+    ap.id = 'cxArt'; ap.className = 'cx-art';
+    var chips = artOpciones();
+    ap.innerHTML = '<div class="cx-art-top"><span>' + fa('lock') + ' Conversación privada con Arturito</span><button type="button" class="cx-x" data-sm="art-limpiar" title="Empezar de nuevo" aria-label="Empezar de nuevo">' + fa('rotate-left') + '</button></div>' +
+      '<div class="cx-art-log" id="cxArtLog" role="log" aria-live="polite"></div>' +
+      '<div class="cx-art-foot"><div class="cx-chips" id="cxArtChips" hidden>' + chips.map(function (c) { return '<button type="button" class="cx-chip" data-sm="art" data-v="' + esc(c[1]) + '" data-l="' + esc(c[0]) + '" title="' + esc(c[3]) + '">' + fa(c[2]) + ' ' + esc(c[0]) + '</button>'; }).join('') + '</div>' +
+      '<form class="cx-art-form" id="cxArtForm" autocomplete="off"><input type="text" id="cxArtInput" class="cx-search" maxlength="400" placeholder="Escribe tu pregunta, ej.: unidad 504" aria-label="Pregunta para Arturito"><button type="submit" class="cx-btn is-primary" aria-label="Preguntar">' + fa('paper-plane') + '</button></form></div>';
+    panel.insertBefore(ap, $('cxPanel').nextSibling);
+    $('cxArtForm').addEventListener('submit', function (e) {
+      e.preventDefault();
+      e.stopPropagation();
+      var i = $('cxArtInput');
+      var q = i.value;
+      i.value = '';
+      artPreguntar(q);
+    });
+
+    tools.insertAdjacentHTML('afterbegin', '<div class="cx-sug" id="cxSug" hidden></div>');
+
+    var inp = $('chatInput');
+    var tm = 0;
+    inp.addEventListener('input', function () {
+      clearTimeout(tm);
+      tm = setTimeout(pintarSugerencias, 180);
+      if (/(?:^|\s)#\d/.test(inp.value) && !libro().filas.length && app.cargar) cargar(false);
+    });
+    new MutationObserver(function () {
+      if (!chatVisible) {
+        if (adj.visor || adj.gal) cerrarVisor();
+        if (adj.menu) menuAdj(false);
+        if (adj.rec) detenerGrabacion(true);
+        if (adj.audioEl) adj.audioEl.pause();
+      }
+      setTimeout(pintarSugerencias, 0);
+    }).observe($('chatDock'), { attributes: true, attributeFilter: ['class'] });
+    box.addEventListener('input', function (e) { if (e.target.id === 'cxEdit') sm.editTxt = e.target.value; });
+    box.addEventListener('keydown', function (e) {
+      if (e.target.id !== 'cxEdit') return;
+      if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); guardarEdicion(sm.editar); }
+    });
+    window.addEventListener('keydown', function (e) {
+      if (e.key !== 'Escape' || !chatVisible) return;
+      if (sm.editar || sm.menu) {
+        e.preventDefault(); e.stopImmediatePropagation();
+        var id = sm.editar || sm.menu;
+        sm.editar = ''; sm.menu = '';
+        redibujarEn(id);
+      }
+    }, true);
+  }
+  function pintarAbajo() {
+    var box = $('chatMessages'), b = $('cxAbajo');
+    if (!b) return;
+    var lejos = box.scrollHeight - box.scrollTop - box.clientHeight > 220;
+    if (!lejos) sm.nuevos = 0;
+    b.hidden = !lejos || st.vista !== 'chat';
+    $('cxAbajoN').textContent = sm.nuevos ? String(sm.nuevos) : '';
+  }
+  function marcarNuevos(box) {
+    if (!sm.leido || st.vista !== 'chat' || chatSearchQuery) return;
+    var l = mensajes();
+    for (var i = 0; i < l.length; i++) {
+      if (pcshChatMsgTimestamp(l[i].d) > sm.leido && !esMio(l[i].d)) {
+        var row = filaDe(l[i].id);
+        if (row) row.insertAdjacentHTML('beforebegin', '<div class="cx-nuevos"><span>Mensajes nuevos</span></div>');
+        return;
+      }
+    }
+  }
+
+  /* ---------- Adjuntos ---------- */
+  var ADJ_MAX = 8 * 1024 * 1024, ADJ_N = 6, ADJ_PARTE = 700000;
+  var adj = { cola: [], enviando: false, cache: {}, orden: [], visor: null, gal: false, galF: 'todo', galQ: '', rec: null, drag: 0, seq: 0, menu: false };
+  var EXT_BLOQ = /^(exe|msi|bat|cmd|com|scr|pif|vbs|vbe|js|jse|wsf|wsh|ps1|psm1|jar|apk|app|dmg|pkg|sh|dll|lnk|reg|hta|cpl|msc|html?|xhtml|svg|svgz|xml|iso)$/;
+  var TIPOS = {
+    img: { i: 'image', c: '#38bdf8', l: 'Imagen' }, pdf: { i: 'file-pdf', c: '#ef4444', l: 'PDF' },
+    doc: { i: 'file-word', c: '#3b82f6', l: 'Documento' }, xls: { i: 'file-excel', c: '#22c55e', l: 'Planilla' },
+    ppt: { i: 'file-powerpoint', c: '#f97316', l: 'Presentación' }, zip: { i: 'file-zipper', c: '#eab308', l: 'Comprimido' },
+    txt: { i: 'file-lines', c: '#94a3b8', l: 'Texto' }, aud: { i: 'file-audio', c: '#a78bfa', l: 'Audio' },
+    vid: { i: 'file-video', c: '#ec4899', l: 'Video' }, otro: { i: 'file', c: '#94a3b8', l: 'Archivo' }
+  };
+  var MIME = {
+    jpg: 'image/jpeg', jpeg: 'image/jpeg', png: 'image/png', gif: 'image/gif', webp: 'image/webp', bmp: 'image/bmp',
+    pdf: 'application/pdf', txt: 'text/plain', csv: 'text/csv', log: 'text/plain', md: 'text/plain', json: 'application/json',
+    mp3: 'audio/mpeg', wav: 'audio/wav', ogg: 'audio/ogg', oga: 'audio/ogg', m4a: 'audio/mp4', aac: 'audio/aac', opus: 'audio/ogg', weba: 'audio/webm',
+    mp4: 'video/mp4', webm: 'video/webm', mov: 'video/quicktime', m4v: 'video/mp4'
+  };
+  function extDe(n) { var m = String(n || '').toLowerCase().match(/\.([a-z0-9]{1,8})$/); return m ? m[1] : ''; }
+  function tipoDe(n, mime) {
+    var e = extDe(n), t = MIME[e] || '';
+    if (e === 'webm' && /^audio\//.test(mime || '')) return 'aud';
+    if (/^image\//.test(t)) return 'img';
+    if (e === 'pdf') return 'pdf';
+    if (/^audio\//.test(t)) return 'aud';
+    if (/^video\//.test(t)) return 'vid';
+    if (/^(doc|docx|odt|rtf|pages)$/.test(e)) return 'doc';
+    if (/^(xls|xlsx|xlsm|ods|numbers)$/.test(e)) return 'xls';
+    if (/^(ppt|pptx|odp|key)$/.test(e)) return 'ppt';
+    if (/^(zip|rar|7z|tar|gz)$/.test(e)) return 'zip';
+    if (/^(txt|csv|log|md|json)$/.test(e)) return 'txt';
+    return 'otro';
+  }
+  function mimeSeguro(a) {
+    var e = extDe(a.nombre);
+    if (e === 'webm' && /^audio\//.test(a.mime || '')) return 'audio/webm';
+    return MIME[e] || 'application/octet-stream';
+  }
+  function peso(b) {
+    b = Number(b) || 0;
+    if (b < 1024) return b + ' B';
+    if (b < 1048576) return Math.round(b / 1024) + ' KB';
+    return (b / 1048576).toFixed(1).replace('.', ',') + ' MB';
+  }
+  function limpiarNombre(n) {
+    n = String(n || 'archivo').replace(/[\\/:*?"<>|\u0000-\u001f]/g, '_').replace(/\s+/g, ' ').trim();
+    if (n.length > 120) { var e = extDe(n); n = n.slice(0, 110) + (e ? '.' + e : ''); }
+    return n || 'archivo';
+  }
+  function miniSegura(s) { return /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(String(s || '')) ? s : ''; }
+  function adjuntosDe(m) {
+    return m && Array.isArray(m.adjuntos) ? m.adjuntos.filter(function (a) { return a && /^[A-Za-z0-9_-]{6,60}$/.test(String(a.id || '')) && Number(a.partes) > 0 && Number(a.partes) <= 20; }) : [];
+  }
+  function nombresAdj(m) { return adjuntosDe(m).map(function (a) { return a.nombre; }).join(' '); }
+  function colAdj() { return app.db().collection('chat_archivos'); }
+  function uidAdj() { return Date.now().toString(36) + Math.random().toString(36).slice(2, 10); }
+
+  function leerB64(blob) {
+    return new Promise(function (ok, no) {
+      var fr = new FileReader();
+      fr.onload = function () { var s = String(fr.result); ok(s.slice(s.indexOf(',') + 1)); };
+      fr.onerror = function () { no(fr.error || new Error('lectura')); };
+      fr.readAsDataURL(blob);
+    });
+  }
+  function b64Blob(b64, mime) {
+    var bin = atob(b64), n = bin.length, u = new Uint8Array(n);
+    for (var i = 0; i < n; i++) u[i] = bin.charCodeAt(i);
+    return new Blob([u], { type: mime });
+  }
+  function cargarImg(blob) {
+    return new Promise(function (ok, no) {
+      var url = URL.createObjectURL(blob), im = new Image();
+      im.onload = function () { URL.revokeObjectURL(url); ok(im); };
+      im.onerror = function () { URL.revokeObjectURL(url); no(new Error('imagen')); };
+      im.src = url;
+    });
+  }
+  function lienzo(im, max, rot) {
+    var w = im.naturalWidth || im.width, h = im.naturalHeight || im.height;
+    var k = Math.min(1, max / Math.max(w, h));
+    var cw = Math.max(1, Math.round(w * k)), ch = Math.max(1, Math.round(h * k));
+    var c = document.createElement('canvas');
+    var lado = rot % 180 !== 0;
+    c.width = lado ? ch : cw; c.height = lado ? cw : ch;
+    var x = c.getContext('2d');
+    x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height);
+    x.translate(c.width / 2, c.height / 2);
+    x.rotate(rot * Math.PI / 180);
+    x.drawImage(im, -cw / 2, -ch / 2, cw, ch);
+    return c;
+  }
+  function aBlob(c, q) { return new Promise(function (ok) { c.toBlob(ok, 'image/jpeg', q); }); }
+
+  async function prepararImg(it) {
+    var im = it.img || (it.img = await cargarImg(it.orig));
+    var e = extDe(it.nombre);
+    if (it.original && !it.rot || e === 'gif') {
+      it.blob = it.orig;
+      it.w = im.naturalWidth; it.h = im.naturalHeight;
+    } else {
+      var c = lienzo(im, it.original ? 4000 : 1600, it.rot);
+      var b = await aBlob(c, it.original ? 0.92 : 0.82);
+      if (!it.rot && !it.original && b.size >= it.orig.size && it.orig.size <= ADJ_MAX) { it.blob = it.orig; it.w = im.naturalWidth; it.h = im.naturalHeight; }
+      else { it.blob = b; it.w = c.width; it.h = c.height; }
+    }
+    it.salida = it.blob === it.orig ? it.nombre : it.nombre.replace(/\.[^.]+$/, '') + '.jpg';
+    var mc = lienzo(im, 280, it.rot), q = 0.6, mini = mc.toDataURL('image/jpeg', q);
+    while (mini.length > 16000 && q > 0.3) { q -= 0.1; mini = mc.toDataURL('image/jpeg', q); }
+    it.mini = mini;
+  }
+
+  function sello() {
+    var d = new Date(), p = function (n) { return String(n).padStart(2, '0'); };
+    return d.getFullYear() + p(d.getMonth() + 1) + p(d.getDate()) + '-' + p(d.getHours()) + p(d.getMinutes()) + p(d.getSeconds());
+  }
+  function agregarArchivos(lista, origen) {
+    var files = Array.prototype.slice.call(lista || []);
+    if (!files.length) return;
+    if (adj.enviando) { showMsg('Espera a que termine el envío actual.', 'info'); return; }
+    if (st.vista !== 'chat') vista('chat');
+    cerrarVisor();
+    var errores = [];
+    files.forEach(function (f) {
+      if (adj.cola.length >= ADJ_N) { errores.push('Máximo ' + ADJ_N + ' archivos por mensaje.'); return; }
+      var nombre = limpiarNombre(f.name);
+      var e = extDe(nombre);
+      if (!e && f.type) {
+        var guess = Object.keys(MIME).filter(function (k) { return MIME[k] === f.type.split(';')[0]; })[0];
+        if (guess) { nombre += '.' + guess; e = guess; }
+      }
+      if (origen === 'pegar' && /^image\.\w+$/i.test(nombre)) nombre = 'Captura-' + sello() + '.' + e;
+      if (EXT_BLOQ.test(e)) { errores.push(nombre + ': este tipo de archivo no se permite por seguridad.'); return; }
+      if (!f.size) { errores.push(nombre + ': el archivo está vacío o es una carpeta.'); return; }
+      var tipo = tipoDe(nombre, f.type);
+      var comprimible = tipo === 'img' && e !== 'gif';
+      if (f.size > (comprimible ? 40 * 1024 * 1024 : ADJ_MAX)) { errores.push(nombre + ': pesa ' + peso(f.size) + ' y el máximo es ' + peso(ADJ_MAX) + '.'); return; }
+      if (adj.cola.some(function (x) { return x.orig.name === f.name && x.orig.size === f.size && x.orig.lastModified === f.lastModified && origen !== 'pegar'; })) { errores.push(nombre + ': ya está adjunto.'); return; }
+      var it = { k: ++adj.seq, orig: f, blob: f, nombre: nombre, salida: nombre, tipo: tipo, rot: 0, original: false, mini: '', listo: tipo !== 'img' };
+      adj.cola.push(it);
+      if (tipo === 'img') {
+        prepararImg(it).then(function () { it.listo = true; }, function () { it.tipo = 'otro'; it.blob = f; it.salida = nombre; it.listo = true; }).then(function () {
+          if (it.blob.size > ADJ_MAX) { quitarAdj(it.k); showMsg(nombre + ': supera el máximo de ' + peso(ADJ_MAX) + '.', 'error'); return; }
+          pintarCola();
+        });
+      }
+    });
+    if (errores.length) showMsg(errores.filter(function (x, i) { return errores.indexOf(x) === i; }).join(' '), 'error');
+    pintarCola();
+    enfocar();
+  }
+  function quitarAdj(k) {
+    adj.cola = adj.cola.filter(function (x) { return x.k !== k; });
+    pintarCola();
+  }
+  function itemCola(k) { return adj.cola.filter(function (x) { return x.k === Number(k); })[0]; }
+  function pintarCola() {
+    var el = $('cxCola');
+    if (!el) return;
+    var n = adj.cola.length;
+    el.hidden = !n;
+    var inp = $('chatInput');
+    if (n && !chatReplyTarget && !chatCitaNovedadTarget) inp.placeholder = 'Agrega un comentario (opcional)…';
+    else if (!n && inp.placeholder === 'Agrega un comentario (opcional)…') inp.placeholder = 'Escribe un mensaje…';
+    if (!n) { el.innerHTML = ''; pintarSugerencias(); return; }
+    var total = adj.cola.reduce(function (s, x) { return s + x.blob.size; }, 0);
+    el.innerHTML = '<div class="cx-cola-top"><span>' + fa('paperclip') + ' ' + pl(n, 'archivo adjunto', 'archivos adjuntos') + ' · ' + peso(total) + '</span>' +
+      (adj.enviando ? '<span id="cxProg">' + (adj.prog || 0) + ' %</span>' : '<button type="button" class="cx-x" data-ad="limpiar" title="Quitar todos" aria-label="Quitar todos los adjuntos">' + fa('xmark') + '</button>') + '</div>' +
+      (adj.enviando ? '<div class="cx-prog"><span id="cxProgBar" style="width:' + (adj.prog || 0) + '%"></span></div>' : '') +
+      '<div class="cx-cola-l">' + adj.cola.map(function (x) {
+        var T = TIPOS[x.tipo];
+        var img = x.tipo === 'img' && x.mini;
+        return '<div class="cx-cola-i" style="--cx-c:' + T.c + '">' +
+          '<button type="button" class="cx-cola-v" data-ad="previa" data-k="' + x.k + '" title="Vista previa de ' + esc(x.salida) + '">' + (img ? '<img src="' + x.mini + '" alt="">' : fa(x.listo ? T.i : 'spinner fa-spin')) + '</button>' +
+          '<div class="cx-cola-t"><input type="text" class="cx-cola-n" data-k="' + x.k + '" value="' + esc(x.salida) + '" maxlength="120" aria-label="Nombre del archivo"' + (adj.enviando ? ' disabled' : '') + '><small>' + T.l + ' · ' + peso(x.blob.size) + (x.blob !== x.orig && !x.original ? ' · optimizada' : '') + '</small></div>' +
+          (adj.enviando ? '' : '<div class="cx-cola-a">' +
+            (x.tipo === 'img' && extDe(x.nombre) !== 'gif' && x.listo ? '<button type="button" class="cx-x" data-ad="rotar" data-k="' + x.k + '" title="Girar" aria-label="Girar imagen">' + fa('rotate-right') + '</button>' +
+              (x.orig.size <= ADJ_MAX ? '<button type="button" class="cx-x' + (x.original ? ' is-on' : '') + '" data-ad="calidad" data-k="' + x.k + '" title="' + (x.original ? 'Usar versión optimizada' : 'Enviar en calidad original') + '" aria-pressed="' + x.original + '">HD</button>' : '') : '') +
+            '<button type="button" class="cx-x" data-ad="quitar" data-k="' + x.k + '" title="Quitar" aria-label="Quitar ' + esc(x.salida) + '">' + fa('xmark') + '</button></div>') +
+          '</div>';
+      }).join('') + '</div>';
+    pintarSugerencias();
+  }
+  function renombrar(k, v) {
+    var x = itemCola(k);
+    if (!x) return;
+    var e = extDe(x.nombre);
+    var base = limpiarNombre(v).replace(/\.[A-Za-z0-9]{1,8}$/, '');
+    x.nombre = e ? base + '.' + e : base;
+    x.salida = x.blob === x.orig ? x.nombre : base + '.jpg';
+  }
+
+  function resumenAdj(l) {
+    if (l.length === 1) return TIPOS[tipoDe(l[0].nombre, l[0].mime)].l + ': ' + l[0].nombre;
+    var imgs = l.every(function (a) { return tipoDe(a.nombre, a.mime) === 'img'; });
+    return l.length + (imgs ? ' imágenes' : ' archivos adjuntos');
+  }
+  function progreso(p) {
+    adj.prog = Math.round(p);
+    var a = $('cxProg'), b = $('cxProgBar');
+    if (a) a.textContent = adj.prog + ' %';
+    if (b) b.style.width = adj.prog + '%';
+  }
+  async function subirAdj(x, avance) {
+    var b64 = await leerB64(x.blob);
+    var partes = Math.max(1, Math.ceil(b64.length / ADJ_PARTE));
+    var id = uidAdj();
+    var col = colAdj();
+    var hechas = [];
+    try {
+      for (var i = 0; i < partes; i += 3) {
+        var lote = [];
+        for (var j = i; j < Math.min(partes, i + 3); j++) {
+          (function (j) {
+            hechas.push(j);
+            lote.push(col.doc(id + '_' + j).set({ f: id, i: j, d: b64.slice(j * ADJ_PARTE, (j + 1) * ADJ_PARTE), at: Date.now() }).then(function () { avance(Math.min(ADJ_PARTE, b64.length - j * ADJ_PARTE)); }));
+          })(j);
+        }
+        await Promise.all(lote);
+      }
+    } catch (e) {
+      hechas.forEach(function (j) { col.doc(id + '_' + j).delete().catch(function () {}); });
+      throw e;
+    }
+    var mime = String(x.blob.type || x.orig.type || '').split(';')[0].slice(0, 100);
+    var meta = { id: id, nombre: x.salida, mime: mime, tam: x.blob.size, partes: partes };
+    if (x.tipo === 'img' && x.mini) { meta.mini = x.mini; meta.w = x.w || 0; meta.h = x.h || 0; }
+    if (x.dur) meta.dur = x.dur;
+    guardarCache(id, new Blob([x.blob], { type: mimeSeguro(meta) }));
+    return meta;
+  }
+  function borrarAdj(m) {
+    var l = adjuntosDe(m);
+    if (!l.length || !chatCollection) return Promise.resolve();
+    var col = colAdj(), ops = [];
+    l.forEach(function (a) { for (var i = 0; i < Number(a.partes); i++) ops.push(col.doc(a.id + '_' + i).delete().catch(function () {})); });
+    return Promise.all(ops);
+  }
+  function guardarCache(id, blob) {
+    if (adj.cache[id]) return adj.cache[id];
+    var c = adj.cache[id] = { blob: blob, url: URL.createObjectURL(blob) };
+    adj.orden.push(id);
+    while (adj.orden.length > 24) {
+      var old = adj.orden.shift();
+      if ((adj.visor && adj.visor.a.id === old) || adj.audio === old) { adj.orden.push(old); break; }
+      URL.revokeObjectURL(adj.cache[old].url);
+      delete adj.cache[old];
+    }
+    return c;
+  }
+  function bajarAdj(a) {
+    if (adj.cache[a.id]) return Promise.resolve(adj.cache[a.id]);
+    adj.pend = adj.pend || {};
+    if (adj.pend[a.id]) return adj.pend[a.id];
+    var col = colAdj(), ps = [];
+    for (var i = 0; i < Number(a.partes); i++) ps.push(col.doc(a.id + '_' + i).get());
+    adj.pend[a.id] = Promise.all(ps).then(function (docs) {
+      var b64 = docs.map(function (d) {
+        if (!d.exists) throw new Error('falta');
+        return String((d.data() || {}).d || '');
+      }).join('');
+      return guardarCache(a.id, b64Blob(b64, mimeSeguro(a)));
+    }).finally(function () { delete adj.pend[a.id]; });
+    return adj.pend[a.id];
+  }
+
+  function enviarConAdj() {
+    if (adj.enviando) return true;
+    if (!adj.cola.length) return false;
+    if (adj.cola.some(function (x) { return !x.listo; })) { showMsg('Preparando la imagen, intenta de nuevo en un momento.', 'info'); return true; }
+    if (!chatCollection) { showMsg('El chat aún no está conectado. Espera un momento e intenta de nuevo.', 'error'); return true; }
+    if (typeof pcshChatClearMyTyping === 'function') pcshChatClearMyTyping();
+    var inp = $('chatInput');
+    var t = inp.value.trim();
+    var cit = pcshChatCitaNovedadPayloadFromTarget();
+    var cola = adj.cola.slice();
+    var payload = Object.assign({ autor: pcshChatAutorActual() }, app.identidad ? app.identidad() : {}, { texto: t, fecha: fechaActual(), hora: horaActual(), timestamp: Date.now() });
+    if (chatReplyTarget) payload.replyTo = { id: chatReplyTarget.id, autor: chatReplyTarget.autor, texto: (chatReplyTarget.texto || '').slice(0, 200) };
+    if (cit) payload.citaNovedad = cit;
+    completarEnvio(payload);
+    adj.enviando = true; adj.prog = 0;
+    pintarCola();
+    var total = cola.reduce(function (s, x) { return s + Math.ceil(x.blob.size / 3) * 4; }, 0), hecho = 0;
+    var subidos = [];
+    (async function () {
+      for (var i = 0; i < cola.length; i++) subidos.push(await subirAdj(cola[i], function (n) { hecho += n; progreso(Math.min(95, hecho / total * 95)); }));
+      payload.adjuntos = subidos;
+      if (!payload.texto) { payload.texto = resumenAdj(subidos); payload.soloAdjunto = true; }
+      payload.timestamp = Date.now(); payload.fecha = fechaActual(); payload.hora = horaActual();
+      st.forzarFondo = true;
+      await chatCollection.add(payload);
+    })().then(function () {
+      adj.enviando = false;
+      adj.cola = [];
+      if (inp.value.trim() === t) {
+        inp.value = ''; inp.style.height = 'auto';
+        try { localStorage.removeItem(PCSH_CHAT_DRAFT_LS); } catch (e) {}
+      }
+      pcshChatClearReplyUi();
+      pcshChatClearCitaNovedadUi();
+      trasEnviar();
+      pintarCola();
+    }, function (e) {
+      console.warn('[chat] adjuntos', e);
+      borrarAdj({ adjuntos: subidos });
+      adj.enviando = false;
+      pintarCola();
+      showMsg(e && e.code === 'permission-denied' ? 'No hay permiso para guardar archivos en el chat. Avise a Administración.' : 'No se pudo enviar el archivo. Revise la conexión e intente de nuevo.', 'error');
+    });
+    return true;
+  }
+
+  function adjHtml(id, l) {
+    var imgs = [], otros = [];
+    l.forEach(function (a, i) { (tipoDe(a.nombre, a.mime) === 'img' && miniSegura(a.mini) ? imgs : otros).push(i); });
+    var h = '<div class="cx-adjs">';
+    if (imgs.length) {
+      h += '<div class="cx-gal n' + Math.min(imgs.length, 4) + '">' + imgs.map(function (i) {
+        var a = l[i];
+        var c = adj.cache[a.id];
+        var ratio = imgs.length === 1 && a.w && a.h ? ' style="aspect-ratio:' + Math.max(0.6, Math.min(2.2, a.w / a.h)).toFixed(3) + '"' : '';
+        return '<button type="button" class="cx-gal-i" data-ad="ver" data-id="' + esc(id) + '" data-i="' + i + '" title="' + esc(a.nombre) + '" aria-label="Ver imagen ' + esc(a.nombre) + '"' + ratio + '><img src="' + (c ? c.url : miniSegura(a.mini)) + '" alt="' + esc(a.nombre) + '" loading="lazy"></button>';
+      }).join('') + '</div>';
+    }
+    otros.forEach(function (i) {
+      var a = l[i], k = tipoDe(a.nombre, a.mime), T = TIPOS[k];
+      var c = adj.cache[a.id];
+      h += '<div class="cx-file" style="--cx-c:' + T.c + '"><button type="button" class="cx-file-m" data-ad="ver" data-id="' + esc(id) + '" data-i="' + i + '" title="Abrir ' + esc(a.nombre) + '">' +
+        '<span class="cx-file-ic">' + fa(k === 'aud' ? 'microphone' : T.i) + '</span><span class="cx-file-t"><b>' + esc(a.nombre) + '</b><small>' + T.l + ' · ' + peso(a.tam) + (a.dur ? ' · ' + durTxt(a.dur) : '') + '</small></span></button>' +
+        '<button type="button" class="cx-x" data-ad="bajar" data-id="' + esc(id) + '" data-i="' + i + '" title="Descargar" aria-label="Descargar ' + esc(a.nombre) + '">' + fa('download') + '</button></div>';
+      if (k === 'aud' && c && adj.audio === a.id) h += '<div class="cx-audio-slot"></div>';
+    });
+    return h + '</div>';
+  }
+  function durTxt(s) { s = Math.round(s); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); }
+  function decorarAdj(entry, bubble) {
+    var m = entry.d, l = adjuntosDe(m);
+    if (!l.length) return;
+    var body = bubble.querySelector('.chat-msg-body');
+    bubble.classList.add('cx-b-wide');
+    body.insertAdjacentHTML('beforebegin', adjHtml(entry.id, l));
+    if (m.soloAdjunto && sm.editar !== entry.id) body.hidden = true;
+    var slot = bubble.querySelector('.cx-audio-slot');
+    if (slot && adj.audioEl) slot.appendChild(adj.audioEl);
+  }
+  function adjRef(b) {
+    var r = msgPorId(b.getAttribute('data-id'));
+    var a = r && adjuntosDe(r.d)[Number(b.getAttribute('data-i'))];
+    return a ? { r: r, a: a } : null;
+  }
+  function descargar(a) {
+    return bajarAdj(a).then(function (c) {
+      var url = URL.createObjectURL(new Blob([c.blob], { type: 'application/octet-stream' }));
+      var l = document.createElement('a');
+      l.href = url; l.download = limpiarNombre(a.nombre);
+      document.body.appendChild(l); l.click(); l.remove();
+      setTimeout(function () { URL.revokeObjectURL(url); }, 4000);
+    }).catch(function (e) { console.warn('[chat] descarga', e); avisoAdj('No se pudo descargar el archivo.', 'error'); });
+  }
+  function avisoAdj(t, tipo) {
+    var c = $('cxCapa');
+    if (!c) return showMsg(t, tipo);
+    var v = c.querySelector('.cx-visor');
+    var old = v.querySelector('.cx-vtoast');
+    if (old) old.remove();
+    var el = document.createElement('div');
+    el.className = 'cx-vtoast' + (tipo === 'error' ? ' is-err' : '');
+    el.setAttribute('role', 'status');
+    el.textContent = t;
+    v.appendChild(el);
+    setTimeout(function () { el.remove(); }, 2600);
+  }
+  function copiarImg(a) {
+    if (!navigator.clipboard || !window.ClipboardItem) { avisoAdj('Este navegador no permite copiar imágenes.', 'error'); return; }
+    var png = bajarAdj(a).then(function (c) { return cargarImg(c.blob); }).then(function (im) {
+      return new Promise(function (ok) { lienzo(im, 4000, 0).toBlob(ok, 'image/png'); });
+    });
+    navigator.clipboard.write([new ClipboardItem({ 'image/png': png })]).then(function () { avisoAdj('Imagen copiada.', 'success'); }, function () { avisoAdj('No se pudo copiar la imagen.', 'error'); });
+  }
+
+  /* Visor */
+  function todosAdj() {
+    var out = [];
+    mensajes().forEach(function (r) { adjuntosDe(r.d).forEach(function (a, i) { out.push({ r: r, a: a, i: i }); }); });
+    return out;
+  }
+  function capa() {
+    var c = $('cxCapa');
+    if (!c) {
+      c = document.createElement('div');
+      c.id = 'cxCapa'; c.className = 'cx-capa';
+      c.setAttribute('role', 'dialog'); c.setAttribute('aria-modal', 'true');
+      c.addEventListener('click', function (e) {
+        var b = e.target.closest('[data-ad]');
+        if (b) { e.stopPropagation(); accionAd(b); }
+        else if (e.target === c) cerrarVisor();
+      });
+      $('chatDock').appendChild(c);
+      $('chatDock').classList.add('cx-capa-on');
+      if (typeof c.showPopover === 'function') {
+        c.setAttribute('popover', 'manual');
+        try { c.showPopover(); } catch (e) { c.removeAttribute('popover'); }
+      }
+    }
+    return c;
+  }
+  function cerrarVisor() {
+    if (adj.visor && adj.visor.local) URL.revokeObjectURL(adj.visor.local);
+    adj.visor = null; adj.gal = false;
+    var c = $('cxCapa');
+    if (c) c.remove();
+    $('chatDock').classList.remove('cx-capa-on');
+  }
+  function abrirVisor(a, r, local) {
+    var k = tipoDe(a.nombre, a.mime);
+    if (k === 'aud' && r) {
+      cerrarVisor();
+      if (st.vista !== 'chat') vista('chat');
+      bajarAdj(a).then(function (c) {
+        if (adj.audio !== a.id || !adj.audioEl) {
+          if (adj.audioEl) adj.audioEl.pause();
+          adj.audio = a.id;
+          adj.audioEl = document.createElement('audio');
+          adj.audioEl.className = 'cx-audio';
+          adj.audioEl.controls = true;
+          adj.audioEl.src = c.url;
+        }
+        redibujarEn(r.id);
+        var pr = adj.audioEl.play();
+        if (pr && pr.catch) pr.catch(function () {});
+      }, function () { showMsg('No se pudo cargar el audio.', 'error'); });
+      return;
+    }
+    if (adj.visor && adj.visor.local) URL.revokeObjectURL(adj.visor.local);
+    var v = adj.visor = { a: a, r: r, k: k, z: 1, rot: 0, local: local || '' };
+    var lista = r && k === 'img' ? todosAdj().filter(function (x) { return tipoDe(x.a.nombre, x.a.mime) === 'img'; }) : [];
+    v.lista = lista;
+    v.ix = lista.findIndex(function (x) { return x.a.id === a.id; });
+    var c = capa();
+    c.setAttribute('aria-label', a.nombre);
+    var bt = function (ac, ic, t) { return '<button type="button" class="cx-vbtn" data-ad="' + ac + '" title="' + t + '" aria-label="' + t + '">' + fa(ic) + '</button>'; };
+    c.innerHTML = '<div class="cx-visor"><div class="cx-vtop"><div class="cx-vt"><b>' + esc(a.nombre) + '</b><small>' + esc([r ? autorDe(r.d) : 'Vista previa', r ? cuando(pcshChatMsgTimestamp(r.d)) : '', peso(a.tam)].filter(Boolean).join(' · ')) + '</small></div>' +
+      (k === 'img' ? bt('zmenos', 'magnifying-glass-minus', 'Alejar') + bt('zmas', 'magnifying-glass-plus', 'Acercar') + bt('vrot', 'rotate-right', 'Girar') + (r ? bt('vcopiar', 'copy', 'Copiar imagen') : '') : '') +
+      (r ? bt('vbajar', 'download', 'Descargar') + bt('vir', 'comment', 'Ir al mensaje') + bt('vreenviar', 'share', 'Reenviar') : '') + bt('cerrar', 'xmark', 'Cerrar') + '</div>' +
+      '<div class="cx-vbody" id="cxVBody">' + (k === 'img' && miniSegura(a.mini) ? '<img class="cx-vimg" src="' + miniSegura(a.mini) + '" alt="">' : '<p class="cx-vcargando">' + fa('spinner fa-spin') + ' Cargando…</p>') + '</div>' +
+      (lista.length > 1 ? '<button type="button" class="cx-vnav prev" data-ad="vprev" aria-label="Anterior">' + fa('chevron-left') + '</button><button type="button" class="cx-vnav next" data-ad="vnext" aria-label="Siguiente">' + fa('chevron-right') + '</button><span class="cx-vcount">' + (v.ix + 1) + ' / ' + lista.length + '</span>' : '') + '</div>';
+    c.querySelector('[data-ad="cerrar"]').focus();
+    var p = local ? Promise.resolve({ url: local, blob: adj.localBlob }) : bajarAdj(a);
+    p.then(function (d) {
+      if (adj.visor !== v) return;
+      var body = $('cxVBody');
+      var T = TIPOS[k];
+      if (k === 'img') body.innerHTML = '<img class="cx-vimg" id="cxVImg" src="' + d.url + '" alt="' + esc(a.nombre) + '">';
+      else if (k === 'pdf') body.innerHTML = '<iframe class="cx-vpdf" src="' + d.url + '" title="' + esc(a.nombre) + '"></iframe>';
+      else if (k === 'vid') body.innerHTML = '<video class="cx-vvid" controls autoplay playsinline src="' + d.url + '"></video>';
+      else if (k === 'aud') body.innerHTML = '<audio controls autoplay src="' + d.url + '"></audio>';
+      else if (k === 'txt') {
+        d.blob.slice(0, 200000).text().then(function (t) {
+          if (adj.visor !== v) return;
+          if (extDe(a.nombre) === 'csv') {
+            var sep = (t.split('\n')[0].split(';').length > t.split('\n')[0].split(',').length) ? ';' : ',';
+            body.innerHTML = '<div class="cx-vtxt"><table>' + t.split(/\r?\n/).slice(0, 300).filter(Boolean).map(function (ln, i) {
+              var tg = i ? 'td' : 'th';
+              return '<tr>' + ln.split(sep).slice(0, 30).map(function (x) { return '<' + tg + '>' + esc(x.replace(/^"|"$/g, '')) + '</' + tg + '>'; }).join('') + '</tr>';
+            }).join('') + '</table></div>';
+          } else body.innerHTML = '<pre class="cx-vtxt">' + esc(t) + '</pre>';
+        });
+      } else body.innerHTML = '<div class="cx-vnada" style="--cx-c:' + T.c + '">' + fa(T.i) + '<p>' + esc(a.nombre) + '</p><small>Este tipo de archivo no tiene vista previa.</small>' + (r ? '<button type="button" class="cx-btn is-primary" data-ad="vbajar">' + fa('download') + ' Descargar</button>' : '') + '</div>';
+    }, function (e) {
+      console.warn('[chat] visor', e);
+      if (adj.visor === v) $('cxVBody').innerHTML = '<p class="cx-vcargando">No se pudo cargar el archivo. Puede que ya no esté disponible.</p>';
+    });
+  }
+  function transformar() {
+    var im = $('cxVImg'), v = adj.visor;
+    if (im && v) im.style.transform = 'scale(' + v.z + ') rotate(' + v.rot + 'deg)';
+  }
+  function moverVisor(d) {
+    var v = adj.visor;
+    if (!v || v.lista.length < 2) return;
+    var n = v.lista[(v.ix + d + v.lista.length) % v.lista.length];
+    abrirVisor(n.a, n.r);
+  }
+
+  /* Galería de archivos compartidos */
+  function abrirGaleria() {
+    cerrarVisor();
+    adj.gal = true;
+    var c = capa();
+    c.setAttribute('aria-label', 'Archivos compartidos');
+    c.innerHTML = '<div class="cx-visor cx-galeria"><div class="cx-vtop"><div class="cx-vt"><b>Archivos compartidos</b><small>Imágenes y documentos enviados en este chat</small></div><button type="button" class="cx-vbtn" data-ad="cerrar" title="Cerrar" aria-label="Cerrar">' + fa('xmark') + '</button></div>' +
+      '<div class="cx-filtros"><input type="search" class="cx-search" id="cxGalQ" placeholder="Buscar archivo…" aria-label="Buscar archivo" value="' + esc(adj.galQ) + '"><div class="cx-chips" id="cxGalChips"></div></div><div class="cx-body" id="cxGalBody"></div></div>';
+    $('cxGalQ').addEventListener('input', function () { adj.galQ = this.value; pintarGaleria(); });
+    pintarGaleria();
+    $('cxGalQ').focus();
+  }
+  function pintarGaleria() {
+    var fs = [['todo', 'Todo'], ['img', 'Imágenes'], ['docs', 'Documentos'], ['media', 'Audio y video']];
+    $('cxGalChips').innerHTML = fs.map(function (f) { return '<button type="button" class="cx-chip" data-ad="galf" data-v="' + f[0] + '" aria-pressed="' + (adj.galF === f[0]) + '">' + f[1] + '</button>'; }).join('');
+    var q = norm(adj.galQ).trim();
+    var l = todosAdj().reverse().filter(function (x) {
+      var k = tipoDe(x.a.nombre, x.a.mime);
+      if (adj.galF === 'img' && k !== 'img') return false;
+      if (adj.galF === 'media' && k !== 'aud' && k !== 'vid') return false;
+      if (adj.galF === 'docs' && (k === 'img' || k === 'aud' || k === 'vid')) return false;
+      return !q || norm(x.a.nombre + ' ' + autorDe(x.r.d) + ' ' + (x.r.d.texto || '')).indexOf(q) >= 0;
+    });
+    if (!l.length) { $('cxGalBody').innerHTML = '<p class="cx-vacio">' + (todosAdj().length ? 'Ningún archivo coincide.' : 'Todavía no se han compartido archivos. Usa el botón +, pega una captura o arrastra un archivo al chat.') + '</p>'; return; }
+    $('cxGalBody').innerHTML = '<div class="cx-ggrid">' + l.map(function (x) {
+      var k = tipoDe(x.a.nombre, x.a.mime), T = TIPOS[k], mini = k === 'img' && miniSegura(x.a.mini);
+      return '<button type="button" class="cx-gcard" style="--cx-c:' + T.c + '" data-ad="gver" data-id="' + esc(x.r.id) + '" data-i="' + x.i + '" title="' + esc(x.a.nombre) + '"><span class="cx-gimg">' + (mini ? '<img src="' + mini + '" alt="" loading="lazy">' : fa(T.i)) + '</span><b>' + esc(x.a.nombre) + '</b><small>' + esc(autorDe(x.r.d)) + ' · ' + esc(cuando(pcshChatMsgTimestamp(x.r.d))) + '</small></button>';
+    }).join('') + '</div>';
+  }
+
+  /* Nota de voz */
+  function grabar() {
+    if (adj.rec) return detenerGrabacion();
+    if (!navigator.mediaDevices || !window.MediaRecorder) { showMsg('Este navegador no permite grabar audio.', 'error'); return; }
+    navigator.mediaDevices.getUserMedia({ audio: true }).then(function (stream) {
+      var tipos = ['audio/webm;codecs=opus', 'audio/webm', 'audio/mp4', 'audio/ogg'];
+      var mt = tipos.filter(function (t) { return MediaRecorder.isTypeSupported && MediaRecorder.isTypeSupported(t); })[0] || '';
+      var mr = new MediaRecorder(stream, mt ? { mimeType: mt, audioBitsPerSecond: 32000 } : undefined);
+      var trozos = [];
+      var rec = adj.rec = { mr: mr, stream: stream, t0: Date.now(), cancelar: false };
+      mr.ondataavailable = function (e) { if (e.data && e.data.size) trozos.push(e.data); };
+      mr.onstop = function () {
+        stream.getTracks().forEach(function (t) { t.stop(); });
+        clearInterval(rec.iv);
+        adj.rec = null;
+        $('cxRec').hidden = true;
+        if (rec.cancelar) return;
+        var tipo = (mr.mimeType || mt || 'audio/webm').split(';')[0];
+        var ext = /mp4/.test(tipo) ? 'm4a' : /ogg/.test(tipo) ? 'ogg' : 'weba';
+        var f = new File(trozos, 'Nota de voz-' + sello() + '.' + ext, { type: tipo });
+        var antes = adj.cola.length;
+        agregarArchivos([f], 'voz');
+        if (adj.cola.length > antes) { adj.cola[adj.cola.length - 1].dur = Math.max(1, Math.round((Date.now() - rec.t0) / 1000)); pintarCola(); }
+      };
+      mr.start(500);
+      var el = $('cxRec');
+      el.hidden = false;
+      el.innerHTML = '<span class="cx-rec-dot"></span><span id="cxRecT">0:00</span><span class="cx-rec-l">Grabando nota de voz</span><button type="button" class="cx-btn" data-ad="rec-no">Cancelar</button><button type="button" class="cx-btn is-primary" data-ad="rec-ok">' + fa('stop') + ' Listo</button>';
+      rec.iv = setInterval(function () {
+        var s = (Date.now() - rec.t0) / 1000;
+        var t = $('cxRecT'); if (t) t.textContent = durTxt(s);
+        if (s >= 180) detenerGrabacion();
+      }, 500);
+    }).catch(function () { showMsg('No se pudo acceder al micrófono. Revisa los permisos del navegador.', 'error'); });
+  }
+  function detenerGrabacion(cancelar) {
+    if (!adj.rec) return;
+    adj.rec.cancelar = !!cancelar;
+    if (adj.rec.mr.state !== 'inactive') adj.rec.mr.stop();
+  }
+
+  function menuAdj(on) {
+    adj.menu = !!on;
+    $('cxAdjMenu').hidden = !adj.menu;
+    $('cxAdjBtn').setAttribute('aria-expanded', adj.menu ? 'true' : 'false');
+    if (adj.menu) $('cxAdjMenu').querySelector('button').focus();
+  }
+  function accionAd(b) {
+    var ac = b.getAttribute('data-ad'), k = b.getAttribute('data-k'), x, ref, v = adj.visor;
+    switch (ac) {
+      case 'menu': return menuAdj(!adj.menu);
+      case 'archivo': menuAdj(false); return $('cxFile').click();
+      case 'foto': menuAdj(false); return $('cxFoto').click();
+      case 'voz': menuAdj(false); return grabar();
+      case 'galeria': menuAdj(false); return abrirGaleria();
+      case 'citar': menuAdj(false); return vista('novedades');
+      case 'rapidas': menuAdj(false); return rapidas(true);
+      case 'rapidas-no': rapidas(false); return enfocar();
+      case 'rec-ok': return detenerGrabacion(false);
+      case 'rec-no': return detenerGrabacion(true);
+      case 'quitar': return quitarAdj(Number(k));
+      case 'limpiar': adj.cola = []; return pintarCola();
+      case 'rotar':
+      case 'calidad':
+        x = itemCola(k);
+        if (!x) return;
+        if (ac === 'rotar') x.rot = (x.rot + 90) % 360; else x.original = !x.original;
+        x.listo = false;
+        prepararImg(x).then(function () { x.listo = true; pintarCola(); }, function () { x.listo = true; pintarCola(); });
+        return;
+      case 'previa':
+        x = itemCola(k);
+        if (!x || !x.listo) return;
+        var meta = { id: 'local' + x.k, nombre: x.salida, mime: String(x.blob.type || ''), tam: x.blob.size, mini: x.mini };
+        adj.localBlob = new Blob([x.blob], { type: mimeSeguro(meta) });
+        return abrirVisor(meta, null, URL.createObjectURL(adj.localBlob));
+      case 'ver':
+      case 'gver':
+        ref = adjRef(b);
+        if (ref) { adj.gal = false; abrirVisor(ref.a, ref.r); }
+        return;
+      case 'bajar': ref = adjRef(b); if (ref) descargar(ref.a); return;
+      case 'galf': adj.galF = b.getAttribute('data-v'); return pintarGaleria();
+      case 'cerrar': return cerrarVisor();
+      case 'zmas': v.z = Math.min(5, v.z + 0.5); return transformar();
+      case 'zmenos': v.z = Math.max(0.5, v.z - 0.5); return transformar();
+      case 'vrot': v.rot = (v.rot + 90) % 360; return transformar();
+      case 'vprev': return moverVisor(-1);
+      case 'vnext': return moverVisor(1);
+      case 'vbajar': return descargar(v.a);
+      case 'vcopiar': return copiarImg(v.a);
+      case 'vir': cerrarVisor(); return irAMensaje(v.r.id);
+      case 'vreenviar':
+        bajarAdj(v.a).then(function (c) {
+          cerrarVisor();
+          vista('chat');
+          agregarArchivos([new File([c.blob], v.a.nombre, { type: v.a.mime || c.blob.type })], 'reenvio');
+        }, function () { avisoAdj('No se pudo cargar el archivo.', 'error'); });
+        return;
+    }
+  }
+
+  function archivosDe(dt) {
+    if (!dt) return [];
+    var out = Array.prototype.slice.call(dt.files || []);
+    if (!out.length && dt.items) {
+      Array.prototype.forEach.call(dt.items, function (it) { if (it.kind === 'file') { var f = it.getAsFile(); if (f) out.push(f); } });
+    }
+    return out;
+  }
+  function traeArchivos(e) { return !!(e.dataTransfer && Array.prototype.indexOf.call(e.dataTransfer.types || [], 'Files') >= 0); }
+
+  function montarAdj(panel, tools) {
+    var form = $('chatForm'), wrap = form.querySelector('.chat-input-wrap');
+    wrap.classList.add('cx-con-adj');
+    wrap.insertAdjacentHTML('afterbegin', '<button type="button" class="cx-clip" id="cxAdjBtn" data-ad="menu" title="Adjuntar y más opciones" aria-label="Adjuntar y más opciones" aria-haspopup="menu" aria-expanded="false">' + fa('plus') + '</button>');
+    var movil = window.matchMedia && window.matchMedia('(pointer: coarse)').matches;
+    var op = function (a, i, t, d) { return '<button type="button" role="menuitem" data-ad="' + a + '">' + fa(i) + '<span><b>' + t + '</b><small>' + d + '</small></span></button>'; };
+    form.insertAdjacentHTML('beforeend', '<div class="cx-adjmenu" id="cxAdjMenu" role="menu" hidden>' +
+      op('archivo', 'paperclip', 'Adjuntar imágenes o archivos', 'Fotos, PDF, documentos y más') +
+      (movil ? op('foto', 'camera', 'Tomar foto', 'Usa la cámara del dispositivo') : '') +
+      op('voz', 'microphone', 'Nota de voz', 'Graba un audio') +
+      '<hr>' +
+      op('citar', 'book', 'Citar una novedad', 'Elige una novedad del libro') +
+      op('rapidas', 'bolt', 'Respuestas rápidas', 'Frases listas para usar') +
+      '<hr>' +
+      op('galeria', 'images', 'Archivos compartidos', 'Todo lo enviado en el chat') +
+      '<p>También puedes pegar con ' + (/Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent) ? '⌘V' : 'Ctrl+V') + ' o arrastrar archivos aquí.</p></div>' +
+      '<input type="file" id="cxFile" multiple hidden><input type="file" id="cxFoto" accept="image/*" capture="environment" hidden>');
+    ['cxFile', 'cxFoto'].forEach(function (id) {
+      $(id).addEventListener('change', function () { agregarArchivos(this.files, 'boton'); this.value = ''; });
+    });
+    tools.insertAdjacentHTML('afterbegin', '<div class="cx-rec" id="cxRec" hidden></div><div class="cx-cola" id="cxCola" hidden></div>');
+    $('cxCola').addEventListener('input', function (e) { if (e.target.classList.contains('cx-cola-n')) renombrar(e.target.getAttribute('data-k'), e.target.value); });
+    $('cxCola').addEventListener('change', function (e) { if (e.target.classList.contains('cx-cola-n')) { var x = itemCola(e.target.getAttribute('data-k')); if (x) e.target.value = x.salida; } });
+    $('cxCola').addEventListener('keydown', function (e) { if (e.key === 'Enter' && e.target.classList.contains('cx-cola-n')) { e.preventDefault(); enfocar(); } });
+    panel.insertAdjacentHTML('beforeend', '<div class="cx-drop" id="cxDrop" hidden><div>' + fa('cloud-arrow-up') + '<b>Suelta aquí para adjuntar</b><small>Imágenes, PDF, documentos y más · hasta ' + peso(ADJ_MAX) + ' por archivo</small></div></div>');
+    var drop = $('cxDrop');
+    panel.addEventListener('dragenter', function (e) { if (!traeArchivos(e)) return; e.preventDefault(); adj.drag++; drop.hidden = false; });
+    panel.addEventListener('dragover', function (e) { if (!traeArchivos(e)) return; e.preventDefault(); e.dataTransfer.dropEffect = 'copy'; drop.hidden = false; });
+    panel.addEventListener('dragleave', function (e) { if (!traeArchivos(e)) return; adj.drag = Math.max(0, adj.drag - 1); if (!adj.drag || !panel.contains(e.relatedTarget)) { adj.drag = 0; drop.hidden = true; } });
+    panel.addEventListener('drop', function (e) {
+      if (!traeArchivos(e)) return;
+      e.preventDefault(); e.stopPropagation();
+      adj.drag = 0; drop.hidden = true;
+      agregarArchivos(archivosDe(e.dataTransfer), 'soltar');
+    });
+    document.addEventListener('paste', function (e) {
+      if (!chatVisible) return;
+      var t = e.target;
+      var dentro = t && t.nodeType === 1 && $('chatDock').contains(t);
+      if (!dentro && t !== document.body && t !== document.documentElement) return;
+      if (dentro && /^(cxArtInput|cxBuscar|chatSearchInput|cxEdit|cxGalQ)$/.test(t.id || '')) return;
+      var files = archivosDe(e.clipboardData);
+      if (!files.length) return;
+      var texto = e.clipboardData.getData('text/plain') || '';
+      var html = e.clipboardData.getData('text/html') || '';
+      if (texto.trim() && /<(table|meta[^>]*Office|span)/i.test(html) && files.length === 1 && /^image\//.test(files[0].type)) return;
+      e.preventDefault();
+      agregarArchivos(files, 'pegar');
+    }, true);
+    document.addEventListener('click', function (e) {
+      if (adj.menu && !(e.target.closest && e.target.closest('#cxAdjMenu, #cxAdjBtn'))) menuAdj(false);
+    }, true);
+    window.addEventListener('keydown', function (e) {
+      if (!chatVisible) return;
+      if (adj.visor || adj.gal) {
+        if (e.key === 'Escape') { e.preventDefault(); e.stopImmediatePropagation(); cerrarVisor(); }
+        else if (adj.visor && adj.visor.k === 'img') {
+          if (e.key === 'ArrowLeft') { e.preventDefault(); moverVisor(-1); }
+          else if (e.key === 'ArrowRight') { e.preventDefault(); moverVisor(1); }
+          else if (e.key === '+' || e.key === '=') { adj.visor.z = Math.min(5, adj.visor.z + 0.5); transformar(); }
+          else if (e.key === '-') { adj.visor.z = Math.max(0.5, adj.visor.z - 0.5); transformar(); }
+        }
+        return;
+      }
+      if (e.key === 'Escape' && adj.menu) { e.preventDefault(); e.stopImmediatePropagation(); menuAdj(false); $('cxAdjBtn').focus(); }
+    }, true);
+    $('chatDock').addEventListener('wheel', function (e) {
+      if (!adj.visor || adj.visor.k !== 'img' || !e.target.closest('#cxVBody')) return;
+      e.preventDefault();
+      adj.visor.z = Math.max(0.5, Math.min(5, adj.visor.z + (e.deltaY < 0 ? 0.25 : -0.25)));
+      transformar();
+    }, { passive: false });
+    $('chatDock').addEventListener('dblclick', function (e) {
+      if (adj.visor && e.target.id === 'cxVImg') { adj.visor.z = adj.visor.z > 1 ? 1 : 2; transformar(); }
+    });
+  }
+
+  function sugerenciaAdj() {
+    var l = adj.cola;
+    if (!l.length || adj.enviando) return null;
+    var nombres = l.map(function (x) { return x.salida.replace(/\.[^.]+$/, '').replace(/[_\-.]+/g, ' '); }).join(' ');
+    var out = [], titulo = '';
+    var u = unidadDe(nombres) || ((nombres.match(/(?:^|\s)(\d{3,4})(?:\s|$)/) || [])[1] || '');
+    if (u && !unidadDe(nombres) && !libro().filas.some(function (n) { return novDeUnidad(n, u); }) && !(sm.agenda || []).some(function (a) { return mismaUnidad(a.unidad, u); })) u = '';
+    var rel = u ? libro().filas.filter(function (n) { return novDeUnidad(n, u); }) : relacionadas(nombres, 0);
+    if (rel.length && !chatCitaNovedadTarget && !chatReplyTarget) {
+      titulo = 'Parece relacionado con la novedad #' + numero(rel[0]) + '.';
+      out.push({ t: 'Citar #' + numero(rel[0]), i: 'quote-left', fn: function () { citar(Number(rel[0].correlativo)); } });
+    }
+    var imgs = l.every(function (x) { return x.tipo === 'img'; });
+    var t = norm(nombres);
+    var frases;
+    if (/boleta|factura|comprobante|pago|transferencia/.test(t)) frases = ['Adjunto el comprobante.', 'Adjunto el comprobante de pago' + (u ? ' de la unidad ' + u : '') + '.'];
+    else if (/contrato|cedula|carnet|documento|salvoconducto/.test(t)) frases = ['Adjunto la documentación' + (u ? ' de la unidad ' + u : '') + '.', 'Por favor, revisa esta documentación.'];
+    else if (l.every(function (x) { return x.tipo === 'aud'; })) frases = [];
+    else if (imgs) frases = ['Te comparto ' + (l.length > 1 ? 'estas fotos' : 'esta foto') + (u ? ' de la unidad ' + u : '') + '.', 'Mira cómo está esto.'];
+    else frases = ['Te comparto ' + (l.length > 1 ? 'estos archivos' : 'este archivo') + '.', 'Por favor, revisa ' + (l.length > 1 ? 'estos archivos' : 'este archivo') + '.'];
+    frases.forEach(function (f) { out.push({ t: f, fn: function () { ponerTexto(f); enfocar(); } }); });
+    return out.length ? { clave: 'adj' + l.map(function (x) { return x.k; }).join(','), titulo: titulo, items: out } : null;
+  }
+  function rArchivos(q) {
+    var r = R('Archivos compartidos');
+    var l = todosAdj().reverse();
+    if (!l.length) return p(r, 'Todavía no se han compartido archivos en el chat. Usa el botón +, pega una captura o arrastra un archivo al chat.');
+    var t = norm(q || '');
+    var f = l;
+    if (/foto|imagen|captura/.test(t)) f = l.filter(function (x) { return tipoDe(x.a.nombre, x.a.mime) === 'img'; });
+    else if (/pdf/.test(t)) f = l.filter(function (x) { return tipoDe(x.a.nombre, x.a.mime) === 'pdf'; });
+    else if (/audio|nota de voz/.test(t)) f = l.filter(function (x) { return tipoDe(x.a.nombre, x.a.mime) === 'aud'; });
+    else if (/documento|planilla/.test(t)) f = l.filter(function (x) { return !/img|aud|vid/.test(tipoDe(x.a.nombre, x.a.mime)); });
+    var ws = palabras(t).filter(function (w) { return !/^(archivos?|adjuntos?|fotos?|imagen|imagenes|capturas?|documentos?|audios?|planillas?|compartidos?|enviados?|enviaron|muestra|muestrame|ultimos?|ultimas?|chat)$/.test(w); });
+    if (ws.length) f = f.filter(function (x) { var hay = norm(x.a.nombre + ' ' + (x.r.d.texto || '') + ' ' + autorDe(x.r.d)); return ws.every(function (w) { return hay.indexOf(w) >= 0; }); });
+    if (!f.length) p(r, 'No encontré archivos con ese criterio.');
+    else {
+      p(r, pl(f.length, 'archivo encontrado', 'archivos encontrados') + '.');
+      f.slice(0, 8).forEach(function (x) {
+        item(r, { m: autorDe(x.r.d) + ' · ' + cuando(pcshChatMsgTimestamp(x.r.d)) + ' · ' + peso(x.a.tam), t: x.a.nombre, c: TIPOS[tipoDe(x.a.nombre, x.a.mime)].c, fn: function () { abrirVisor(x.a, x.r); } });
+      });
+    }
+    acc(r, 'Ver todos los archivos', 'images', abrirGaleria, true);
+    return r;
+  }
+
+  /* ---------- Imagen del chat y usuarios de Gestión ---------- */
+  var usr = { mapa: {}, unsub: null, timer: 0, escribe: [], firma: '', firmaMsg: '', activo: null };
+  var USR_VIGENCIA = 150000;
+  function fotoSegura(s) {
+    s = String(s || '');
+    if (miniSegura(s)) return s;
+    return /^https:\/\/[^\s"'<>]+$/.test(s) ? s : '';
+  }
+  function iniciales(n) {
+    var p = String(n || '').replace(/@.*/, '').split(/[\s._-]+/).filter(Boolean);
+    return ((p[0] || 'G').charAt(0) + (p[1] ? p[1].charAt(0) : '')).toUpperCase();
+  }
+  function avatarHtml(u, cls) {
+    var f = fotoSegura(u.foto);
+    var dentro = f ? '<img src="' + esc(f) + '" alt="">' : (u.emoji ? '<span class="cx-av-e">' + esc(u.emoji) + '</span>' : '<span class="cx-av-i">' + esc(iniciales(u.nombre)) + '</span>');
+    return '<span class="cx-av ' + (cls || '') + '" aria-hidden="true">' + dentro + '</span>';
+  }
+  function conectado(u) { return !!u && u.online && Date.now() - u.visto < USR_VIGENCIA; }
+  function usuarioActivo() {
+    var vivos = Object.keys(usr.mapa).map(function (k) { return usr.mapa[k]; }).filter(conectado);
+    if (!vivos.length) return null;
+    var t = usr.escribe.filter(function (id) { return conectado(usr.mapa[id]); })[0];
+    if (t) return usr.mapa[t];
+    var l = mensajes(), ult = usr.ultimo && conectado(usr.mapa[usr.ultimo.id]) ? usr.ultimo : null;
+    for (var i = l.length - 1; i >= 0; i--) {
+      var id = l[i].d && l[i].d.usuarioId;
+      if (id && conectado(usr.mapa[id])) return ult && ult.at > pcshChatMsgTimestamp(l[i].d) ? usr.mapa[ult.id] : usr.mapa[id];
+    }
+    if (ult) return usr.mapa[ult.id];
+    vivos.sort(function (a, b) { return (b.admin ? 1 : 0) - (a.admin ? 1 : 0) || b.visto - a.visto; });
+    return vivos[0];
+  }
+  function pintarImagen() {
+    var u = app.rol === 'conserjeria' ? usuarioActivo() : null;
+    usr.activo = u;
+    var escribiendo = !!u && usr.escribe.indexOf(u.id) >= 0;
+    var firma = u ? [u.id, u.nombre, u.emoji, u.foto.length, u.foto.slice(-24), escribiendo].join('|') : 'art';
+    var img = u ? avatarHtml(u) : artSvg('chat');
+    var ic = document.querySelector('#chatDock .chat-header-ic');
+    var nav = $('chatBtn'), fab = document.querySelector('#chatFab .chat-fab-ic');
+    if (usr.firma !== firma || (ic && !ic.firstElementChild)) {
+      var cambioImg = !usr.firmaImg || usr.firmaImg !== firma.replace(/\|(true|false)$/, '');
+      usr.firma = firma;
+      usr.firmaImg = firma.replace(/\|(true|false)$/, '');
+      if (cambioImg || (ic && !ic.firstElementChild)) {
+        if (ic) { ic.innerHTML = img; ic.classList.toggle('cx-ic-usr', !!u); }
+        if (nav) {
+          var slot = nav.querySelector('.cx-nav-ic');
+          if (!slot) {
+            var viejo = nav.querySelector('i.fa-comments, svg.menu-icon');
+            slot = document.createElement('span');
+            slot.className = 'cx-nav-ic';
+            slot.setAttribute('aria-hidden', 'true');
+            if (viejo) viejo.replaceWith(slot); else nav.insertBefore(slot, nav.firstChild);
+          }
+          slot.innerHTML = img;
+          slot.classList.toggle('cx-ic-usr', !!u);
+        }
+        if (fab) fab.innerHTML = img;
+      }
+      if (ic) ic.classList.toggle('cx-escribiendo', escribiendo);
+    }
+    return u ? { id: u.id, nombre: u.nombre, escribiendo: escribiendo, otros: Object.keys(usr.mapa).filter(function (k) { return k !== u.id && conectado(usr.mapa[k]); }).length } : null;
+  }
+  function refrescarImagen() {
+    var antes = usr.firma;
+    pintarImagen();
+    if (antes !== usr.firma && app.imagenCambio) app.imagenCambio();
+  }
+  function escucharUsuarios() {
+    if (usr.unsub) { refrescarImagen(); return; }
+    var sdb;
+    try { sdb = app.db(); } catch (e) { return; }
+    if (!sdb) return;
+    usr.unsub = sdb.collection('chat_usuarios').onSnapshot(function (snap) {
+      var m = {};
+      snap.forEach(function (doc) {
+        var d = doc.data() || {};
+        m[doc.id] = { id: doc.id, nombre: String(d.nombre || 'Gestión').slice(0, 60), foto: fotoSegura(d.foto), emoji: String(d.emoji || '').slice(0, 8), online: d.online === true, visto: Number(d.visto) || 0, admin: !!d.admin };
+      });
+      usr.mapa = m;
+      refrescarImagen();
+      var fm = Object.keys(m).sort().map(function (k) { return k + m[k].nombre + m[k].emoji + m[k].foto.length + m[k].foto.slice(-24); }).join('|');
+      if (fm !== usr.firmaMsg) {
+        usr.firmaMsg = fm;
+        if (mensajes().some(function (r) { return r.d.usuarioId; })) { sm.fijo = true; pcshChatRedrawFromCache(); sm.fijo = false; }
+      }
+    }, function (err) { console.warn('[chat] usuarios', err); });
+    clearInterval(usr.timer);
+    usr.timer = setInterval(refrescarImagen, 20000);
+  }
+  function escribiendo(lista) {
+    usr.escribe = lista.map(function (x) { return x.id; });
+    if (lista.length) usr.ultimo = { id: lista[0].id, at: lista[0].ts };
+    refrescarImagen();
+    var el = $('chatTypingIndicator');
+    if (!el || !lista.length || !el.classList.contains('is-visible')) return;
+    var u = usr.mapa[lista[0].id];
+    if (u) el.insertAdjacentHTML('afterbegin', avatarHtml(u, 'mini'));
+  }
+  function decorarUsuario(entry, bubble, propio) {
+    var m = entry.d, id = m.usuarioId;
+    if (!id) return;
+    var u = usr.mapa[id] || { nombre: m.displayName || 'Gestión', foto: '', emoji: '' };
+    var au = bubble.querySelector('.chat-msg-author');
+    if (!au) return;
+    if (propio && app.usuarioId && id !== app.usuarioId()) au.textContent = m.displayName || u.nombre;
+    au.classList.add('cx-autor');
+    au.insertAdjacentHTML('afterbegin', avatarHtml(u, 'mini'));
+  }
+
+  /* ---------- Guía del chat ---------- */
+  var GUIA_LS = 'wm_chat_guia_vista_v1';
+  function guiaItems() {
+    var pegar = /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent) ? '⌘V' : 'Ctrl+V';
+    return [
+      ['Las pestañas', [
+        ['comments', 'Conversación', 'Todos los mensajes entre Gestión y Conserjería.', 'chat'],
+        ['book', 'Novedades', 'Revisa el libro de novedades y cita una en el chat.', 'novedades'],
+        ['art', 'Arturito', 'Tu asistente privado. Resume, busca y te ayuda a redactar. Nadie más ve lo que le preguntas.', 'arturito']
+      ]],
+      ['Al escribir', [
+        ['plus', 'Botón +', 'Adjunta archivos, graba una nota de voz, cita una novedad o usa una respuesta rápida.', 'mas'],
+        ['paste', 'Pegar o arrastrar', 'Pega una captura con ' + pegar + ' o suelta archivos sobre el chat.']
+      ]],
+      ['Sobre cada mensaje', [
+        ['reply', 'Responder', 'Contesta citando ese mensaje.'],
+        ['check', 'Enterado', 'Avisa que ya leíste el mensaje.'],
+        ['ellipsis', 'Opciones', 'Reacciona, fija, copia, edita o pide a Arturito que lo analice.'],
+        ['hashtag', 'Enlaces', 'Escribe # y el número de una novedad para dejarla enlazada.']
+      ]]
+    ];
+  }
+  function guia(on) {
+    var g = $('cxGuia');
+    if (!g) return;
+    g.hidden = !on;
+    $('cxGuiaBtn').setAttribute('aria-expanded', on ? 'true' : 'false');
+    if (!on) return;
+    cerrarIntro();
+    g.innerHTML = '<div class="cx-guia-top">' + artSvg('') + '<div><b>¿Cómo funciona el chat?</b><small>Toca una opción para probarla.</small></div>' +
+      '<button type="button" class="cx-x" data-gx="cerrar" aria-label="Cerrar guía" title="Cerrar guía">' + fa('xmark') + '</button></div>' +
+      '<div class="cx-guia-body">' + guiaItems().map(function (sec) {
+        return '<p class="cx-guia-h">' + sec[0] + '</p>' + sec[1].map(function (it) {
+          var ic = it[0] === 'art' ? artSvg('mini') : '<span class="cx-guia-ic">' + fa(it[0]) + '</span>';
+          var txt = '<span class="cx-guia-t"><b>' + esc(it[1]) + '</b><small>' + esc(it[2]) + '</small></span>';
+          return it[3] ? '<button type="button" class="cx-guia-i" data-gx="' + it[3] + '">' + ic + txt + fa('chevron-right') + '</button>' : '<div class="cx-guia-i">' + ic + txt + '</div>';
+        }).join('');
+      }).join('') + '</div>';
+    g.querySelector('[data-gx="cerrar"]').focus();
+  }
+  function cerrarIntro() {
+    var i = $('cxIntro');
+    if (i) i.hidden = true;
+    try { localStorage.setItem(GUIA_LS, '1'); } catch (e) {}
+  }
+  function accionGx(b) {
+    var a = b.getAttribute('data-gx');
+    if (a === 'abrir') return guia($('cxGuia').hidden);
+    if (a === 'intro-no') return cerrarIntro();
+    guia(false);
+    if (a === 'cerrar') return $('cxGuiaBtn').focus();
+    if (a === 'mas') { vista('chat'); return setTimeout(function () { menuAdj(true); }, 0); }
+    vista(a);
+  }
+  var DESC_VISTA = {
+    novedades: 'Busca una novedad del libro. Ábrela para leerla completa o citarla en el chat.'
+  };
+  function pintarDescVista() {
+    var d = $('cxDesc');
+    if (!d) return;
+    var t = DESC_VISTA[st.vista] || '';
+    d.textContent = t;
+    d.hidden = !t;
+    var i = $('cxIntro');
+    if (i) i.classList.toggle('cx-oculto', st.vista !== 'chat');
+  }
+  function montarGuia(panel, tools) {
+    var acc = panel.querySelector('.chat-header-actions');
+    acc.insertAdjacentHTML('afterbegin', '<button type="button" id="cxGuiaBtn" class="chat-header-btn" data-gx="abrir" title="¿Cómo funciona el chat?" aria-label="¿Cómo funciona el chat?" aria-expanded="false">' + fa('circle-question') + '</button>');
+    panel.insertAdjacentHTML('beforeend', '<div class="cx-guia" id="cxGuia" role="dialog" aria-label="Cómo funciona el chat" hidden></div>');
+    var vista0 = false;
+    try { vista0 = localStorage.getItem(GUIA_LS) === '1'; } catch (e) {}
+    $('cxTabs').insertAdjacentHTML('afterend', '<div class="cx-desc" id="cxDesc" hidden></div>' +
+      '<div class="cx-intro" id="cxIntro"' + (vista0 ? ' hidden' : '') + '>' + artSvg('') +
+      '<div><b>Conoce el chat</b><small>Te explico para qué sirve cada opción.</small></div>' +
+      '<button type="button" class="cx-btn is-primary" data-gx="abrir">Ver guía</button>' +
+      '<button type="button" class="cx-x" data-gx="intro-no" aria-label="Ocultar" title="Ocultar">' + fa('xmark') + '</button></div>');
+    [['chat', 'Todos los mensajes del equipo'], ['novedades', 'Revisar y citar novedades del libro']].forEach(function (x) {
+      $('cxTabs').querySelector('[data-cx-vista="' + x[0] + '"]').title = x[1];
+    });
+    var cita = $('chatCitaNovedadBtn');
+    if (cita) cita.classList.add('cx-oculto');
+    var send = panel.querySelector('.chat-send');
+    if (send) send.title = 'Enviar mensaje';
+    window.addEventListener('keydown', function (e) {
+      if (e.key !== 'Escape' || !chatVisible) return;
+      if (!$('cxGuia').hidden) { e.preventDefault(); e.stopImmediatePropagation(); guia(false); $('cxGuiaBtn').focus(); }
+      else if (st.rapidas) { e.preventDefault(); e.stopImmediatePropagation(); rapidas(false); enfocar(); }
+    }, true);
+    pintarImagen();
+  }
+
   montar();
   return {
-    filtrar: filtrar, decorar: decorar, antesDePintar: antesDePintar, despuesDePintar: despuesDePintar,
+    escucharUsuarios: escucharUsuarios, imagen: pintarImagen, escribiendo: escribiendo,
+    borrarAdjuntos: borrarAdj, nombresAdjuntos: nombresAdj,
+    interceptarEnvio: interceptarEnvio, filtrar: filtrar, decorar: decorar, antesDePintar: antesDePintar, despuesDePintar: despuesDePintar,
     completarEnvio: completarEnvio, trasEnviar: trasEnviar, alAbrir: alAbrir, numero: numero, vista: vista
   };
 })(CHAT_FLUJO_APP);
@@ -34092,6 +36377,7 @@ var ChatFlujo = (function (app) {
                 lastSeen: Date.now(),
                 admin: !!esAdminPrincipal(mail)
             };
+            if (typeof pcshChatLatidoUsuario === 'function') pcshChatLatidoUsuario();
             try { await ref.set(payload, { merge: true }); } catch (eW) {}
             if (payload.admin) {
                 try {
@@ -34134,6 +36420,7 @@ var ChatFlujo = (function (app) {
                 window._presenciaUserUnsub = null;
             }
             marcarPresenciaOffline();
+            if (typeof pcshChatSalirUsuario === 'function') pcshChatSalirUsuario();
             document.body.classList.remove('presencia-admin');
             document.body.classList.remove('presencia-admin-visible');
         }
@@ -72139,10 +74426,6 @@ ${cfgApp('fnGarantiaAseo') ? `      <tr><td style="padding:0 20px 12px;">
                 }
                 return true;
             }
-            function puedeChat() {
-                var s = window._permisosSesion;
-                return !!(s && s.chat && !s.bloqueado) && !document.body.classList.contains('permisos-sin-chat');
-            }
             function puedeCerrar() {
                 var s = window._permisosSesion;
                 if (!s || s.bloqueado) return false;
@@ -72408,17 +74691,6 @@ ${cfgApp('fnGarantiaAseo') ? `      <tr><td style="padding:0 20px 12px;">
                 if (hoy && window._pcNotas && window._pcNotas.length) {
                     var nt = window._pcNotas;
                     add('notas', { p: 'urgente', w: 3, i: 'note-sticky', t: pl(nt.length, 'nota con plazo vencido', 'notas con plazo vencido'), d: nt.slice(0, 2).join(' · ') + (nt.length > 2 ? '…' : ''), b: st.detalle === 'notas' ? 'Ocultar' : 'Ver notas', attr: 'data-pc="detalle" data-v="notas"' });
-                }
-                if (hoy && puedeChat()) {
-                    var msgs = (typeof chatLastSnapshotDocs !== 'undefined' ? chatLastSnapshotDocs : []).filter(function (x) {
-                        var s = x && x.d && x.d.seguimiento;
-                        return s && s.tipo && s.estado !== 'resuelto';
-                    });
-                    if (msgs.length) {
-                        var urg = msgs.filter(function (x) { return x.d.seguimiento.tipo === 'urgente'; }).length;
-                        var ult = msgs[msgs.length - 1].d;
-                        add('chat', { p: urg ? 'urgente' : 'importante', w: 1, i: 'comments', t: pl(msgs.length, 'solicitud abierta en el chat', 'solicitudes abiertas en el chat'), d: (urg ? pl(urg, 'urgente', 'urgentes') + '. ' : '') + String(ult.texto || 'Responda o actualice su estado.').slice(0, 110), b: 'Abrir chat', attr: 'data-pc="chat"' });
-                    }
                 }
                 if (puede('mantenciones') && pc.mantVencidas) {
                     add('mantenciones', { p: pc.mantVencidas >= 3 ? 'urgente' : 'importante', w: 2, i: 'wrench', t: pl(pc.mantVencidas, 'mantención vencida', 'mantenciones vencidas'), d: 'Coordine la visita con el proveedor para evitar fallas en el edificio.', b: 'Programar', attr: 'data-pc-tab="mantenciones"' });
@@ -72753,10 +75025,6 @@ ${cfgApp('fnGarantiaAseo') ? `      <tr><td style="padding:0 20px 12px;">
                         pintarHoy(pendientes(periodo(), finanzas(periodo())));
                         if (st.detalle) $('pcDetalle').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
                     }
-                    else if (a === 'chat') {
-                        if (!puedeChat()) return;
-                        Promise.resolve(window.iniciarChatInternoGestion()).then(function () { setChatOpen(true); if (ChatFlujo) ChatFlujo.vista('pendientes'); });
-                    }
                     else if (a === 'reclamos') {
                         if (!(window._pcReclamos && window._pcReclamos.pend)) window._reclamosFiltroEstado = '';
                         else window._reclamosFiltroEstado = 'tratamiento';
@@ -72791,7 +75059,20 @@ ${cfgApp('fnGarantiaAseo') ? `      <tr><td style="padding:0 20px 12px;">
                 });
             }
             enlazar();
-            return { pintar: pintar, refrescar: refrescar, filtrarRecordatorios: filtrarRecordatorios };
+            function avisos() {
+                if (!datos()) return [];
+                return st.items.map(function (x) {
+                    var attr = String(x.attr || '');
+                    var m = attr.match(/data-pc-tab="([^"]+)"/);
+                    var tab = m ? m[1] : (/multas-pend/.test(attr) ? 'multas' : (x.k === 'checklist' ? 'checklistTurnos' : 'dashboard'));
+                    return { k: x.k, p: x.p, t: limpiar(x.t), d: limpiar(x.d), ir: function () {
+                        ir(puede(tab) ? tab : 'dashboard');
+                        if (x.k === 'reclamos') abrirReclamos();
+                    } };
+                });
+            }
+
+            return { pintar: pintar, refrescar: refrescar, filtrarRecordatorios: filtrarRecordatorios, avisos: avisos };
         })();
 
         // Panel de Control 2: renderizar contenido (solo actualiza contenedores interiores, no borra secciones)
