@@ -30020,6 +30020,35 @@ var CHAT_FLUJO_APP = {
     });
     return l.length ? { titulo: 'Aviso de Arturito', items: l } : null;
   },
+  residentes: function (u) {
+    var key = String(u == null ? '' : u).trim().replace(/^0+/, '');
+    var units = Array.isArray(window.vinculacionUnits) ? window.vinculacionUnits : [];
+    if (!units.length) {
+      ['vlcom_wm815_units_v1', 'pcsh_demo_v1_wm815_units'].some(function (k) {
+        try {
+          var raw = localStorage.getItem(k);
+          if (!raw) return false;
+          var p = JSON.parse(raw);
+          var list = Array.isArray(p) ? p : (p && Array.isArray(p.units) ? p.units : null);
+          if (list && list.length) { units = list; return true; }
+        } catch (e) {}
+        return false;
+      });
+    }
+    var out = [];
+    units.forEach(function (un) {
+      if (!un) return;
+      var num = String(un.unitNumber || un.departamento || un.depto || un.unidad || un.deptId || '').trim();
+      var nk = num.replace(/^0+/, '');
+      if (!nk || (nk !== key && num !== String(u))) return;
+      (Array.isArray(un.residents) ? un.residents : []).forEach(function (r) {
+        if (!r || !String(r.name || '').trim()) return;
+        var tel = String(r.phone || r.telefono || '').trim();
+        out.push({ t: String(r.name).trim(), d: [String(r.type || '').trim(), tel].filter(Boolean).join(' · ') });
+      });
+    });
+    return out;
+  },
   libroLabel: 'Ver en Conserjería',
   yo: function () { return pcshChatNombreVisibleGestion() || 'Admin'; },
   lista: chatFlujoLibroGestion,
@@ -30078,7 +30107,13 @@ var CHAT_FLUJO_APP = {
   puedeNotaInterna: function () { return typeof usuarioPuedeVerTab !== 'function' || usuarioPuedeVerTab('conserjeria'); },
   notaInterna: function (cor) { window.abrirNotasNovedadConserjeriaGestion(cor); },
   gestionar: function (cor) { window.gestionarNovedadConserjeriaGestion(cor); },
-  seguimiento: function (n) { return gnDe(n); }
+  seguimiento: function (n) { return gnDe(n); },
+  iaClave: async function () {
+    var sdb = window._chatDbConserjeria || await obtenerDbConserjeriaOperativa();
+    var snap = await sdb.collection('pcsh_settings').doc('iaResumen').get();
+    var d = snap && snap.exists ? (snap.data() || {}) : {};
+    return d.geminiApiKey || '';
+  }
 };
 
 /* Chat interno: consulta de novedades, citas y seguimiento de solicitudes. */
@@ -30944,6 +30979,7 @@ var ChatFlujo = (function (app) {
         return;
       case 'art-limpiar':
         art.log = [];
+        art.pendiente = '';
         return artInicio();
     }
   }
@@ -31068,29 +31104,557 @@ var ChatFlujo = (function (app) {
     return true;
   }
 
-  var ABREV = [[/\bq\b/gi, 'que'], [/\bpq\b/gi, 'porque'], [/\bxq\b/gi, 'porque'], [/\bxfa\b/gi, 'por favor'], [/\btbn\b|\btmb\b/gi, 'también'], [/\bmsj\b/gi, 'mensaje'], [/\binfo\b/gi, 'información'], [/\bporfa\b/gi, 'por favor'], [/\bok\b/gi, 'de acuerdo']];
+
+  /* ---------- Redacción de Arturito ---------- */
+  var ORTO = { informacion: 'información', atencion: 'atención', ubicacion: 'ubicación', situacion: 'situación', revision: 'revisión', solucion: 'solución', reunion: 'reunión', recepcion: 'recepción', administracion: 'administración', conserjeria: 'conserjería', porteria: 'portería', departamento: 'departamento', dia: 'día', dias: 'días', manana: 'mañana', tambien: 'también', despues: 'después', proximo: 'próximo', proxima: 'próxima', numero: 'número', telefono: 'teléfono', codigo: 'código', vehiculo: 'vehículo', electrico: 'eléctrico', electrica: 'eléctrica', camara: 'cámara', camaras: 'cámaras', filtracion: 'filtración', perdida: 'pérdida', tecnico: 'técnico', tecnica: 'técnica', ultimo: 'último', ultima: 'última', proximo: 'próximo', sabado: 'sábado', miercoles: 'miércoles', rapido: 'rápido', facil: 'fácil', dificil: 'difícil', util: 'útil', comun: 'común', comunes: 'comunes', jardin: 'jardín', sotano: 'sótano', tunel: 'túnel', ascensor: 'ascensor', porteria: 'portería', citofono: 'citófono', citofonia: 'citofonía', llave: 'llave', estacionamiento: 'estacionamiento', encomienda: 'encomienda', paquete: 'paquete', visita: 'visita', novedad: 'novedad', turno: 'turno', relevo: 'relevo', cambio: 'cambio', porfavor: 'por favor', aveces: 'a veces', denuevo: 'de nuevo', enseguida: 'en seguida', almenos: 'al menos', sobretodo: 'sobre todo', quizas: 'quizás', quiza: 'quizá', mas: 'más', esta: 'está', estan: 'están', estas: 'estás', hara: 'hará', haran: 'harán', tendra: 'tendrá', podria: 'podría', podrian: 'podrían', deberia: 'debería', queria: 'quería', llego: 'llegó', llego: 'llegó', salio: 'salió', entro: 'entró', dejo: 'dejó', quedo: 'quedó', aviso: 'avisó', reviso: 'revisó', reparo: 'reparó', confirmo: 'confirmó', autorizo: 'autorizó' };
+  var ORTO_NO = { mas: 1, esta: 1, estan: 1, estas: 1, llego: 1, dejo: 1, quedo: 1, aviso: 1, reviso: 1, reparo: 1, confirmo: 1, autorizo: 1, dia: 1 };
+  function ortografia(w) {
+    var k = norm(w);
+    if (!ORTO[k] || ORTO_NO[k]) return w;
+    if (w === w.toUpperCase() && w.length > 1) return ORTO[k].toUpperCase();
+    if (w.charAt(0) === w.charAt(0).toUpperCase()) return ORTO[k].charAt(0).toUpperCase() + ORTO[k].slice(1);
+    return ORTO[k];
+  }
+  var ABREV2 = [[/\bq\b/gi, 'que'], [/\bpq\b/gi, 'porque'], [/\bxq\b/gi, 'porque'], [/\bporq\b/gi, 'porque'], [/\bxfa\b/gi, 'por favor'], [/\bporfa\b/gi, 'por favor'], [/\btbn\b|\btmb\b|\btb\b/gi, 'también'], [/\bmsj\b/gi, 'mensaje'], [/\binfo\b/gi, 'información'], [/\bdpto\b|\bdepto\b|\bdto\b/gi, 'depto.'], [/\bud\b/gi, 'usted'], [/\buds\b/gi, 'ustedes'], [/\basc\b/gi, 'ascensor'], [/\benc\b/gi, 'encomienda'], [/\badmin\b/gi, 'Administración']];
   function mejorar(t) {
-    t = String(t || '').trim();
+    t = String(t || '').replace(/\r/g, '').trim();
     if (!t) return t;
     var letras = t.replace(/[^A-Za-zÁÉÍÓÚÑáéíóúñ]/g, '');
     if (letras.length > 12 && letras === letras.toUpperCase()) t = t.toLowerCase();
+    t = t.replace(/[ \t]+/g, ' ').replace(/\n{3,}/g, '\n\n');
+    ABREV2.forEach(function (a) { t = t.replace(a[0], a[1]); });
+    t = t.replace(/\bpor favor favor\b/gi, 'por favor').replace(/\bse corto\b/gi, 'se cortó');
+    t = t.replace(/\besta (malo|mala|roto|rota|cerrado|cerrada|abierto|abierta|apagado|apagada|detenido|detenida|ocupado|ocupada)\b/gi, 'está $1');
+    t = t.replace(/\b(lo|la|los|las) (reviso|reparo|confirmo|autorizo)\b/gi, function (_, p, v) { return p + ' ' + ({ reviso: 'revisó', reparo: 'reparó', confirmo: 'confirmó', autorizo: 'autorizó' })[v.toLowerCase()]; });
+    t = t.replace(/[A-Za-zÁÉÍÓÚÑáéíóúñ]+/g, ortografia);
     return t.split('\n').map(function (line) {
-      line = line.replace(/[ \t]+/g, ' ').trim();
-      if (/https?:\/\//.test(line)) return line;
-      ABREV.forEach(function (a) { line = line.replace(a[0], a[1]); });
-      line = line.replace(/\s+([,.;:!?])/g, '$1').replace(/([,;])(?=[^\s\d])/g, '$1 ').replace(/([!?])\1+/g, '$1');
+      line = line.replace(/\s+([,.;:!?])/g, '$1').replace(/([,;])(?=[^\s\d])/g, '$1 ').replace(/([!?])\1+/g, '$1').replace(/\.{2,}/g, '.');
       line = line.replace(/(^|[.!?]\s+)([¿¡]?)([a-záéíóúñ])/g, function (_, p, s, c) { return p + s + c.toUpperCase(); });
       if (/\?$/.test(line) && line.indexOf('¿') < 0) {
         var k = Math.max(line.lastIndexOf('. ', line.length - 2), line.lastIndexOf('! ', line.length - 2));
         line = k >= 0 ? line.slice(0, k + 2) + '¿' + line.slice(k + 2) : '¿' + line;
       }
-      if (/[A-Za-zÁÉÍÓÚÑáéíóúñ0-9]$/.test(line) && line.length > 20 && !/^[-•*]/.test(line)) line += '.';
-      return line;
-    }).join('\n');
+      if (/[A-Za-zÁÉÍÓÚÑáéíóúñ0-9)]$/.test(line) && line.length > 12 && !/^[-•*\d]/.test(line)) line += '.';
+      return line.trim();
+    }).filter(Boolean).join('\n');
+  }
+  function redactarPedido(q) {
+    var nq = norm(q);
+    var cuerpo = String(q || '').replace(/^.*?\b(redacta|redactar|redactame|escribe|escribir|escribeme|prepara|preparar|crea|crear|arma|armar|mejora|mejorar|corrige|corregir|ordena)\b\s*(me|nos)?\s*/i, '')
+      .replace(/^(un|una|el|la|este|esta|mi)\s+/i, '').replace(/^(mensaje|aviso|solicitud|recordatorio|comunicado|respuesta|texto|redaccion|mail|correo)\s*/i, '')
+      .replace(/^[:\-–,.\s]+/, '').replace(/^(para|sobre|de|que|a|con)\s+/i, '').trim();
+    if (/mejor|mejora|corrige|ordena|redaccion/.test(nq) && !cuerpo) cuerpo = ($('chatInput') && $('chatInput').value.trim()) || '';
+    if (cuerpo.length < 3) return null;
+    var soloMejorar = /\b(mejora|mejorar|corrige|corregir|ordena|redaccion)\b/.test(nq) && !/\b(redacta|redactar|redactame|escribe|escribir|escribeme|prepara|preparar|crea|crear|arma|armar)\b/.test(nq);
+    var tipo = soloMejorar ? 'mensaje' : /urgente|emergencia/.test(nq) ? 'urgente' : /solicitud|pide|pedir|solicito/.test(nq) ? 'solicitud' : /recordatorio|recuerda|recuerden/.test(nq) ? 'recordatorio' : /aviso|comunicado|informa|informar/.test(nq) ? 'aviso' : intencion(cuerpo) || 'mensaje';
+    var base = mejorar(cuerpo).replace(/[.!?]+$/, '');
+    if (/^(avisar|informar|comunicar|decir)\b/i.test(base)) {
+      base = base.replace(/^(avisar|informar|comunicar|decir)(les|le)?\s+(que\s+)?/i, 'Les aviso que ');
+      if (tipo === 'solicitud') tipo = 'aviso';
+    }
+    var u = unidadDe(cuerpo);
+    var texto;
+    if (tipo === 'urgente') texto = 'Urgente: ' + base + '. Por favor, atender a la brevedad' + (u ? ' en la unidad ' + u : '') + '.';
+    else if (tipo === 'solicitud') texto = (/^por favor/i.test(base) ? base : 'Por favor, ' + base.charAt(0).toLowerCase() + base.slice(1)) + '. ¿Me confirman cuando esté listo?';
+    else if (tipo === 'recordatorio') texto = 'Les recuerdo ' + base.charAt(0).toLowerCase() + base.slice(1) + '.';
+    else if (tipo === 'aviso') texto = /^les aviso/i.test(base) ? base + '.' : 'Aviso: ' + base + '. Por favor, tenerlo presente.';
+    else texto = mejorar(base);
+    return { texto: mejorar(texto), tipo: tipo, original: cuerpo, unidad: u };
+  }
+
+  /* ---------- Conocimiento oficial del edificio ---------- */
+  var WM_FUENTE = {
+    inicio: 'Portal de inicio',
+    espacios: 'Espacios comunes',
+    faq: 'Preguntas frecuentes'
+  };
+  var WM_TEMAS = [
+    { id: 'contactos', grupo: 'Contactos', titulo: 'Contactos del edificio', claves: ['contacto', 'contactos', 'telefono', 'correo', 'email', 'administrador', 'juan vicuna', 'angel avendano', 'jefe de edificio'], lineas: [
+      'Administrador: Juan Vicuña. Correo: activawalkermartinez815@gmail.com.',
+      'Jefe de Edificio: Angel Avendaño. Correo: edificio.wm815@gmail.com.',
+      'Conserjería 24/7: +56 44 287 6398.',
+      'Horario de Administración para trámites presenciales: lunes a viernes, de 09:00 a 17:00 horas.',
+      'Fuente: portal de inicio.'
+    ]},
+    { id: 'app', grupo: 'Servicios', titulo: 'App Comunidad Feliz', claves: ['comunidad feliz', 'app comunidad', 'aplicacion', 'boleta', 'boletas'], lineas: [
+      'Los arrendatarios deben enviar a activawalkermartinez815@gmail.com el contrato de arriendo y la cédula de identidad del titular.',
+      'El acceso se habilita aproximadamente en 48 horas hábiles. El acceso es solo para el titular.',
+      'Si la unidad no aparece, hay que contactar a Administración y enviar el contrato de arriendo o el acta de entrega de la inmobiliaria.',
+      'En propietarios, el ingreso es automático y lo gestiona la Administración desde el acta de entrega.',
+      'La app permite revisar y pagar gastos comunes, recibir avisos, reservar espacios, votar, ver documentos y estados de cuenta, y recibir notificaciones de encomiendas.',
+      'Fuente: preguntas frecuentes y portal de inicio.'
+    ]},
+    { id: 'certificado', grupo: 'Servicios', titulo: 'Certificado de residencia', claves: ['certificado', 'certificado de residencia', 'acreditar domicilio'], lineas: [
+      'Acredita que una persona reside en un departamento, como propietario o arrendatario. No acredita dominio.',
+      'Requisitos: ser residente activo, tener los gastos comunes al día y completar el formulario con datos personales y de la unidad. El proceso es 100% online.',
+      'Se emite en formato digital o impreso. El impreso se solicita al Jefe de Edificio.',
+      'No se entrega a residentes con deudas ni a personas ajenas a la comunidad.',
+      'Sirve para trámites municipales, juntas de vecinos, beneficios o subsidios, instituciones educacionales, bancos, trámites laborales o notariales.',
+      'Es válido solo para los fines solicitados. Está prohibida su alteración o falsificación.',
+      'Fuente: portal de inicio.'
+    ]},
+    { id: 'tarjetas', grupo: 'Servicios', titulo: 'Tarjetas adicionales', claves: ['tarjeta adicional', 'tarjetas adicionales', 'tarjeta de acceso', 'tarjetas de acceso'], lineas: [
+      'Requisitos: residente activo, gastos comunes al día, y solicitud solo del propietario o arrendatario titular.',
+      'Se pide en forma presencial o al correo Edificio.wm815@gmail.com. En persona, al Jefe de Edificio, de lunes a viernes de 09:00 a 17:00.',
+      'Se entregan solo al titular. No se entregan con deuda de gastos comunes ni a personas ajenas.',
+      'Cada tarjeta adicional cuesta $10.000 y se carga a los gastos comunes.',
+      'Son de uso exclusivo de titulares acreditados. El uso por terceros puede desactivar la tarjeta. Está prohibido alterarlas, reproducirlas o falsificarlas.',
+      'Fuente: portal de inicio.'
+    ]},
+    { id: 'tag', grupo: 'Servicios', titulo: 'TAG vehicular y tarjetas', claves: ['tag', 'tag vehicular', 'reposicion', 'perdi el tag', 'perdi la tarjeta'], lineas: [
+      'El TAG y la tarjeta permiten el acceso controlado. Son personales e intransferibles.',
+      'Requisitos del TAG: residente activo, gastos comunes al día, y solicitud del propietario o arrendatario titular.',
+      'Se pide en forma presencial o a Edificio.wm815@gmail.com, de lunes a viernes de 09:00 a 17:00, al Jefe de Edificio.',
+      'Se asigna un TAG por espacio. Es personal: no se presta, no ingresa vehículos no registrados y no se usa para vehículos ajenos.',
+      'Pérdida o daño: informar de inmediato a Edificio.wm815@gmail.com. Reposición del TAG: $5.000, cargado al gasto común del mes siguiente.',
+      'Según preguntas frecuentes, la reposición de la tarjeta de acceso cuesta $10.000.',
+      'Se desactiva por mal uso, término del arriendo o cuando el residente deja de habitar. El préstamo puede generar multa y desactivación.',
+      'Fuente: portal de inicio y preguntas frecuentes.'
+    ]},
+    { id: 'apertura', grupo: 'Servicios', titulo: 'Apertura de puertas', claves: ['apertura', 'abrir la puerta', 'olvide la tarjeta', 'olvide mi tarjeta', 'olvide las llaves', 'sin tarjeta', 'sin llave'], lineas: [
+      'Horario diurno, de 07:00 a 21:59: $5.000. Horario nocturno, de 22:00 a 06:59: $10.000. El cobro va al gasto común.',
+      'En emergencias comprobadas no hay cobro.',
+      'Solo pueden pedirlo residentes, propietarios o arrendatarios registrados. Se abre solo a quien acredite identidad y relación con el departamento.',
+      'Queda registro en el sistema digital con videos de respaldo. No se abre a terceros no autorizados.',
+      'Fuente: portal de inicio.'
+    ]},
+    { id: 'mudanzas', grupo: 'Servicios', titulo: 'Mudanzas', claves: ['mudanza', 'mudanzas', 'camion de mudanza', 'ascensor de mudanza'], lineas: [
+      'Hay que reservar con al menos 48 horas de anticipación. Sin agenda en el sistema, la mudanza no se autoriza.',
+      'Portal de inicio: lunes a viernes, bloque mañana 09:00 a 13:30 y bloque tarde 13:30 a 18:00. Sábado, bloque único 09:00 a 15:00. No hay mudanzas domingo ni festivos.',
+      'Preguntas frecuentes: lunes a viernes 09:00 a 18:00 y sábado 09:00 a 14:00. No hay mudanzas domingo ni festivos.',
+      'Ingreso por Inés de Suárez 7624. No se permiten camiones de gran tamaño que puedan dañar el suelo o la losa del estacionamiento.',
+      'Costo: $20.000, cargado a los gastos comunes, para resguardar ascensores y espacios comunes.',
+      'Se usa solo el ascensor habilitado, según indique conserjería. Hay que informar responsable, empresa y horario.',
+      'El residente responde por los daños. Sin aviso, la mudanza se sanciona. Administración puede rechazarla si los gastos comunes no están al día, o si en una salida no hay salvoconducto del propietario o del corredor.',
+      'Incumplimiento de horarios, daños o falta de aviso: 2 UF más los daños.',
+      'Reserva: https://calendar.app.google/JTYk5HvmveE7DCZX7',
+      'Fuente: portal de inicio y preguntas frecuentes. Los horarios del sábado no coinciden entre ambas páginas.'
+    ]},
+    { id: 'salones', grupo: 'Espacios comunes', titulo: 'Salones de eventos', claves: ['salon', 'salones', 'salon gourmet', 'salon lounge', 'salon multiuso', 'sala gourmet', 'sala multiuso'], lineas: [
+      'Salones de eventos: Salón Gourmet y Salón Lounge. También está el Salón Multiuso del piso 1.',
+      'Horario general publicado: domingo a jueves 12:00 a 22:00, y viernes y sábado 12:00 a 01:00. Salón Multiuso piso 1: 12:00 a 22:00, de lunes a domingo.',
+      'Precio: $30.000, cargo directo en gastos comunes. Deuda máxima permitida: $0.',
+      'Reservas por unidad: máximo 1 simultánea, 1 por día y 2 por semana.',
+      'Condiciones de uso: anticipación mínima 48 horas, reserva hasta 1 semana antes, cancelación sin restricciones.',
+      'Requisitos de ingreso: gastos comunes al día; reserva en Comunidad Feliz con al menos 24 horas, entre el día 1 y 30, habilitadas desde el 25 del mes anterior; lista de invitados en conserjería, máximo 20 personas incluyendo residentes; firmar el comprobante de recepción y devolución.',
+      'Hay que devolver el espacio en las mismas condiciones, limpio y con mobiliario completo. Los daños se cargan al gasto común del mes siguiente.',
+      'No se permite uso lucrativo. Salas multiuso y quinchos no están disponibles en Fiestas Patrias, Navidad ni Año Nuevo.',
+      'Fuente: página de espacios comunes. Esa página publica 48 horas en condiciones y 24 horas en requisitos.'
+    ]},
+    { id: 'quinchos', grupo: 'Espacios comunes', titulo: 'Quinchos', claves: ['quincho', 'quinchos', 'parrilla', 'parrillas', 'asado'], lineas: [
+      'Quinchos piso 1: 12:00 a 22:00, de lunes a domingo.',
+      'Quinchos piso 18: domingo a jueves 12:00 a 22:00, y sábado y domingo 12:00 a 01:00.',
+      'Solo residentes con gastos comunes al día. Reserva en Comunidad Feliz con 24 horas de anticipación, entre el 1 y el 30 de cada mes.',
+      'Lista de invitados en conserjería, máximo 20 personas incluyendo habitantes del departamento. Hay que firmar el comprobante con el conserje de turno.',
+      'Se entrega limpio, en el mismo estado y con mobiliario completo. Los daños se cargan al gasto común del mes siguiente.',
+      'Costo: $30.000, cargado al gasto común. Preguntas frecuentes indica además $15.000 por limpieza de parrillas, si aplica.',
+      'Al terminar hay que apagar música y ruidos. Incumplimiento: multa de 1 UF a 5 UF y 3 meses sin poder reservar.',
+      'Prohibido el uso lucrativo y el ingreso de mascotas. No disponibles en Fiestas Patrias, Navidad ni Año Nuevo.',
+      'Fuente: página de espacios comunes.'
+    ]},
+    { id: 'yoga', grupo: 'Espacios comunes', titulo: 'Sala de yoga', claves: ['yoga', 'sala de yoga', 'meditacion'], lineas: [
+      'Horario: lunes a domingo, 07:00 a 22:00.',
+      'Solo residentes con gastos comunes al día. Reserva por Comunidad Feliz o conserjería. Vestimenta adecuada para yoga o ejercicio.',
+      'Se entrega al conserje en las condiciones recibidas. El residente responde por deterioro o por no devolver llaves.',
+      'Prohibido interrumpir a quien medita, usar equipos musicales, usar la sala para otros eventos, ingresar mascotas, y consumir alimentos o alcohol.',
+      'Multa de 1 UF a 5 UF. Además, 3 meses sin uso del gimnasio ni de la sala.',
+      'Fuente: página de espacios comunes.'
+    ]},
+    { id: 'gimnasio', grupo: 'Espacios comunes', titulo: 'Gimnasio', claves: ['gimnasio', 'gym', 'maquinas de ejercicio'], lineas: [
+      'Horario: lunes a domingo, 06:00 a 24:00. El uso es gratuito para residentes.',
+      'Solo residentes con gastos comunes al día. Reserva por Comunidad Feliz o conserjería. Vestimenta deportiva y zapatillas adecuadas.',
+      'Se entrega al conserje en el mismo estado. El residente responde por mal uso de máquinas o por no devolver llaves.',
+      'Prohibido mover las máquinas, usar música sin audífonos, usar el gimnasio para otra cosa, entrar con vendajes que limiten el movimiento, consumir alcohol, sobrecargar máquinas, ingresar visitas o personas externas, y el uso con fines de lucro.',
+      'Multa de 1 UF a 5 UF y suspensión del gimnasio por 3 meses.',
+      'Fuente: página de espacios comunes.'
+    ]},
+    { id: 'cowork', grupo: 'Espacios comunes', titulo: 'Sala Co-Work', claves: ['cowork', 'co work', 'co-work', 'sala cowork', 'sala de trabajo'], lineas: [
+      'Horario: lunes a domingo, liberado. El uso no tiene costo para residentes.',
+      'Solo residentes con gastos comunes al día. Reserva por Comunidad Feliz o conserjería. Se pueden ingresar hasta 3 visitas.',
+      'Se entrega al conserje en las mismas condiciones. El residente responde por mal uso o por no devolver llaves.',
+      'Prohibido usarla para algo distinto de trabajo o estudio, consumir alcohol o alimentos, mover el mobiliario, y usar música sin audífonos.',
+      'Multa de 1 UF a 5 UF y suspensión de la sala por 3 meses.',
+      'Fuente: página de espacios comunes.'
+    ]},
+    { id: 'lavanderia', grupo: 'Espacios comunes', titulo: 'Lavandería', claves: ['lavanderia', 'lavadora', 'secadora', 'lavar ropa'], lineas: [
+      'Hay lavadoras y secadoras. El uso requiere pago.',
+      'El acceso se pide en conserjería y queda en el Libro de Lavandería, con el equipo utilizado.',
+      'Al terminar el ciclo hay 5 minutos para retirar la ropa. Después, conserjería puede autorizar que otra persona la retire. Si la ropa queda olvidada más tiempo, la multa es 1 UF por cada hora de retraso.',
+      'Hay que limpiar los filtros de pelusas y avisar la salida en conserjería. No limpiar: 1 UF.',
+      'Alterar o interrumpir el ciclo de otro residente: 2 UF y posible suspensión. Los daños se cobran en los gastos comunes. Reiterar faltas puede hacer perder el derecho de uso.',
+      'Fuente: página de espacios comunes.'
+    ]},
+    { id: 'fumar', grupo: 'Espacios comunes', titulo: 'Zona de fumar', claves: ['fumar', 'zona de fumar', 'cigarro', 'cigarrillo'], lineas: [
+      'Horario: lunes a domingo, de 07:00 a 23:00. Fuera de ese horario el área permanece cerrada.',
+      'Solo para cigarrillos, cigarros o dispositivos electrónicos permitidos por la ley. Menores solo con un adulto responsable.',
+      'Prohibido el ingreso de mascotas, las reuniones sociales prolongadas y el consumo de alcohol. Prohibido fumar sustancias ilícitas.',
+      'No se permiten ruidos molestos ni altavoces. Las colillas van a ceniceros o basureros. Prohibido encender fuego fuera de lo destinado al tabaco.',
+      'Multa establecida: 1 UF por evento. También puede haber amonestación, restricción o prohibición permanente.',
+      'Fuente: página de espacios comunes.'
+    ]},
+    { id: 'juegos', grupo: 'Espacios comunes', titulo: 'Zona de juegos', claves: ['zona de juegos', 'juegos infantiles', 'plaza de juegos'], lineas: [
+      'Horario: todos los días, de 10:00 a 20:00.',
+      'Solo residentes con gastos comunes al día. Los niños deben estar acompañados por un adulto.',
+      'Prohibido el ingreso de mascotas, equipos musicales o altavoces, jugar en jardines que dañen plantas, gritos, lenguaje ofensivo y alcohol.',
+      'Multa de 1 UF a 5 UF, cargada al gasto común.',
+      'Fuente: página de espacios comunes.'
+    ]},
+    { id: 'piscina', grupo: 'Espacios comunes', titulo: 'Piscina', claves: ['piscina', 'nadar', 'pileta'], lineas: [
+      'Martes a domingo: 10:00 a 20:00. Lunes: cerrado por mantención, según D.S. N°209. Viernes: apertura desde las 14:00.',
+      'Solo residentes con gastos comunes al día y con reserva en Comunidad Feliz. Visitas no autorizadas: multa de 2 UF a la unidad.',
+      'Hay que ducharse antes. Traje de baño obligatorio. Pelo largo con gorro o amarrado. Menores acompañados por un adulto.',
+      'No se permiten juegos bruscos, piqueros, inflables gigantes, mascotas, música fuerte, bañarse con heridas o vendajes, picnic, alcohol, fumar, ni jugar con elementos de seguridad.',
+      'Incumplimiento o daños: multa de 2 UF más el costo de reparación.',
+      'Fuente: página de espacios comunes.'
+    ]},
+    { id: 'reservas', grupo: 'Espacios comunes', titulo: 'Reservas de espacios comunes', claves: ['reservar espacio', 'reserva de espacio', 'espacios comunes', 'anticipacion reserva'], lineas: [
+      'No se puede usar un espacio común sin reserva previa.',
+      'Preguntas frecuentes: se reserva por Comunidad Feliz o conserjería, con mínimo 48 horas y hasta 2 semanas de antelación.',
+      'La página de espacios comunes publica, para salones, anticipación mínima de 48 horas y hasta 1 semana, y en requisitos al menos 24 horas en Comunidad Feliz.',
+      'Solo residentes con gastos comunes al día. Hay que entregar lista de invitados en conserjería, máximo 20 personas incluyendo residentes del departamento.',
+      'Horario general de preguntas frecuentes: domingo a jueves hasta las 22:00; viernes y sábado hasta la 01:00, excepto espacios del piso 1, que cierran a las 22:00.',
+      'Música solo a volumen moderado. Al terminar el horario, música y ruido deben cesar. El espacio se entrega limpio, ordenado y con el mobiliario igual.',
+      'Uso del espacio: $30.000 a gasto común. Limpieza de parrillas, si aplica: $15.000. Los daños se cobran según reparación.',
+      'En eventos, máximo 4 estacionamientos de visita por unidad, con permanencia máxima de 5 horas.',
+      'Sanciones: multas de 1 UF a 5 UF y suspensión del espacio por 3 meses.',
+      'Fuente: preguntas frecuentes y página de espacios comunes.'
+    ]},
+    { id: 'reglamento', grupo: 'Normativas', titulo: 'Reglamento', claves: ['reglamento', 'reglamento interno', 'debo cumplir', 'normas del edificio'], lineas: [
+      'Todo propietario, arrendatario o residente declara conocer y aceptar el reglamento. El desconocimiento no exime de sanciones.',
+      'El portal de inicio enlaza Reglamento Interno, Reglamento de Copropiedad, Plan de Emergencia, Manual del Propietario y Manejo de Reciclaje.',
+      'Fuente: preguntas frecuentes y portal de inicio.'
+    ]},
+    { id: 'gastos', grupo: 'Normativas', titulo: 'Gastos comunes', claves: ['gasto comun', 'gastos comunes', 'ggcc', 'cuando se publican', 'deuda de gastos'], lineas: [
+      'Los gastos comunes se publican durante los primeros 6 días hábiles de cada mes.',
+      'Las consultas de gastos comunes se hacen solo al correo de Administración: activawalkermartinez815@gmail.com.',
+      'Si no se pagan, se aplican intereses y sanciones conforme a la Ley 21.442.',
+      'Quien debe gastos comunes no puede usar los espacios comunes.',
+      'Fuente: preguntas frecuentes.'
+    ]},
+    { id: 'multas', grupo: 'Normativas', titulo: 'Multas', claves: ['quien aplica las multas', 'apelar multa', 'apelacion', 'como se cobran las multas', 'multas del reglamento'], lineas: [
+      'Aplican multas conserjería, jefe de edificio, administración y comité de administración.',
+      'La apelación se hace directamente ante la Administración, que evalúa cada caso según el Reglamento Interno.',
+      'Las multas se cargan a los gastos comunes del residente responsable.',
+      'Fuente: preguntas frecuentes.'
+    ]},
+    { id: 'registro', grupo: 'Normativas', titulo: 'Registro e ingreso de residentes', claves: ['registro de residentes', 'enrolamiento', 'enrolar', 'datos a la administracion', 'ingreso a la comunidad', 'huella', 'reconocimiento facial'], lineas: [
+      'Todos los residentes deben mantener sus datos actualizados. Es obligatorio registrar niños menores de edad y mascotas.',
+      'Administración pide datos personales, contacto y, si hay arriendo, copia del contrato. No entregar la información: multa desde 2 UF.',
+      'Después del registro obligatorio en conserjería, los nuevos residentes deben pedir al Jefe de Edificio el enrolamiento dactilar y facial.',
+      'No se enrola a visitas. Quedan excluidos propietarios que no viven en la comunidad, visitas frecuentes o familiares, y corredores.',
+      'Fuente: preguntas frecuentes.'
+    ]},
+    { id: 'visitas', grupo: 'Normativas', titulo: 'Visitas', claves: ['como ingresan las visitas', 'ingreso de visitas', 'visita debe', 'autorizacion de visita', 'responde por las visitas'], lineas: [
+      'La visita debe identificarse en conserjería, presentar carnet o pasaporte, y tener autorización previa del residente.',
+      'El residente que autoriza el ingreso responde por la conducta de la visita y por cualquier daño.',
+      'No se enrola a visitas en el sistema de acceso.',
+      'Fuente: preguntas frecuentes.'
+    ]},
+    { id: 'ocupacion', grupo: 'Normativas', titulo: 'Ocupación de departamentos', claves: ['ocupacion', 'cuantas personas', 'sobreocupacion', '1 dormitorio', '2 dormitorios', '3 dormitorios', 'capacidad maxima'], lineas: [
+      '1 dormitorio: máximo 2 personas. 2 dormitorios: máximo 4. 3 dormitorios: máximo 6.',
+      'Incluye a todas las personas que habitan la unidad, adultos y menores. Aplica a ocupación permanente, no a visitas ocasionales. No se permiten huéspedes permanentes adicionales.',
+      'Superar la ocupación: multa de 3 UF por cada mes en que se verifique el incumplimiento.',
+      'La Administración puede solicitar judicialmente el término del arriendo y permitir al propietario poner término unilateral al contrato.',
+      'Fuente: preguntas frecuentes.'
+    ]},
+    { id: 'arriendo', grupo: 'Normativas', titulo: 'Arrendatarios', claves: ['arrendatario', 'arrendatarios', 'contrato de arriendo', 'puedo arrendar'], lineas: [
+      'Sí pueden vivir arrendatarios si el contrato se informa a la Administración, los arrendatarios están registrados y cumplen el reglamento.',
+      'Si un arrendatario incumple en forma reiterada: multas, restricción de servicios o espacios comunes, y posible término anticipado del contrato.',
+      'Fuente: preguntas frecuentes.'
+    ]},
+    { id: 'usos', grupo: 'Normativas', titulo: 'Usos prohibidos del departamento', claves: ['apart hotel', 'hospedaje', 'uso comercial', 'peluqueria', 'consulta medica', 'usos prohibidos'], lineas: [
+      'No se permite destinar la unidad a apart hotel u hospedaje, consultas médicas o clínicas, peluquerías o servicios comerciales, bares, cantinas o centros de eventos, ni talleres o actividades productivas.',
+      'Multa: 5 UF por notificación.',
+      'Fuente: preguntas frecuentes.'
+    ]},
+    { id: 'encomiendas', grupo: 'Normativas', titulo: 'Encomiendas', claves: ['encomienda', 'encomiendas', 'paquete', 'delivery', 'cuanto tiempo encomienda', 'plazo encomienda'], lineas: [
+      'Se reciben en conserjería, por un plazo máximo de 48 horas.',
+      'El delivery no sube al departamento. El residente debe bajar a recibir el pedido.',
+      'Plazo: máximo 48 horas desde la notificación. Compras de supermercado o productos perecibles se retiran el mismo día.',
+      'El aviso llega por la App Comunidad Feliz.',
+      'La encomienda debe indicar nombre del residente y número de departamento. Sin identificación, puede no recibirse.',
+      'No se reciben objetos peligrosos, productos perecibles si no se retiran el mismo día, elementos ilegales, encomiendas con riesgo de derrame ni las que generen malos olores.',
+      'No retirar a tiempo puede generar advertencias, restricción del servicio y multas de 1 UF a 5 UF.',
+      'La Administración no responde por pérdidas de encomiendas ni por pedidos de supermercado en mal estado.',
+      'Fuente: preguntas frecuentes.'
+    ]},
+    { id: 'ruidos', grupo: 'Normativas', titulo: 'Ruidos, trabajos y fiestas', claves: ['ruido', 'ruidos', 'trabajo ruidoso', 'trabajos', 'fiesta', 'fiestas', 'reunion en el depto', 'musica fuerte'], lineas: [
+      'Los ruidos molestos fuera del horario del reglamento interno se sancionan.',
+      'Trabajos con ruido: lunes a viernes 09:00 a 18:00; sábado 09:00 a 14:00. Domingo y festivos no se permiten. Multa: 3 UF.',
+      'Fiestas o reuniones en departamentos: domingo a jueves hasta las 22:00; viernes, sábado y víspera de festivos hasta las 24:00. La puerta debe estar cerrada. Multa: 3 UF.',
+      'Eventos en espacios comunes: domingo a jueves hasta las 22:00; viernes, sábado y vísperas de feriados hasta la 01:00, excepto espacios del piso 1. Multa por ruidos molestos: 3 UF.',
+      'El primer llamado por ruido es advertencia. Si continúa, se aplica la multa, se deja constancia en el libro y Administración notifica por escrito. Los afectados pueden denunciar ante Paz Ciudadana.',
+      'Si la misma unidad reincide dentro de 1 año calendario, la multa es 5 UF por cada nueva infracción, contada desde la primera multa.',
+      'El ruido reiterado o molesto de mascotas también puede multarse.',
+      'Fuente: preguntas frecuentes.'
+    ]},
+    { id: 'balcones', grupo: 'Normativas', titulo: 'Fachada, terrazas y balcones', claves: ['fachada', 'terraza', 'balcon', 'balcones', 'cortina', 'cortinas', 'toldo', 'toldo', 'colgar ropa', 'parrilla electrica'], lineas: [
+      'La fachada es un bien común y no puede modificarse sin autorización expresa de la Administración.',
+      'Cerrar la terraza solo con autorización previa y según las especificaciones de la comunidad.',
+      'Solo se permiten las cortinas definidas por la inmobiliaria. Toldos: únicamente tipo roller vertical, del modelo y color autorizados.',
+      'Prohibido colgar ropa, maceteros o adornos en balcones. Luces decorativas no, si alteran la estética o generan riesgo eléctrico.',
+      'Prohibido botar agua, líquidos u objetos desde balcones o terrazas.',
+      'En balcones o terrazas solo se permiten parrillas eléctricas.',
+      'No se puede modificar el balcón o la terraza sin autorización previa.',
+      'Incumplimiento: multas desde 1 UF por evento, además del retiro del elemento.',
+      'Fuente: preguntas frecuentes.'
+    ]},
+    { id: 'estacionamientos', grupo: 'Normativas', titulo: 'Estacionamientos', claves: ['estacionamiento', 'estacionar', 'mal estacionado', 'velocidad', 'lavar el auto', 'estacionamiento de visita', 'estacionamientos de visitas'], lineas: [
+      'Cada unidad debe usar solo su estacionamiento asignado. Ocupar uno ajeno o uno de visitas sin autorización: 1 UF, y la multa se renueva cada 5 horas.',
+      'Se pide estacionar de preferencia aculatado, con el frente hacia la salida, sin invadir espacios vecinos. Mal estacionamiento: 1 UF.',
+      'Prohibido usar el estacionamiento como bodega, lavar vehículos, hacer trabajos mecánicos, y realizar juegos o actividades. Multa: 1 UF.',
+      'Velocidad máxima interior: 10 km/h. Exceso: 1 UF.',
+      'Los estacionamientos de visitas son solo para visitas. Un residente no puede ocuparlos.',
+      'La visita puede permanecer máximo 5 horas y luego debe esperar 24 horas para ingresar de nuevo. Si excede, hay multa por cada tramo de 5 horas adicionales.',
+      'El residente que autoriza a la visita responde por el uso del estacionamiento.',
+      'Una visita puede usar el estacionamiento de la unidad solo con autorización expresa del propietario. Uso no autorizado: 1 UF por evento, renovable cada 5 horas.',
+      'Fuente: preguntas frecuentes.'
+    ]},
+    { id: 'mascotas', grupo: 'Normativas', titulo: 'Mascotas', claves: ['mascota', 'mascotas', 'perro', 'perros', 'gato', 'gatos', 'bozal', 'correa'], lineas: [
+      'Las mascotas están permitidas con tenencia responsable y sin generar molestias.',
+      'Deben circular siempre con correa, arnés y bozal, bajo control del dueño.',
+      'No pueden ingresar a piscina, gimnasio, quinchos, salas comunes, estacionamientos, escaleras ni bicicleteros.',
+      'El dueño debe limpiar de inmediato cualquier suciedad. Si la mascota causa daños, el dueño paga la reparación y la multa.',
+      'Ruidos, malos olores o conducta agresiva: sanción en caso de reincidencia.',
+      'El incumplimiento puede generar multas de hasta 2 UF por evento.',
+      'Fuente: preguntas frecuentes.'
+    ]},
+    { id: 'personal', grupo: 'Normativas', titulo: 'Personal del edificio', claves: ['personal del edificio', 'conserjes', 'favores al conserje', 'instrucciones del personal', 'negar acceso'], lineas: [
+      'El personal es conserjes, jefe de edificio y personal de apoyo. Representan a la Administración.',
+      'Funciones: control de accesos, registro de visitas, seguridad, cumplimiento del reglamento y apoyo ante emergencias.',
+      'Residentes, visitas y proveedores deben respetar sus indicaciones. Faltar el respeto, agredir de palabra o de hecho es falta grave.',
+      'Pueden negar el ingreso si no se cumplen los protocolos de seguridad o identificación.',
+      'No hacen encargos personales ni actividades ajenas a sus funciones.',
+      'Pueden informar y cursar infracciones según el reglamento, y deben resguardar los datos de residentes y visitas.',
+      'Fuente: preguntas frecuentes.'
+    ]},
+    { id: 'ducto', grupo: 'Normativas', titulo: 'Ducto de basura', claves: ['ducto', 'basura', 'ducto de basura', 'botar basura'], lineas: [
+      'El ducto se usa entre las 06:00 y las 23:00. Fuera de horario: multa de 3 UF por evento.',
+      'Solo basura domiciliaria bien embolsada y cerrada.',
+      'Prohibido botar vidrios, cartones o cajas, escombros, arena de gato, objetos cortopunzantes, objetos voluminosos, y líquidos o agua.',
+      'Quien tape o dañe el ducto asume la reparación y la multa. Dejar basura fuera del ducto también es infracción.',
+      'Fuente: preguntas frecuentes.'
+    ]},
+    { id: 'suspension', grupo: 'Normativas', titulo: 'Suspensión de servicios', claves: ['suspension de servicio', 'corte de luz', 'suspender servicio', 'morosidad', 'shaft'], lineas: [
+      'Por morosidad en gastos comunes, conforme a la Ley 21.442 y el reglamento interno.',
+      'Con deuda vencida reiterada, la Administración puede iniciar la suspensión, principalmente del suministro eléctrico del departamento.',
+      'Debe avisar antes al residente. El servicio se reactiva al regularizar la deuda, intereses y cargos.',
+      'La suspensión y la reposición pueden cobrarse en los gastos comunes. La suspensión no elimina la deuda.',
+      'Violar o forzar la puerta de los shaft es falta grave: sanción de 5 UF.',
+      'Fuente: preguntas frecuentes.'
+    ]}
+  ];
+  var WM_GRUPOS = ['Contactos', 'Servicios', 'Espacios comunes', 'Normativas'];
+
+  function wmHayClave(t, k) {
+    k = norm(k);
+    if (!k) return false;
+    if (k.length <= 3) return new RegExp('(^|[^a-z0-9])' + k.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '([^a-z0-9]|$)').test(t);
+    return t.indexOf(k) >= 0;
+  }
+  function wmPuntaje(t, tema) {
+    var sc = 0;
+    (tema.claves || []).forEach(function (k) {
+      if (!wmHayClave(t, k)) return;
+      sc += norm(k).indexOf(' ') >= 0 ? 4 : (norm(k).length <= 3 ? 3 : 2);
+    });
+    return sc;
+  }
+  function wmOperativo(t) {
+    var norma = /\b(horario|horarios|norma|normas|normativa|regla|reglas|reglamento|multa|multas|costo|cuesta|precio|puedo|permite|permitido|prohib|requisito|anticipacion|cuanto|quien|como se|como ingres|como reserv|que pasa|plazo|uf|apel|donde se)\b/.test(t);
+    if (norma) return false;
+    if (/\b(hoy|manana|ayer|pendiente|pendientes|agenda|calendario|por entregar|activas|vigentes)\b/.test(t)) return true;
+    if (/^(encomiendas?|paquetes?|visitas?|reservas?|mudanzas?|multas?|morosos?|quinchos?|salones?|espacios?)$/.test(t)) return true;
+    return false;
+  }
+  function wmIndice(grupo) {
+    var r = R(grupo ? grupo : 'Temas del edificio');
+    p(r, 'Respondo con lo publicado en el portal de inicio, espacios comunes y preguntas frecuentes. Elige un tema o pregúntame directo.');
+    WM_GRUPOS.forEach(function (g) {
+      if (grupo && g !== grupo) return;
+      h(r, g);
+      WM_TEMAS.filter(function (tema) { return tema.grupo === g; }).forEach(function (tema) {
+        item(r, { t: tema.titulo, fn: function () { artPreguntar(tema.titulo); } });
+      });
+    });
+    return r;
+  }
+  function wmMostrar(tema, otros) {
+    var r = R(tema.titulo);
+    p(r, tema.grupo);
+    tema.lineas.forEach(function (linea) { p(r, linea); });
+    if (otros && otros.length) {
+      h(r, 'También puede servirte');
+      otros.slice(0, 3).forEach(function (o) {
+        item(r, { t: o.titulo, fn: function () { artPreguntar(o.titulo); } });
+      });
+    }
+    acc(r, 'Ver temas del edificio', 'book', function () { artPreguntar('temas del edificio'); });
+    return r;
+  }
+  function wmConsultar(q) {
+    var t = norm(q || '').trim();
+    if (!t) return null;
+    if (/^(temas del edificio|temas|normas del edificio|normativas|servicios del edificio|horarios del edificio)$/.test(t)) return wmIndice('');
+    if (/^(servicios|nuestros servicios)$/.test(t)) return wmIndice('Servicios');
+    if (/^(espacios comunes|horarios de espacios)$/.test(t)) return wmIndice('Espacios comunes');
+    if (/^(normativas|nuestras normativas|normas)$/.test(t)) return wmIndice('Normativas');
+    if (/^(contactos|contactos del edificio)$/.test(t)) return wmMostrar(WM_TEMAS[0]);
+    if (/^horarios?$/.test(t)) {
+      var rh = R('Horarios publicados');
+      p(rh, 'Estos son los horarios que están en las páginas oficiales. Pregúntame el tema para ver el detalle.');
+      ['mudanzas', 'piscina', 'gimnasio', 'yoga', 'quinchos', 'salones', 'cowork', 'fumar', 'juegos', 'ducto', 'ruidos', 'apertura'].forEach(function (id) {
+        var tema = WM_TEMAS.filter(function (x) { return x.id === id; })[0];
+        if (tema) item(rh, { t: tema.titulo, m: tema.lineas[0], fn: function () { artPreguntar(tema.titulo); } });
+      });
+      return rh;
+    }
+    if (wmOperativo(t)) return null;
+    var exacto = WM_TEMAS.filter(function (tema) { return norm(tema.titulo) === t; })[0];
+    if (exacto) return wmMostrar(exacto);
+    var hits = WM_TEMAS.map(function (tema) { return { tema: tema, sc: wmPuntaje(t, tema) }; }).filter(function (x) { return x.sc >= 2; }).sort(function (a, b) { return b.sc - a.sc; });
+    if (!hits.length) return null;
+    if (hits.length > 1 && hits[0].sc === hits[1].sc && hits[0].sc < 4) {
+      var rm = R('Encontré más de un tema');
+      p(rm, 'Puedo responder con las páginas oficiales. Elige el tema:');
+      hits.slice(0, 4).forEach(function (x) { item(rm, { t: x.tema.titulo, fn: function () { artPreguntar(x.tema.titulo); } }); });
+      return rm;
+    }
+    return wmMostrar(hits[0].tema, hits.slice(1, 4).map(function (x) { return x.tema; }));
+  }
+  function esGuiaApp(t) {
+    if (/primeros pasos|soy nuevo|soy nueva|como funciona la app|como uso la app|como uso el chat/.test(t)) return true;
+    if (/\b(como registro|como anoto|como marco|como entrego|donde registro|donde veo|donde queda)\b/.test(t)) return true;
+    if (/^(como|donde)\b/.test(t) && /\b(modulo|menu|nomina|asistencia|novedad|chat|turno|residente|ficha|multa)\b/.test(t) && !/\b(horario|norma|regla|reglamento|uf|apel)\b/.test(t)) return true;
+    return false;
+  }
+
+  /* ---------- Guía para quien recién empieza ---------- */
+  function guiaUso() {
+    var g = app.rol === 'gestion';
+    var items = g ? [
+      ['Primeros pasos en Gestión', ['Abre Panel de Control para ver los avisos del día.', 'Usa Chat interno para hablar con Conserjería. Lo que escribas aquí lo ve el equipo de turno.', 'En el módulo Conserjería revisas el libro de novedades, puedes gestionarlas y dejar notas internas.', 'Pregúntame «cómo registro una multa» o «dónde veo la nómina» y te indico el módulo.']],
+      ['Cómo hablar con Conserjería', ['Abre Chat interno y escribe el mensaje.', 'Para referirte a una novedad, escribe # y su número, o cítala desde la pestaña Novedades.', 'Puedes adjuntar una foto o un archivo con el botón +, o pegando una captura.', 'Si el mensaje es urgente, dilo al inicio para que se note.']],
+      ['Cómo gestionar una novedad', ['Entra al módulo Conserjería y abre la novedad.', 'Cambia el seguimiento, deja una observación y responde las notas internas.', 'Si hace falta, avisa a Conserjería citando esa novedad en el chat.']],
+      ['Cómo registrar una multa', ['Abre Multas en el menú lateral.', 'En Registrar Multa elige Multa o Anulación de multa.', 'Indica la unidad, el residente, la fecha y el motivo.', 'Si la multa nace de una novedad, usa Traer novedad de Conserjería. Revisa el contenido y guarda.']],
+      ['Dónde ver la nómina', ['Abre Nómina Mensual, en Finanzas y servicios.', 'Elige el mes en Consultar nómina de.', 'Ahí ves los registros del personal de ese mes. El mes anterior también se puede consultar.']],
+      ['Dónde está cada módulo', ['Panel de Control: avisos y pendientes.', 'Conserjería: libro de novedades y lo que registra el turno.', 'En el menú también están Mudanzas, Espacios Comunes, Multas, Morosos, Postventa y Nómina Mensual.', 'Si no ves un módulo, tu usuario no tiene permiso para abrirlo.']]
+    ] : [
+      ['Primeros pasos en Conserjería', ['Abre el turno con tu nombre antes de registrar cualquier cosa.', 'Revisa Visitas, Encomiendas y el libro de Novedades al empezar.', 'Todo lo que registres queda asociado a tu turno.', 'Si no sabes dónde hacer algo, pregúntame: «cómo registro una visita» o «cómo entrego una encomienda».']],
+      ['Cómo registrar una visita', ['Abre Visitas. En Registrar ingreso completa RUT o documento, nombre y unidad.', 'Si llega en vehículo, marca esa opción e indica la patente y el número de estacionamiento. El prefijo EV- ya está puesto.', 'Una visita particular tiene cupo de 2 vehículos por unidad. Si ese día hay un espacio reservado, el cupo es 4 por cada espacio.', 'Al retirarse, registra la salida desde la lista de quienes siguen dentro. Las visitas a pie no llevan salida.']],
+      ['Cómo entregar una encomienda', ['Registra el paquete al recibirlo, con la unidad y una foto si corresponde.', 'Avísale a la unidad.', 'Cuando la retiren, márcala como entregada. No la dejes entregada antes.']],
+      ['Cómo anotar una novedad', ['Abre Novedades y elige la categoría correcta. Esa tipificación es lo que después usa Gestión.', 'Describe qué pasó, dónde y a qué hora.', 'Puedes dejar una nota interna. Gestión y Administración pueden responderla.', 'Si te equivocas en el turno actual, puedes editar la novedad.']],
+      ['Cómo marcar asistencia', ['En Control de Asistencia sigue la guía de marcación.', 'La salida pide foto. No se puede marcar salida sin ella.', 'El historial de asistencia lo ve solo Administración.']],
+      ['Cómo usar el chat', ['El chat es para coordinarte con Gestión.', 'Puedes citar una novedad con # y su número.', 'Adjunta fotos con el botón + o pegando una captura.', 'Pregúntame en privado una norma, un horario o cómo usar la aplicación. Lo que me preguntes no lo ve el resto.']]
+    ];
+    return items;
+  }
+  function rGuiaUso(q) {
+    var t = norm(q || '');
+    var lista = guiaUso();
+    var elegido = null, mejor = 0;
+    lista.forEach(function (g) {
+      var sc = palabras(g[0] + ' ' + g[1].join(' ')).filter(function (w) { return t.indexOf(w) >= 0; }).length;
+      if (/primer|empez|nuevo|nueva|iniciar|comenz/.test(t) && /Primeros/.test(g[0])) sc += 4;
+      if (/visita|vehiculo|patente|estacionamiento/.test(t) && /visita/.test(norm(g[0]))) sc += 4;
+      if (/encomienda|paquete/.test(t) && /encomienda/.test(norm(g[0]))) sc += 4;
+      if (/novedad|bitacora|anotar|registrar una novedad/.test(t) && /novedad/.test(norm(g[0]))) sc += 4;
+      if (/asistencia|marcar|marcacion|foto/.test(t) && /asistencia/.test(norm(g[0]))) sc += 4;
+      if (/chat|mensaje|adjunt/.test(t) && /chat|hablar/.test(norm(g[0]))) sc += 3;
+      if (/modulo|donde|menu|permiso/.test(t) && /módulo|modulo|Dónde/.test(g[0] + norm(g[0]))) sc += 3;
+      if (/multa/.test(t) && /multa/.test(norm(g[0]))) sc += 5;
+      if (/nomina|sueldo|liquidacion/.test(t) && /nomina/.test(norm(g[0]))) sc += 5;
+      if (/moroso/.test(t) && /módulo|Primeros|Dónde/.test(g[0])) sc += 3;
+      if (/reclamo|postventa/.test(t) && /módulo|Primeros|Dónde/.test(g[0])) sc += 3;
+      if (sc > mejor) { mejor = sc; elegido = g; }
+    });
+    if (!elegido || mejor < 2) {
+      var falta = R('Guía de la aplicación');
+      p(falta, 'No tengo una guía de la aplicación para esa consulta.');
+      p(falta, 'Si es una norma o un servicio del edificio, pregúntame el tema. También puedes ver «temas del edificio» o «primeros pasos».');
+      acc(falta, 'Temas del edificio', 'book', function () { artPreguntar('temas del edificio'); }, true);
+      return falta;
+    }
+    var r = R(elegido[0]);
+    elegido[1].forEach(function (pso, i) { p(r, (i + 1) + '. ' + pso); });
+    if (lista.length > 1) {
+      h(r, 'También puedes preguntarme');
+      lista.filter(function (g) { return g !== elegido; }).slice(0, 4).forEach(function (g) {
+        item(r, { t: g[0], fn: function () { artPreguntar(g[0]); } });
+      });
+    }
+    acc(r, 'Ver guía del chat', 'circle-question', function () { guia(true); });
+    return r;
+  }
+  function esPreguntaDeUso(t) {
+    if (/como esta el edificio|que paso|que me perdi|resumen/.test(t)) return false;
+    return /\b(como registro|como anoto|como marco|como entrego|como uso|como hago|como se|como funciona|como empiezo|donde registro|donde veo|donde queda|donde esta el modulo|primeros pasos|soy nuevo|soy nueva|no se como|no entiendo|explicame|ensename|paso a paso|para que sirve)\b/.test(t)
+      || (/^(como|donde)\b/.test(t) && /\b(visita|encomienda|novedad|asistencia|chat|turno|modulo|multa|nomina|reclamo)\b/.test(t));
+  }
+
+  /* ---------- IA opcional ---------- */
+  function artClaveIa() {
+    if (!app.iaClave) return Promise.resolve('');
+    if (art.claveP) return art.claveP;
+    art.claveP = Promise.resolve().then(function () { return app.iaClave(); }).then(function (k) {
+      art.claveP = null;
+      return String(k || '').trim();
+    }, function () { art.claveP = null; return ''; });
+    return art.claveP;
+  }
+  function artContextoIa() {
+    var nov = libro().filas.slice(0, 12).map(function (n) {
+      return '#' + numero(n) + ' ' + app.categoria(n).label + (n.depto ? ' unid. ' + n.depto : '') + ': ' + corto(n.texto, 140);
+    });
+    var msgs = mensajes().slice(-8).map(function (x) { return autorDe(x.d) + ': ' + corto(x.d.soloAdjunto ? nombresAdj(x.d) : x.d.texto, 140); });
+    var ag = (sm.agenda || []).filter(function (x) { return x.fecha >= hoyIso() && x.fecha <= masDias(hoyIso(), 2); }).slice(0, 8).map(agLinea);
+    var est = contexto().slice(0, 6).map(function (c) { return c.t + (c.d ? ' — ' + c.d : ''); });
+    return { rol: app.rol, fecha: hoyIso(), novedades: nov, chat: msgs, agenda: ag, estado: est };
+  }
+  function artLlamarIa(tarea, pregunta, extra) {
+    return artClaveIa().then(function (key) {
+      if (!key) return null;
+      var cuerpo = {
+        systemInstruction: { parts: [{ text: 'Eres Arturito, asistente de un edificio residencial. Hablas en español de Chile, claro y breve. Respondes normas y servicios solo con el contexto. No inventes hechos, unidades, horarios, multas ni autorizaciones. Si un dato no está en el contexto, dilo. No pidas ni repitas claves. Responde solo con JSON.' }] },
+        contents: [{ role: 'user', parts: [{ text: JSON.stringify({ tarea: tarea, pregunta: String(pregunta || '').slice(0, 1200), extra: extra || null, contexto: artContextoIa() }) + '\nDevuelve JSON: {"respuesta":"texto para el usuario","borrador":"mensaje listo para el chat, o vacío","pasos":["paso 1"]}' }] }],
+        generationConfig: { temperature: 0.3, responseMimeType: 'application/json' }
+      };
+      var modelos = ['gemini-2.0-flash', 'gemini-2.5-flash'];
+      function intentar(i) {
+        if (i >= modelos.length) return Promise.resolve(null);
+        return fetch('https://generativelanguage.googleapis.com/v1beta/models/' + modelos[i] + ':generateContent?key=' + encodeURIComponent(key), {
+          method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(cuerpo)
+        }).then(function (res) {
+          if (res.status === 404) return intentar(i + 1);
+          if (!res.ok) return null;
+          return res.json().then(function (data) {
+            var raw = data && data.candidates && data.candidates[0] && data.candidates[0].content && data.candidates[0].content.parts
+              ? data.candidates[0].content.parts.map(function (p) { return p.text || ''; }).join('') : '';
+            try { return JSON.parse(String(raw).replace(/^```json\s*|```$/g, '').trim()); } catch (e) { return null; }
+          });
+        }).catch(function () { return intentar(i + 1); });
+      }
+      return intentar(0);
+    });
+  }
+  function artAplicarIa(r, ia) {
+    if (!ia || !ia.respuesta) return r;
+    var out = R(r && r.titulo ? r.titulo : 'Arturito');
+    String(ia.respuesta).split(/\n+/).map(function (x) { return x.trim(); }).filter(Boolean).slice(0, 8).forEach(function (x) { p(out, x); });
+    (ia.pasos || []).slice(0, 6).forEach(function (x, i) { if (x) p(out, (i + 1) + '. ' + x); });
+    if (ia.borrador) borrador(out, String(ia.borrador).slice(0, 2000));
+    else if (r && r.partes) r.partes.forEach(function (x) { if (x.k === 'b') borrador(out, x.t); });
+    if (r && r.partes) r.partes.forEach(function (x) { if (x.k === 'i') out.partes.push(x); });
+    if (r && r.acc) r.acc.forEach(function (a) {
+      if (/^Usar en el chat$|^Copiar$/.test(a.t) && out.acc.some(function (b) { return b.t === a.t; })) return;
+      out.acc.push(a);
+    });
+    out.ia = true;
+    return out;
   }
 
   /* ---------- Arturito ---------- */
-  var art = { log: [], acciones: [], ocupado: false, cola: [] };
+  var art = { log: [], acciones: [], ocupado: false, cola: [], pendiente: '' };
   function artSvg(cls, animo) {
     var boca = animo === 'alerta' ? 'M27 41 Q32 38 37 41' : (animo === 'piensa' ? 'M27 40 L37 40' : 'M26 39 Q32 44 38 39');
     return '<span class="cx-art-ico ' + (cls || '') + '" aria-hidden="true"><svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg">' +
@@ -31291,7 +31855,10 @@ var ChatFlujo = (function (app) {
     var ms = mensajes().filter(function (x) { return mismaUnidad(unidadDe(x.d.texto), u); }).slice(-4).reverse();
     var extra = [];
     try { extra = (app.unidad && app.unidad(u)) || []; } catch (e) {}
-    if (!novs.length && !ag.length && !ms.length && !extra.length) return p(r, 'No encontré novedades, actividades ni mensajes de la unidad ' + u + '.');
+    var resis = [];
+    try { resis = (app.residentes && app.residentes(u)) || []; } catch (eRes) {}
+    if (!novs.length && !ag.length && !ms.length && !extra.length && !resis.length) return p(r, 'No encontré residentes, novedades, actividades ni mensajes de la unidad ' + u + '.');
+    if (resis.length) { h(r, 'Residentes'); resis.slice(0, 8).forEach(function (c) { item(r, { t: c.t, m: c.d || '' }); }); }
     if (extra.length) { h(r, 'Ahora en el edificio'); extra.forEach(function (c) { itemCtx(r, c); }); }
     if (ag.length) { h(r, 'Agenda'); ag.slice(0, 4).forEach(function (x) { itemAg(r, x); }); }
     if (novs.length) { h(r, pl(novs.length, 'novedad', 'novedades')); novs.slice(0, 5).forEach(function (n) { itemNov(r, n); }); }
@@ -31371,39 +31938,46 @@ var ChatFlujo = (function (app) {
     if (rel.length && !cor) acc(r, 'Citar #' + numero(rel[0]), 'quote-left', function () { citar(Number(rel[0].correlativo)); });
     return r;
   }
-  function rRedactar(q) {
-    var r = R('Redacción');
-    var actual = $('chatInput').value.trim();
-    var cuerpo = String(q || '').replace(/^.*?\b(redacta|redactar|redactame|escribe|escribir|escribeme|prepara|preparar|crea|crear|arma|armar)\b\s*/i, '')
-      .replace(/^(un|una|el|la)\s+/i, '').replace(/^(mensaje|aviso|solicitud|recordatorio|comunicado|respuesta)\s*/i, '').replace(/^(para|sobre|de|que|a)\s+/i, '').replace(/^(que|el|la)\s+/i, '').trim();
-    var nq = norm(q);
-    if (/respuesta/.test(nq) && !cuerpo) {
-      var l = mensajes().filter(function (x) { return !esMio(x.d); });
-      if (l.length) return rMensaje(l[l.length - 1].id);
+  function rPedirTexto(modo) {
+    art.pendiente = modo;
+    var r = R(modo === 'mejorar' ? 'Mejorar redacción' : 'Redactar mensaje');
+    if (modo === 'mejorar') {
+      p(r, 'Pega el mensaje que quieres ordenar. Lo dejo más claro y listo para usar en el chat.');
+      p(r, 'Ejemplo: el dpto 504 no tiene agua xq se corto la luz, xfa revisar.');
+    } else {
+      p(r, 'Dime qué quieres comunicar y te dejo el mensaje listo.');
+      p(r, 'Ejemplo: corte de agua mañana a las 10 en la torre, avisar a las unidades.');
     }
-    if (cuerpo.length < 4) {
+    return r;
+  }
+  function pareceBorrador(q) {
+    var t = String(q || '').trim();
+    if (t.length < 22 || /[?¿]/.test(t)) return false;
+    var n = norm(t);
+    if (/^(como|donde|cuando|quien|que|cual|cuanto|resumen|unidad|agenda|ayuda|hola|buenas)\b/.test(n)) return false;
+    if (esPreguntaDeUso(n) || /^unidad\s+\d/.test(n) || /^\d{3,4}$/.test(n)) return false;
+    var limpio = mejorar(t);
+    if (limpio === t || limpio === t + '.') return false;
+    return /\b(xq|pq|xfa|porfa|porfavor|tb|tbn|dpto|depto|msj)\b/.test(n) || t === t.toLowerCase();
+  }
+  function rRedactar(q) {
+    var pedido = redactarPedido(q);
+    var r = R('Redacción');
+    if (!pedido) {
+      var actual = $('chatInput') && $('chatInput').value.trim();
       if (actual) {
-        p(r, 'Así quedaría lo que tienes escrito:');
+        p(r, 'Tomé lo que tienes escrito en el chat y lo dejé más claro:');
+        if (mejorar(actual) !== actual) p(r, 'Original: ' + actual);
         return borrador(r, mejorar(actual));
       }
-      return p(r, 'Cuéntame qué quieres comunicar. Por ejemplo: «redacta un aviso de corte de agua mañana a las 10» o «redacta una solicitud para revisar el ascensor».');
+      return rPedirTexto(/mejor|corrige|ordena|redaccion/.test(norm(q)) ? 'mejorar' : 'redactar');
     }
-    var tipo = /urgente|emergencia/.test(nq) ? 'urgente' : (/solicitud|recordatorio/.test(nq) ? 'solicitud' : intencion(cuerpo));
-    var base = cuerpo.replace(/[.!?]+$/, '');
-    if (/^[A-ZÁÉÍÓÚÑ][a-záéíóúñ]/.test(base)) base = base.charAt(0).toLowerCase() + base.slice(1);
-    var texto;
-    if (/recordatorio/.test(nq)) texto = 'Les recuerdo ' + base + '.';
-    else if (tipo === 'urgente') texto = 'Urgente: ' + base + '. Por favor, atender a la brevedad.';
-    else if (tipo === 'solicitud') texto = 'Por favor, ' + base.replace(/^por favor,?\s*/i, '') + '. ¿Me confirman cuando esté listo?';
-    else if (/aviso|comunicado/.test(nq)) texto = 'Aviso: ' + base + '. Por favor, tenerlo presente.';
-    else texto = mejorar(cuerpo);
-    texto = mejorar(texto);
-    var u = unidadDe(texto);
-    var rel = relacionadas(texto, 0);
-    p(r, 'Te propongo este mensaje:');
-    borrador(r, texto);
-    if (rel.length) { h(r, 'Novedades que podrías citar'); rel.forEach(function (n) { itemNov(r, n); }); acc(r, 'Usar y citar #' + numero(rel[0]), 'quote-left', function () { usarBorrador(texto, { cor: Number(rel[0].correlativo) }); }); }
-    else if (u) acc(r, 'Ver unidad ' + u, 'building', function () { artPreguntar('unidad ' + u); });
+    p(r, pedido.texto === mejorar(pedido.original) ? 'Así quedaría, con la redacción ordenada:' : 'Te propongo este mensaje:');
+    if (mejorar(pedido.original) !== pedido.original) p(r, 'Partí de: ' + pedido.original);
+    borrador(r, pedido.texto);
+    var rel = relacionadas(pedido.texto, 0);
+    if (rel.length) { h(r, 'Novedades que podrías citar'); rel.forEach(function (n) { itemNov(r, n); }); acc(r, 'Usar y citar #' + numero(rel[0]), 'quote-left', function () { usarBorrador(pedido.texto, { cor: Number(rel[0].correlativo) }); }); }
+    else if (pedido.unidad) acc(r, 'Ver unidad ' + pedido.unidad, 'building', function () { artPreguntar('unidad ' + pedido.unidad); });
     return r;
   }
   function rBuscar(q) {
@@ -31417,8 +31991,12 @@ var ChatFlujo = (function (app) {
     var ag = (sm.agenda || []).filter(function (a) { return a.fecha >= hoyIso() && punt([agTitulo(a), a.nombre, a.unidad].join(' ')) >= min; });
     var dicho = String(q).split(/[^\wáéíóúñüÁÉÍÓÚÑÜ]+/).filter(function (w) { return ws.indexOf(norm(w)) >= 0; }).join(' ') || ws.join(' ');
     if (!novs.length && !ms.length && !ag.length) {
-      p(r, 'No encontré nada sobre «' + dicho + '».');
-      return p(r, 'Prueba con otra palabra o usa una de las opciones de abajo.');
+      var kb = wmConsultar(q);
+      if (kb) return kb;
+      p(r, 'No encontré eso en el chat, las novedades ni las páginas oficiales del edificio.');
+      p(r, 'Puedes preguntarme un tema, por ejemplo «horario de la piscina», «mudanzas» o «contactos».');
+      acc(r, 'Ver temas del edificio', 'book', function () { artPreguntar('temas del edificio'); }, true);
+      return r;
     }
     p(r, 'Encontré ' + [novs.length ? pl(novs.length, 'novedad', 'novedades') : '', ms.length ? pl(ms.length, 'mensaje', 'mensajes') : '', ag.length ? pl(ag.length, 'actividad', 'actividades') : ''].filter(Boolean).join(', ') + ' sobre «' + dicho + '».');
     ag.slice(0, 3).forEach(function (a) { itemAg(r, a); });
@@ -31429,17 +32007,20 @@ var ChatFlujo = (function (app) {
   }
   function rAyuda() {
     var r = R('Cómo puedo ayudarte');
-    p(r, 'Soy Arturito. Reviso el chat, el libro de novedades y la agenda para ayudarte a coordinarte. Lo que conversamos aquí es privado.');
-    ['«¿Qué me perdí?» o «resumen»', '«sin respuesta»', '«novedades de hoy», «de ayer» o «de la semana»', '«mudanzas de mañana» o «agenda»', '«unidad 504»', '«#120» para ver una novedad', '«busca filtración»', '«redacta una solicitud para revisar el ascensor»', app.rol === 'gestion' ? '«resumen para el equipo»' : '«entrega de turno»'].forEach(function (t) { item(r, { t: t }); });
-    p(r, 'También puedes escribir @arturito seguido de tu consulta en el chat.');
-    acc(r, 'Ver guía del chat', 'circle-question', function () { guia(true); });
+    p(r, 'Soy Arturito. Respondo con las normas y servicios publicados del edificio, y te ayudo a consultar el chat, las novedades y la agenda. Lo que me preguntas aquí es privado.');
+    ['«temas del edificio»', '«horario de la piscina»', '«horario de mudanzas»', '«contactos»', '«cómo ingresan las visitas»', '«primeros pasos»', '«unidad 504»', '«novedades de hoy»', '«agenda» o «mudanzas de mañana»', app.rol === 'gestion' ? '«resumen para el equipo»' : '«entrega de turno»'].forEach(function (t) { item(r, { t: t }); });
+    p(r, 'También puedes escribir @arturito y tu consulta en el chat.');
+    acc(r, 'Ver temas del edificio', 'book', function () { artPreguntar('temas del edificio'); }, true);
     return r;
   }
   function interpretar(q) {
     var t = norm(q).trim();
+    if (esGuiaApp(t)) return rGuiaUso(q);
+    var edificio = wmConsultar(q);
+    if (edificio) return edificio;
     if (/\b(redacta|redactar|redactame|escribe|escribir|escribeme|prepara|preparar|crea|crear|arma|armar)\b/.test(t) && !/turno|resumen/.test(t)) return rRedactar(q);
-    if (/\b(mejora|mejorar|corrige|corregir|ordena)\b/.test(t) && /redaccion|texto|mensaje|esto/.test(t)) return rRedactar('');
-    if (/\b(archivos?|adjuntos?|fotos?|imagen|imagenes|capturas?|pdf|documentos? compartidos?|notas? de voz)\b/.test(t) && !/novedad/.test(t)) return rArchivos(q);
+    if (/\b(mejora|mejorar|corrige|corregir|ordena|redaccion)\b/.test(t)) return rRedactar(q);
+    if (esPreguntaDeUso(t) || /primeros pasos|soy nuevo|soy nueva|como funciona|como uso/.test(t)) return rGuiaUso(q);
     if (/entrega de turno|cambio de turno|relevo|resumen para el equipo|para el equipo|^turno$/.test(t)) return rTurno();
     var num = t.match(/(?:#|novedad\s*(?:n[°ºo]\.?\s*)?)(\d{1,6})\b/);
     if (num) {
@@ -31475,7 +32056,7 @@ var ChatFlujo = (function (app) {
       return rNovedades(/\bayer\b/.test(t) ? 'ayer' : /semana/.test(t) ? 'semana' : 'hoy');
     }
     if (/^estado|estado (del|actual)|como esta el edificio|panel|avisos|alertas|consejo|que hago|prioridad/.test(t)) return rContexto();
-    if (/ayuda|que puedes|que haces|como funciona/.test(t)) return rAyuda();
+    if (/ayuda|que puedes|que haces/.test(t)) return rAyuda();
     if (/^(hola|buenas|buenos|hey)\b/.test(t) && t.length < 25) return rInicio();
     if (/^gracias/.test(t)) return p(R(''), '¡Con gusto! Aquí estoy si necesitas algo más.');
     return rBuscar(q);
@@ -31483,15 +32064,13 @@ var ChatFlujo = (function (app) {
   function rInicio() {
     var nombre = /@/.test(String(yo() || '')) ? '' : String(yo() || '').trim().split(/\s/)[0];
     var r = R(saludo() + (nombre && !/^(admin|invitado|administracion)$/i.test(norm(nombre)) ? ', ' + nombre : ''));
-    var sr = sinRespuesta();
     var hoy = hoyIso();
     var ag = (sm.agenda || []).filter(function (x) { return x.fecha === hoy; });
     var ctx = contexto();
     var frases = [];
-    if (sr.length) frases.push(pl(sr.length, 'mensaje que podría esperar respuesta', 'mensajes que podrían esperar respuesta'));
     if (ag.length) frases.push(pl(ag.length, 'actividad en la agenda de hoy', 'actividades en la agenda de hoy'));
-    p(r, frases.length ? 'Tienes ' + frases.join(', ') + '.' : 'El chat está al día. ¿En qué te ayudo?');
-    if (sr.length) itemMsg(r, sr[0], 'sin respuesta');
+    p(r, frases.length ? 'Tienes ' + frases.join(', ') + '.' : '¿En qué te ayudo?');
+    p(r, 'Pregúntame una norma o un servicio del edificio, por ejemplo «horario de la piscina», «mudanzas» o «contactos». Si recién empiezas, escribe «primeros pasos».');
     ag.slice(0, 2).forEach(function (x) { itemAg(r, x); });
     if (ctx.length) { h(r, app.contextoTitulo || 'Estado actual'); ctx.slice(0, 2).forEach(function (c) { itemCtx(r, c); }); }
     r.ops = true;
@@ -31525,16 +32104,14 @@ var ChatFlujo = (function (app) {
       (art.ocupado ? '<div class="cx-art-row">' + artSvg('', 'piensa') + '<div class="cx-art-b cx-art-dots"><i></i><i></i><i></i></div></div>' : '');
     var chipsA = $('cxArtChips');
     if (chipsA) chipsA.hidden = !art.log.some(function (e) { return e.yo; });
-    var rows = box.querySelectorAll('.cx-art-row');
-    var last = rows[rows.length - 1];
-    if (last && last.offsetHeight > box.clientHeight) box.scrollTop = last.offsetTop - box.offsetTop - 8;
-    else box.scrollTop = box.scrollHeight;
+    box.scrollTop = box.scrollHeight;
   }
   function artDatos() {
     return Promise.all([cargar(false), cargarAgenda()]);
   }
   function artInicio() {
     art.log = [];
+    art.pendiente = '';
     art.ocupado = true;
     artPintar();
     var marca = art.marca = {};
@@ -31555,20 +32132,37 @@ var ChatFlujo = (function (app) {
     var marca = art.marca;
     Promise.all([artDatos(), new Promise(function (ok) { setTimeout(ok, 350); })]).then(function () {
       if (art.marca !== marca) return;
-      var r;
+      var base;
       try {
-        if (q.k === 'mensaje') r = rMensaje(q.id);
-        else if (q.k === 'ag') r = rAgItem(q.x);
-        else r = interpretar(q.q);
+        if (q.k === 'mensaje') base = rMensaje(q.id);
+        else if (q.k === 'ag') base = rAgItem(q.x);
+        else if (art.pendiente && !/^(cancelar|no|olvidalo)\b/.test(norm(q.q || '')) && !esPreguntaDeUso(norm(q.q || '')) && !/^(primeros pasos|ayuda|resumen|unidad\b|como esta)/.test(norm(q.q || ''))) {
+          var modo = art.pendiente;
+          art.pendiente = '';
+          q.redactar = true;
+          base = modo === 'mejorar' ? rRedactar('mejora este mensaje: ' + q.q) : rRedactar('redacta ' + q.q);
+        } else {
+          art.pendiente = '';
+          base = interpretar(q.q);
+        }
       } catch (e) {
         console.warn('[chat] arturito', e);
-        r = p(R(''), 'No pude revisar eso ahora. Inténtalo de nuevo.');
+        base = p(R(''), 'No pude revisar eso ahora. Inténtalo de nuevo.');
       }
-      art.ocupado = false;
-      art.log.push({ r: r });
-      if (art.log.length > 24) art.log = art.log.slice(-24);
-      artPintar();
-      artSiguiente();
+      var tarea = q.k ? 'analizar' : ((q.redactar || /redact|mejor|corrige|ordena/i.test(q.q || '')) ? 'redactar' : 'responder');
+      var seguir = function (r) {
+        if (art.marca !== marca) return;
+        art.ocupado = false;
+        art.log.push({ r: r });
+        if (art.log.length > 24) art.log = art.log.slice(-24);
+        artPintar();
+        artSiguiente();
+      };
+      var sinDato = base && (base.partes || []).some(function (x) { return x.k === 'p' && /No encontré/.test(x.t); });
+      if (art.pendiente || (tarea !== 'redactar' && !sinDato)) return seguir(base);
+      artLlamarIa(tarea, q.label || q.q || '', { local: (base.partes || []).filter(function (x) { return x.k === 'p' || x.k === 'b'; }).map(function (x) { return x.t; }).slice(0, 8) }).then(function (ia) {
+        seguir(ia ? artAplicarIa(base, ia) : base);
+      }, function () { seguir(base); });
     });
   }
   function artPreguntar(q, label) {
@@ -31589,23 +32183,21 @@ var ChatFlujo = (function (app) {
   function artIndicador() {
     var tab = document.querySelector('#chatDock [data-cx-vista="arturito"]');
     if (!tab) return;
-    var sr = sinRespuesta().length;
-    $('cxArtDot').hidden = !sr;
-    tab.title = sr ? 'Arturito: hay mensajes que podrían esperar respuesta' : 'Tu asistente privado: resume, busca y redacta';
+    $('cxArtDot').hidden = true;
+    tab.title = 'Tu asistente: normas del edificio, novedades y uso de la app';
   }
 
   function artOpciones() {
     var g = app.rol === 'gestion';
     return [
-      ['Resumen del chat', 'resumen', 'wand-magic-sparkles', 'Lo importante que pasó'],
-      ['Sin respuesta', 'sin respuesta', 'reply', 'Mensajes por contestar'],
-      ['Novedades de hoy', 'novedades de hoy', 'book', 'Lo registrado en el libro'],
+      ['Temas del edificio', 'temas del edificio', 'book', 'Normas, servicios y horarios'],
+      ['Horarios', 'horarios', 'clock', 'Piscina, mudanzas, gimnasio y más'],
+      ['Contactos', 'contactos', 'address-book', 'Administración y conserjería'],
+      ['Novedades de hoy', 'novedades de hoy', 'clipboard', 'Lo registrado en el libro'],
       ['Agenda', 'agenda', 'calendar-days', 'Mudanzas y espacios comunes'],
       [g ? 'Avisos del panel' : 'Estado del edificio', 'estado', g ? 'gauge' : 'building', g ? 'Alertas de los módulos' : 'Encomiendas, visitas y reservas'],
       [g ? 'Resumen para el equipo' : 'Entrega de turno', g ? 'resumen para el equipo' : 'entrega de turno', 'people-arrows', 'Un mensaje listo para enviar'],
-      ['Redactar mensaje', 'redacta', 'pen-nib', 'Te ayudo a escribirlo'],
-      ['Archivos', 'archivos', 'paperclip', 'Fotos y documentos del chat'],
-      ['Ayuda', 'ayuda', 'circle-question', 'Ejemplos de preguntas']
+      ['Primeros pasos', 'primeros pasos', 'graduation-cap', 'Guía si recién empiezas']
     ];
   }
 
@@ -31627,7 +32219,7 @@ var ChatFlujo = (function (app) {
     ap.innerHTML = '<div class="cx-art-top"><span>' + fa('lock') + ' Conversación privada con Arturito</span><button type="button" class="cx-x" data-sm="art-limpiar" title="Empezar de nuevo" aria-label="Empezar de nuevo">' + fa('rotate-left') + '</button></div>' +
       '<div class="cx-art-log" id="cxArtLog" role="log" aria-live="polite"></div>' +
       '<div class="cx-art-foot"><div class="cx-chips" id="cxArtChips" hidden>' + chips.map(function (c) { return '<button type="button" class="cx-chip" data-sm="art" data-v="' + esc(c[1]) + '" data-l="' + esc(c[0]) + '" title="' + esc(c[3]) + '">' + fa(c[2]) + ' ' + esc(c[0]) + '</button>'; }).join('') + '</div>' +
-      '<form class="cx-art-form" id="cxArtForm" autocomplete="off"><input type="text" id="cxArtInput" class="cx-search" maxlength="400" placeholder="Escribe tu pregunta, ej.: unidad 504" aria-label="Pregunta para Arturito"><button type="submit" class="cx-btn is-primary" aria-label="Preguntar">' + fa('paper-plane') + '</button></form></div>';
+      '<form class="cx-art-form" id="cxArtForm" autocomplete="off"><input type="text" id="cxArtInput" class="cx-search" maxlength="1200" placeholder="Pregunta una norma, un horario o cómo usar la app" aria-label="Pregunta para Arturito"><button type="submit" class="cx-btn is-primary" aria-label="Preguntar">' + fa('paper-plane') + '</button></form></div>';
     panel.insertBefore(ap, $('cxPanel').nextSibling);
     $('cxArtForm').addEventListener('submit', function (e) {
       e.preventDefault();
@@ -32558,7 +33150,7 @@ var ChatFlujo = (function (app) {
       ['Las pestañas', [
         ['comments', 'Conversación', 'Todos los mensajes entre Gestión y Conserjería.', 'chat'],
         ['book', 'Novedades', 'Revisa el libro de novedades y cita una en el chat.', 'novedades'],
-        ['art', 'Arturito', 'Tu asistente privado. Resume, busca y te ayuda a redactar. Nadie más ve lo que le preguntas.', 'arturito']
+        ['art', 'Arturito', 'Tu asistente privado. Te explica cómo usar la app, busca y mejora la redacción.', 'arturito']
       ]],
       ['Al escribir', [
         ['plus', 'Botón +', 'Adjunta archivos, graba una nota de voz, cita una novedad o usa una respuesta rápida.', 'mas'],
