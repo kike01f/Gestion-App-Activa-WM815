@@ -1907,6 +1907,25 @@
         #conserjeria .cons-fecha small { display: block; color: var(--gray-500); font-size: 0.75rem; }
         #conserjeria .cons-desc { min-width: 16rem; max-width: 34rem; white-space: pre-wrap; line-height: 1.45; }
         #conserjeria .cons-extra { margin-top: 0.3rem; font-size: 0.75rem; color: var(--gray-500); }
+        #conserjeria .ni-resumen { display: block; width: 100%; margin-top: 0.4rem; padding: 0.4rem 0.55rem; text-align: left; font: inherit; font-size: 0.76rem; line-height: 1.4; color: var(--text-primary); background: rgba(234, 179, 8, 0.09); border: 0; border-left: 3px solid rgba(234, 179, 8, 0.7); border-radius: 6px; cursor: pointer; }
+        #conserjeria .ni-resumen:hover { background: rgba(234, 179, 8, 0.16); }
+        #conserjeria .ni-resumen span { display: block; margin-top: 0.2rem; color: var(--gray-500); }
+        #modalNotaConserjeriaGestion [hidden] { display: none !important; }
+        #modalNotaConserjeriaLista { display: flex; flex-direction: column; gap: 0.5rem; max-height: min(45vh, 360px); overflow-y: auto; margin-bottom: 0.85rem; padding-right: 0.2rem; text-align: left; }
+        #modalNotaConserjeriaGestion .ni-item { padding: 0.55rem 0.7rem; border-radius: 10px; background: var(--bg-secondary); border: 1px solid var(--border-color); }
+        #modalNotaConserjeriaGestion .ni-item.is-raiz { background: rgba(234, 179, 8, 0.1); border-color: rgba(234, 179, 8, 0.45); }
+        #modalNotaConserjeriaGestion .ni-item.is-resp { margin-left: 0.9rem; }
+        #modalNotaConserjeriaGestion .ni-item.is-edit { outline: 2px solid var(--primary); }
+        #modalNotaConserjeriaGestion .ni-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 0.3rem; font-size: 0.74rem; color: var(--gray-500); margin-bottom: 0.25rem; }
+        #modalNotaConserjeriaGestion .ni-meta strong { color: var(--text-primary); font-size: 0.8rem; }
+        #modalNotaConserjeriaGestion .ni-rol { padding: 0.05rem 0.4rem; border-radius: 999px; font-size: 0.66rem; font-weight: 700; background: rgba(59, 130, 246, 0.18); color: var(--text-primary); }
+        #modalNotaConserjeriaGestion .ni-rol.is-gestion { background: rgba(16, 185, 129, 0.2); }
+        #modalNotaConserjeriaGestion .ni-rol.is-admin { background: rgba(212, 160, 23, 0.25); }
+        #modalNotaConserjeriaGestion .ni-acc { margin-left: auto; display: inline-flex; gap: 0.2rem; }
+        #modalNotaConserjeriaGestion .ni-acc button { border: 0; background: transparent; color: var(--gray-500); cursor: pointer; padding: 0.2rem 0.35rem; border-radius: 6px; font-size: 0.75rem; }
+        #modalNotaConserjeriaGestion .ni-acc button:hover { color: var(--text-primary); background: var(--bg-primary); }
+        #modalNotaConserjeriaGestion .ni-body { font-size: 0.9rem; line-height: 1.45; color: var(--text-primary); white-space: pre-wrap; overflow-wrap: anywhere; }
+        #modalNotaConserjeriaGestion .ni-vacio { margin: 0; padding: 0.7rem; font-size: 0.86rem; color: var(--gray-500); border: 1px dashed var(--border-color); border-radius: 10px; }
         #conserjeria tr.is-dest > td { background: rgba(245, 158, 11, 0.1); }
         #conserjeria .cons-acc { display: flex; align-items: center; gap: 0.3rem; white-space: nowrap; }
         #conserjeria .cons-acc button { appearance: none; padding: 0.3rem 0.55rem; border-radius: 7px; border: 1px solid var(--border-color); background: var(--bg-secondary); color: var(--text-primary); font: inherit; font-size: 0.75rem; font-weight: 600; cursor: pointer; }
@@ -15070,18 +15089,20 @@ body.carga-bloqueada { overflow: hidden; }
         </div>
     </div>
 
-    <div id="modalNotaConserjeriaGestion" class="modal-overlay">
+    <div id="modalNotaConserjeriaGestion" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="modalNotaConserjeriaTitulo">
         <div class="modal-confirm" style="max-width: 560px; width: 100%;">
-            <h3 id="modalNotaConserjeriaTitulo" style="margin: 0 0 0.35rem 0;">Notas de la novedad</h3>
-            <p id="modalNotaConserjeriaInfo" style="margin: 0 0 0.75rem 0; color: var(--gray-600); font-size: 0.875rem;"></p>
-            <div id="modalNotaConserjeriaLista" style="max-height: 220px; overflow: auto; margin-bottom: 0.85rem;"></div>
-            <div class="form-group" style="margin-bottom: 0.85rem;">
-                <label style="margin-bottom: 0.25rem; font-size: 0.875rem;">Nueva nota *</label>
-                <textarea id="modalNotaConserjeriaTexto" rows="4" placeholder="Texto de la nota…" style="width: 100%; padding: 0.5rem; font-size: 0.875rem; box-sizing: border-box;"></textarea>
+            <h3 id="modalNotaConserjeriaTitulo" style="margin: 0 0 0.35rem 0;">Nota interna</h3>
+            <p id="modalNotaConserjeriaInfo" style="margin: 0 0 0.75rem 0; color: var(--gray-600); font-size: 0.85rem;"></p>
+            <div id="modalNotaConserjeriaLista" aria-live="polite"></div>
+            <div class="form-group" id="niComposerGestion" style="margin-bottom: 0.85rem;">
+                <label for="modalNotaConserjeriaTexto" id="niLabelGestion" style="margin-bottom: 0.25rem; font-size: 0.875rem;">Respuesta interna</label>
+                <textarea id="modalNotaConserjeriaTexto" rows="3" maxlength="1500" placeholder="Escriba una respuesta interna…" style="width: 100%; padding: 0.5rem; font-size: 0.875rem; box-sizing: border-box;"></textarea>
             </div>
+            <p id="niAvisoGestion" hidden style="margin: 0 0 0.85rem; color: var(--gray-500); font-size: 0.85rem;">Su usuario solo puede ver la nota interna.</p>
             <div class="modal-buttons">
                 <button type="button" class="btn btn-secondary" id="btnCerrarNotaConserjeria">Cerrar</button>
-                <button type="button" class="btn btn-primary" id="btnGuardarNotaConserjeria">Guardar nota</button>
+                <button type="button" class="btn btn-secondary" id="btnCancelarEditNotaGestion" hidden>Cancelar edición</button>
+                <button type="button" class="btn btn-primary" id="btnGuardarNotaConserjeria">Responder</button>
             </div>
         </div>
     </div>
@@ -15113,7 +15134,7 @@ body.carga-bloqueada { overflow: hidden; }
                 <textarea id="editNovedadTextoGestion" rows="5" style="width: 100%; padding: 0.5rem; font-size: 0.875rem; box-sizing: border-box;"></textarea>
             </div>
             <div class="form-group" style="margin-bottom: 0.85rem;">
-                <label style="margin-bottom: 0.25rem; font-size: 0.875rem;">Nota interna</label>
+                <label for="editNovedadNotaIntGestion" style="margin-bottom: 0.25rem; font-size: 0.875rem;">Nota interna (opcional)</label>
                 <textarea id="editNovedadNotaIntGestion" rows="3" placeholder="Aclaración interna (opcional)" style="width: 100%; padding: 0.5rem; font-size: 0.875rem; box-sizing: border-box;"></textarea>
             </div>
             <div class="modal-buttons">
@@ -24980,6 +25001,14 @@ window.ARTURO_CARGA_CFG = {
             var btnGuardarNota = document.getElementById('btnGuardarNotaConserjeria');
             if (btnCerrarNota) btnCerrarNota.addEventListener('click', function () { cerrarOverlayGestion('modalNotaConserjeriaGestion'); });
             if (btnGuardarNota) btnGuardarNota.addEventListener('click', guardarNotaNovedadConserjeriaGestion);
+            var listaNota = document.getElementById('modalNotaConserjeriaLista');
+            if (listaNota) listaNota.addEventListener('click', niAccionGestion);
+            var taNota = document.getElementById('modalNotaConserjeriaTexto');
+            if (taNota) taNota.addEventListener('keydown', function (e) {
+                if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); guardarNotaNovedadConserjeriaGestion(); }
+            });
+            var btnCancelNota = document.getElementById('btnCancelarEditNotaGestion');
+            if (btnCancelNota) btnCancelNota.addEventListener('click', function () { niEditarGestion(null); });
             var btnCancelEdit = document.getElementById('btnCancelarEditarNovedadGestion');
             var btnSaveEdit = document.getElementById('btnGuardarEditarNovedadGestion');
             if (btnCancelEdit) btnCancelEdit.addEventListener('click', function () { cerrarOverlayGestion('modalEditarNovedadGestion'); });
@@ -25190,25 +25219,22 @@ window.ARTURO_CARGA_CFG = {
             tbN.innerHTML = nov.map(function (n) {
                 var st = estiloBadgeCategoriaNovedad(n.catClave);
                 var dest = novedadEstaDestacadaGestion(n);
-                var nNotas = (n.notas || []).length;
+                var respNi = niRespuestasGestion(n.notas || []);
                 var cor = Number(n.correlativo);
                 var acciones = '<div class="cons-acc">' +
                     '<button type="button" class="cons-star' + (dest ? ' is-on' : '') + '" onclick="destacarNovedadConserjeriaGestion(' + cor + ')" title="' + (dest ? 'Quitar destacado' : 'Destacar') + '" aria-label="' + (dest ? 'Quitar destacado' : 'Destacar') + '" aria-pressed="' + dest + '">' + (dest ? '★' : '☆') + '</button>' +
-                    '<button type="button" onclick="abrirNotasNovedadConserjeriaGestion(' + cor + ')" title="Ver y agregar notas">Notas' + (nNotas ? ' (' + nNotas + ')' : '') + '</button>' +
+                    '<button type="button" onclick="abrirNotasNovedadConserjeriaGestion(' + cor + ')" title="Ver o responder la nota interna">Nota interna' + (respNi.length ? ' (' + respNi.length + ')' : '') + '</button>' +
                     '<button type="button" class="cx-citar-ext" data-cx-citar-ext="' + cor + '" title="Citar en el chat interno">Chat</button>' +
                     '<button type="button" data-cons-mas="1" aria-expanded="false">Más</button>' +
                     '<span class="cons-mas" hidden><button type="button" onclick="editarNovedadConserjeriaGestion(' + cor + ')">Editar</button>' +
                     '<button type="button" class="cons-del" onclick="eliminarNovedadConserjeriaGestion(' + cor + ')">Eliminar</button></span>' +
                     '</div>';
-                var notaIntVis = String(n.notaInterna || '').trim();
-                if (/generada autom[aá]ticamente desde visitas/i.test(notaIntVis) || (/visita\s+[A-Za-z0-9_-]{10,}/i.test(notaIntVis) && /estacionamiento/i.test(notaIntVis))) {
-                    notaIntVis = '';
-                }
+                var notaIntVis = niVisibleGestion(n.notaInterna);
                 return '<tr id="filaNovedadGestion-' + cor + '"' + (dest ? ' class="is-dest"' : '') + '>' +
                     '<td style="border-left:3px solid ' + st.accent + ';font-weight:700;white-space:nowrap;">' + esc(etiquetaLibroNovedadGestion(n)) + '</td>' +
                     '<td class="cons-fecha">' + esc(n.fecha || '—') + '<small>' + esc(n.hora || '') + '</small></td>' +
                     '<td>' + consBadge(n) + '</td>' +
-                    '<td class="cons-desc">' + esc(n.texto || '') + (notaIntVis ? '<div class="cons-extra">Nota interna: ' + esc(notaIntVis) + '</div>' : '') + '</td>' +
+                    '<td class="cons-desc">' + esc(n.texto || '') + niResumenGestion(cor, notaIntVis, respNi) + '</td>' +
                     '<td>' + esc(n.conserje || '—') + '</td>' +
                     '<td>' + acciones + '</td>' +
                     '</tr>';
@@ -25296,22 +25322,7 @@ window.ARTURO_CARGA_CFG = {
                 });
                 var notasByCor = {};
                 try {
-                    var snapNotas = await sdb.collection('notas').limit(400).get();
-                    snapNotas.forEach(function (doc) {
-                        var nt = doc.data() || {};
-                        nt.id = nt.id || doc.id;
-                        var ck = String(nt.novedadCorrelativo != null ? nt.novedadCorrelativo : '');
-                        if (!ck) return;
-                        if (!notasByCor[ck]) notasByCor[ck] = [];
-                        notasByCor[ck].push(nt);
-                    });
-                    Object.keys(notasByCor).forEach(function (k) {
-                        notasByCor[k].sort(function (a, b) {
-                            var fa = String(a.fechaCreacion || ''), fb = String(b.fechaCreacion || '');
-                            if (fa !== fb) return fa.localeCompare(fb);
-                            return String(a.horaCreacion || '').localeCompare(String(b.horaCreacion || ''));
-                        });
-                    });
+                    notasByCor = niMapaGestion(await sdb.collection('notas').get());
                 } catch (eNt) {
                     console.warn('[conserjeria-modulo] Notas:', eNt);
                 }
@@ -25335,6 +25346,11 @@ window.ARTURO_CARGA_CFG = {
                         relevante: !!d.relevante,
                         destacada: !!d.destacada,
                         notaInterna: d.notaInterna || '',
+                        notaInternaAutor: d.notaInternaAutor || '',
+                        notaInternaOrigen: d.notaInternaOrigen || '',
+                        notaInternaFecha: d.notaInternaFecha || '',
+                        notaInternaHora: d.notaInternaHora || '',
+                        esAdmin: !!d.esAdmin,
                         notas: notasByCor[String(cor)] || []
                     };
                 }).reverse();
@@ -25419,6 +25435,7 @@ window.ARTURO_CARGA_CFG = {
             }
             var cache = window._moduloConserjeriaCache || {};
                 if (!opts.forzar && cache.mes === mes && (cache.novedades || cache.visitas) && !cache.error) {
+                niEscucharGestion();
                 await cargarAnalisisNovedadesGuardado(mes);
                 pintarTablasModuloConserjeria();
                 if (typeof pcshResumenGestionAsegurarHoy === 'function') pcshResumenGestionAsegurarHoy();
@@ -25440,6 +25457,7 @@ window.ARTURO_CARGA_CFG = {
                     notasByCor: datos.notasByCor || {},
                     error: ''
                 };
+                niEscucharGestion();
                 await cargarAnalisisNovedadesGuardado(mes);
                 pintarTablasModuloConserjeria();
                 if (typeof pcshResumenGestionAsegurarHoy === 'function') pcshResumenGestionAsegurarHoy();
@@ -29742,7 +29760,7 @@ var CHAT_FLUJO_APP = {
   numeros: function (src) { return numerosLibroNovedadesGestion(src); },
   notas: function (cor) {
     var c = window._moduloConserjeriaCache || {};
-    var map = chatFlujoLibroGestion() === _chatFlujoLibro.lista && _chatFlujoLibro.at ? _chatFlujoLibro.notas : (c.notasByCor || {});
+    var map = window._niMapaGestion || (chatFlujoLibroGestion() === _chatFlujoLibro.lista && _chatFlujoLibro.at ? _chatFlujoLibro.notas : (c.notasByCor || {}));
     return map[String(cor)] || [];
   },
   categoria: function (n) {
@@ -29770,13 +29788,7 @@ var CHAT_FLUJO_APP = {
       });
       var notas = {};
       try {
-        var sn = await sdb.collection('notas').limit(400).get();
-        sn.forEach(function (doc) {
-          var nt = doc.data() || {};
-          if (nt.novedadCorrelativo == null) return;
-          var k = String(nt.novedadCorrelativo);
-          (notas[k] = notas[k] || []).push(nt);
-        });
+        notas = niMapaGestion(await sdb.collection('notas').get());
       } catch (eN) { console.warn('[chat] notas', eN); }
       L.lista = lista;
       L.notas = notas;
@@ -29796,7 +29808,9 @@ var CHAT_FLUJO_APP = {
   irAlLibro: function (cor) {
     window.showTab('conserjeria');
     setTimeout(function () { window.enfocarNovedadConserjeriaGestion(cor); }, 280);
-  }
+  },
+  puedeNotaInterna: function () { return typeof usuarioPuedeVerTab !== 'function' || usuarioPuedeVerTab('conserjeria'); },
+  notaInterna: function (cor) { window.abrirNotasNovedadConserjeriaGestion(cor); }
 };
 
 /* Chat interno: consulta de novedades, citas y seguimiento de solicitudes. */
@@ -29965,6 +29979,11 @@ var ChatFlujo = (function (app) {
     if (t.closest('[data-cx-recargar]')) return cargar(true);
     if (t.closest('[data-cx-volver]')) return volver();
     if ((b = t.closest('[data-cx-ir]'))) return irAMensaje(b.getAttribute('data-cx-ir'));
+    if ((b = t.closest('[data-cx-ni]'))) {
+      var corNi = Number(b.getAttribute('data-cx-ni'));
+      setChatOpen(false);
+      return app.notaInterna(corNi);
+    }
     if ((b = t.closest('[data-cx-libro]'))) {
       var cor = Number(b.getAttribute('data-cx-libro'));
       setChatOpen(false);
@@ -30115,7 +30134,7 @@ var ChatFlujo = (function (app) {
       var notas = app.notas(cor).length;
       var info = [];
       if (h.length) info.push('<i class="fa-solid fa-comments" aria-hidden="true"></i> ' + h.length + (h.length === 1 ? ' mensaje' : ' mensajes'));
-      if (notas) info.push(notas + (notas === 1 ? ' nota' : ' notas'));
+      if (notas || notaInterna(n.notaInterna)) info.push('<i class="fa-solid fa-note-sticky" aria-hidden="true"></i> Nota interna' + (notas ? ' · ' + notas + (notas === 1 ? ' respuesta' : ' respuestas') : ''));
       return '<div class="cx-nov" style="--cx-c:' + esc(cat.color) + '">' +
         '<button type="button" class="cx-nov-main" data-cx-ver="' + cor + '" title="Ver novedad completa">' + metaHtml(n, cat) +
         '<span class="cx-snip">' + esc(String(n.texto || '').replace(/\s+/g, ' ').trim() || '(sin texto)') + '</span></button>' +
@@ -30154,14 +30173,16 @@ var ChatFlujo = (function (app) {
       var ni = notaInterna(n.notaInterna);
       html += '<div class="cx-det" style="--cx-c:' + esc(cat.color) + '">' + metaHtml(n, cat) +
         '<p class="cx-det-txt">' + esc(n.texto || '(sin texto)') + '</p>' +
-        (ni ? '<div class="cx-nota"><small>Nota interna</small>' + esc(ni) + '</div>' : '') + '</div>';
+        (ni ? '<div class="cx-nota"><small>Nota interna · ' + esc(n.notaInternaAutor || n.conserje || '') + '</small>' + esc(ni) + '</div>' : '') + '</div>';
       html += '<div class="cx-acciones">' +
         '<button type="button" class="cx-btn is-primary" data-cx-citar="' + cor + '"><i class="fa-solid fa-quote-left" aria-hidden="true"></i> Citar en el chat</button>' +
         (app.puedeIrAlLibro(cor) ? '<button type="button" class="cx-btn" data-cx-libro="' + cor + '"><i class="fa-solid fa-book-open" aria-hidden="true"></i> ' + esc(app.libroLabel) + '</button>' : '') +
+        (app.puedeNotaInterna() ? '<button type="button" class="cx-btn" data-cx-ni="' + cor + '"><i class="fa-solid fa-note-sticky" aria-hidden="true"></i> ' + (ni || app.notas(cor).length ? 'Responder nota interna' : 'Agregar nota interna') + '</button>' : '') +
         '</div>';
-      var notas = app.notas(cor);
+      var clave = function (x) { return fecha(x.fechaCreacion).split('-').reverse().join('') + String(x.horaCreacion || ''); };
+      var notas = app.notas(cor).slice().sort(function (a, b) { return clave(a).localeCompare(clave(b)); });
       if (notas.length) {
-        html += '<p class="cx-h">Notas (' + notas.length + ')</p>' + notas.map(function (nt) {
+        html += '<p class="cx-h">Respuestas internas (' + notas.length + ')</p>' + notas.map(function (nt) {
           var resp = (Array.isArray(nt.respuestas) ? nt.respuestas : []).map(function (r) {
             return '<div class="cx-nota"><small>' + esc([(r && (r.autor || r.conserje)) || '', fecha(r && r.fechaCreacion)].filter(Boolean).join(' · ')) + '</small>' + esc((r && r.texto) || '') + '</div>';
           }).join('');
@@ -32379,82 +32400,336 @@ var ChatFlujo = (function (app) {
             }
         };
 
-        function pintarListaNotasModalGestion(cor) {
-            var lista = document.getElementById('modalNotaConserjeriaLista');
-            if (!lista) return;
-            var notas = notasDeNovedadGestion(cor);
-            if (!notas.length) {
-                lista.innerHTML = '<p style="margin:0;color:var(--gray-500);font-size:0.85rem;">Aún no hay notas. Escriba una y pulse Guardar nota.</p>';
+        /* Nota interna de novedades: `notaInterna` es la nota y la colección `notas` guarda sus respuestas. */
+        function niVisibleGestion(t) {
+            var v = String(t || '').trim();
+            if (/generada autom[aá]ticamente desde visitas/i.test(v) || (/visita\s+[A-Za-z0-9_-]{10,}/i.test(v) && /estacionamiento/i.test(v))) return '';
+            return v;
+        }
+        function niTsGestion(x) {
+            var f = String((x && x.fechaCreacion) || '').split('-');
+            var h = String((x && x.horaCreacion) || '0:0:0').split(':');
+            if (f.length !== 3) return 0;
+            return new Date(+f[2], +f[1] - 1, +f[0], +(h[0] || 0), +(h[1] || 0), +(h[2] || 0)).getTime() || 0;
+        }
+        function niMapaGestion(snap) {
+            var map = {};
+            snap.forEach(function (doc) {
+                var nt = doc.data() || {};
+                nt.id = doc.id;
+                if (nt.novedadCorrelativo == null || nt.novedadCorrelativo === '') return;
+                var k = String(nt.novedadCorrelativo);
+                (map[k] = map[k] || []).push(nt);
+            });
+            Object.keys(map).forEach(function (k) { map[k].sort(function (a, b) { return niTsGestion(a) - niTsGestion(b); }); });
+            return map;
+        }
+        function niRespuestasGestion(lista) {
+            var out = [];
+            (lista || []).forEach(function (x) {
+                if (!x) return;
+                out.push(x);
+                (Array.isArray(x.respuestas) ? x.respuestas : []).forEach(function (r) {
+                    if (r && r.texto) out.push(Object.assign({}, r, { id: '', _anidada: true }));
+                });
+            });
+            return out.sort(function (a, b) { return niTsGestion(a) - niTsGestion(b); });
+        }
+        function niOrigenGestion(x) {
+            var o = String((x && x.origen) || '');
+            if (o === 'gestion' || o === 'admin' || o === 'conserjeria') return o;
+            var a = String((x && (x.autor || x.conserje)) || '');
+            if (/^gesti[oó]n/i.test(a)) return 'gestion';
+            return a === 'Admin' ? 'admin' : 'conserjeria';
+        }
+        function niRolGestion(o) { return o === 'gestion' ? 'Gestión' : (o === 'admin' ? 'Admin' : 'Conserjería'); }
+        function niCuentaGestion(k) { return k + (k === 1 ? ' respuesta' : ' respuestas'); }
+        function niResumenGestion(cor, ni, resp) {
+            if (!ni && !resp.length) return '';
+            var esc = escaparHtmlModuloConserjeria;
+            var ult = resp[resp.length - 1];
+            var html = '<button type="button" class="ni-resumen" onclick="abrirNotasNovedadConserjeriaGestion(' + cor + ')" title="Abrir la nota interna"><strong>Nota interna' + (ni ? ':' : '') + '</strong>' + (ni ? ' ' + esc(ni) : '');
+            if (ult) {
+                var t = String(ult.texto || '');
+                if (t.length > 140) t = t.slice(0, 140) + '…';
+                html += '<span><i class="fa-solid fa-reply" aria-hidden="true"></i> ' + esc(ult.autor || ult.conserje || '—') + ': ' + esc(t) + ' · ' + niCuentaGestion(resp.length) + '</span>';
+            } else if (niPuedeGestion()) {
+                html += '<span><i class="fa-solid fa-reply" aria-hidden="true"></i> Responder</span>';
+            }
+            return html + '</button>';
+        }
+        function niPuedeGestion() {
+            return typeof usuarioPuedeEditar !== 'function' || usuarioPuedeEditar('conserjeria');
+        }
+        function niAutorGestion() {
+            var u = null;
+            try { u = pcshChatUsuarioGestion(); } catch (e) {}
+            var nom = String((u && u.nombre) || '').trim();
+            if (!nom || nom.indexOf('@') >= 0) nom = String((window._permisosSesion && window._permisosSesion.nombre) || '').trim();
+            return nom && nom.indexOf('@') < 0 ? nom : 'Gestión WM';
+        }
+        function niMetaGestion(fh) {
+            fh = fh || fechaHoraChileGestion();
+            return { notaInternaAutor: niAutorGestion(), notaInternaOrigen: 'gestion', notaInternaFecha: fh.fecha, notaInternaHora: fh.hora };
+        }
+        function niNovGestion(cor) {
+            var n = novedadDesdeCacheGestion(cor);
+            if (n) return n;
+            var c = Number(cor);
+            var src = (typeof chatFlujoLibroGestion === 'function' ? chatFlujoLibroGestion() : []) || [];
+            var raw = src.filter(function (x) { return x && Number(x.correlativo) === c; })[0];
+            if (!raw) return null;
+            var num = numerosLibroNovedadesGestion(src)[raw.correlativo];
+            if (num != null) raw.numeroLibro = Number(num);
+            return raw;
+        }
+        function niAplicarNovGestion(cor, datos) {
+            var c = Number(cor);
+            var cache = window._moduloConserjeriaCache || {};
+            [cache.novedades, cache.novedadesAll, window._moduloConserjeriaNovedadesAll, typeof _chatFlujoLibro !== 'undefined' && _chatFlujoLibro ? _chatFlujoLibro.lista : null].forEach(function (l) {
+                (l || []).forEach(function (x) { if (x && Number(x.correlativo) === c) Object.assign(x, datos); });
+            });
+        }
+        function niAplicarMapaGestion(map) {
+            var cache = window._moduloConserjeriaCache;
+            if (cache) {
+                cache.notasByCor = map;
+                (cache.novedades || []).forEach(function (x) { x.notas = map[String(x.correlativo)] || []; });
+            }
+            window._moduloConserjeriaNotasByCor = map;
+            if (typeof _chatFlujoLibro !== 'undefined' && _chatFlujoLibro) _chatFlujoLibro.notas = map;
+            window._niMapaGestion = map;
+        }
+        function niListaGestion(cor) {
+            var map = window._niMapaGestion || (window._moduloConserjeriaCache && window._moduloConserjeriaCache.notasByCor) || {};
+            return map[String(cor)] || [];
+        }
+        function niRefrescarGestion(alFinal) {
+            if (window._moduloConserjeriaCache) consPintarNovedades();
+            var m = document.getElementById('modalNotaConserjeriaGestion');
+            if (m && m.classList.contains('active')) pintarListaNotasModalGestion(window._notaNovedadCorGestion, alFinal);
+        }
+        async function niEscucharGestion() {
+            if (window._niUnsubGestion) {
+                if (window._niMapaGestion) niAplicarMapaGestion(window._niMapaGestion);
                 return;
             }
-            lista.innerHTML = notas.map(function (nt) {
-                var resp = (nt.respuestas || []).map(function (r) {
-                    return '<div style="margin:0.35rem 0 0 0.85rem;padding-left:0.6rem;border-left:2px solid rgba(6,182,212,0.35);font-size:0.78rem;color:var(--gray-600);">' +
-                        escaparHtmlModuloConserjeria((r && r.texto) || '') +
-                        '<div style="font-size:0.7rem;color:var(--gray-500);">' + escaparHtmlModuloConserjeria((r && (r.autor || r.conserje)) || '') + ' · ' + escaparHtmlModuloConserjeria((r && r.fechaCreacion) || '') + '</div></div>';
-                }).join('');
-                return '<div style="padding:0.5rem 0;border-bottom:1px solid var(--gray-200);">' +
-                    '<div style="font-size:0.8rem;color:var(--gray-500);">' + escaparHtmlModuloConserjeria(nt.autor || nt.conserje || 'Gestión') + ' · ' + escaparHtmlModuloConserjeria(nt.fechaCreacion || '') + ' ' + escaparHtmlModuloConserjeria(nt.horaCreacion || '') + '</div>' +
-                    '<div style="white-space:pre-wrap;line-height:1.4;margin-top:0.2rem;">' + escaparHtmlModuloConserjeria(nt.texto || '') + '</div>' + resp +
-                    '</div>';
-            }).join('');
+            window._niUnsubGestion = true;
+            try {
+                var sdb = await obtenerDbConserjeriaOperativa();
+                window._niUnsubGestion = sdb.collection('notas').onSnapshot(function (snap) {
+                    niAplicarMapaGestion(niMapaGestion(snap));
+                    niRefrescarGestion();
+                }, function (e) {
+                    console.warn('[conserjeria-modulo] Notas:', e);
+                    window._niUnsubGestion = null;
+                });
+            } catch (e) {
+                window._niUnsubGestion = null;
+            }
+        }
+        function niCerrarEscuchaNovGestion() {
+            if (typeof window._niUnsubNovGestion === 'function') window._niUnsubNovGestion();
+            window._niUnsubNovGestion = null;
+        }
+        function pintarListaNotasModalGestion(cor, alFinal) {
+            var lista = document.getElementById('modalNotaConserjeriaLista');
+            var n = niNovGestion(cor);
+            if (!lista || !n) return;
+            var esc = escaparHtmlModuloConserjeria;
+            var ni = niVisibleGestion(n.notaInterna);
+            var puede = niPuedeGestion();
+            var items = [];
+            if (ni) {
+                var autor = n.notaInternaAutor || n.conserje || '';
+                items.push({ raiz: true, autor: autor, origen: niOrigenGestion({ origen: n.notaInternaOrigen, autor: autor }),
+                    fecha: n.notaInternaFecha || n.fecha, hora: n.notaInternaHora || n.hora, texto: ni, editable: puede });
+            }
+            niRespuestasGestion(niListaGestion(cor)).forEach(function (r) {
+                items.push({ id: r.id, autor: r.autor || r.conserje || '', origen: niOrigenGestion(r), fecha: r.fechaCreacion, hora: r.horaCreacion,
+                    texto: String(r.texto || ''), editable: puede && !r._anidada && !!r.id });
+            });
+            window._niItemsGestion = items;
+            var ed = window._niEditGestion;
+            if (ed && !items.some(function (it) { return ed.raiz ? it.raiz : (!it.raiz && String(it.id) === String(ed.id)); })) {
+                window._niEditGestion = ed = null;
+            }
+            var html = items.length ? items.map(function (it, i) {
+                var enEd = ed && (ed.raiz ? it.raiz : (!it.raiz && String(it.id) === String(ed.id)));
+                var acc = it.editable ? '<span class="ni-acc"><button type="button" data-ni-edit="' + i + '" title="Editar" aria-label="Editar"><i class="fa-solid fa-pen" aria-hidden="true"></i></button>' +
+                    '<button type="button" data-ni-del="' + i + '" title="Eliminar" aria-label="Eliminar"><i class="fa-solid fa-trash" aria-hidden="true"></i></button></span>' : '';
+                var cuando = [it.fecha, String(it.hora || '').slice(0, 5)].filter(Boolean).join(' ');
+                return '<div class="ni-item ' + (it.raiz ? 'is-raiz' : 'is-resp') + (enEd ? ' is-edit' : '') + '"><div class="ni-meta"><strong>' + esc(it.autor || '—') + '</strong>' +
+                    (it.autor === niRolGestion(it.origen) ? '' : '<span class="ni-rol is-' + it.origen + '">' + niRolGestion(it.origen) + '</span>') + '<span>' + esc(cuando) + '</span>' + acc + '</div>' +
+                    '<div class="ni-body">' + esc(it.texto) + '</div></div>';
+            }).join('') : '<p class="ni-vacio">Esta novedad aún no tiene nota interna. Escriba una para iniciar la conversación con Conserjería.</p>';
+            if (lista._html !== html) {
+                lista._html = html;
+                lista.innerHTML = html;
+                if (alFinal !== false && !ed) lista.scrollTop = lista.scrollHeight;
+            }
+            var nueva = !items.length && !String(n.notaInterna || '').trim();
+            document.getElementById('niComposerGestion').hidden = !puede;
+            document.getElementById('niAvisoGestion').hidden = puede;
+            var btn = document.getElementById('btnGuardarNotaConserjeria');
+            btn.hidden = !puede;
+            btn.textContent = ed ? 'Guardar cambios' : (nueva ? 'Guardar nota interna' : 'Responder');
+            document.getElementById('btnCancelarEditNotaGestion').hidden = !ed;
+            document.getElementById('niLabelGestion').textContent = ed ? (ed.raiz ? 'Editar nota interna' : 'Editar respuesta interna')
+                : (nueva ? 'Nota interna' : 'Respuesta interna') + ' · como ' + niAutorGestion();
+            document.getElementById('modalNotaConserjeriaTexto').placeholder = nueva ? 'Escriba la nota interna…' : 'Escriba una respuesta interna…';
+        }
+        function niEditarGestion(it) {
+            window._niEditGestion = it ? { raiz: !!it.raiz, id: it.id } : null;
+            var ta = document.getElementById('modalNotaConserjeriaTexto');
+            ta.value = it ? it.texto : '';
+            pintarListaNotasModalGestion(window._notaNovedadCorGestion, false);
+            ta.focus();
+        }
+        async function niAccionGestion(ev) {
+            var b = ev.target.closest('[data-ni-edit],[data-ni-del]');
+            if (!b || !niPuedeGestion()) return;
+            var editar = b.hasAttribute('data-ni-edit');
+            var it = (window._niItemsGestion || [])[Number(b.getAttribute(editar ? 'data-ni-edit' : 'data-ni-del'))];
+            if (!it || !it.editable) return;
+            if (editar) return niEditarGestion(it);
+            var cor = Number(window._notaNovedadCorGestion);
+            var que = it.raiz ? 'nota interna' : 'respuesta interna';
+            var ok = await confirmarAccion('¿Eliminar esta ' + que + '?', 'Eliminar ' + que);
+            if (!ok) return;
+            try {
+                var sdb = await obtenerDbConserjeriaOperativa();
+                if (it.raiz) {
+                    var datos = { notaInterna: '', notaInternaAutor: '', notaInternaOrigen: '', notaInternaFecha: '', notaInternaHora: '' };
+                    await sdb.collection('novedades').doc(String(cor)).update(datos);
+                    niAplicarNovGestion(cor, datos);
+                } else {
+                    await sdb.collection('notas').doc(String(it.id)).delete();
+                    niCambiarListaGestion(cor, niListaGestion(cor).filter(function (x) { return String(x.id) !== String(it.id); }));
+                }
+                var ed = window._niEditGestion;
+                if (ed && (it.raiz ? ed.raiz : String(ed.id) === String(it.id))) niEditarGestion(null);
+                niRefrescarGestion(false);
+            } catch (e) {
+                console.warn('[conserjeria-modulo] Nota interna:', e);
+                if (typeof mostrarAlerta === 'function') mostrarAlerta('No se pudo eliminar la ' + que + '.', 'Error');
+            }
+        }
+        function niCambiarListaGestion(cor, lista) {
+            var map = Object.assign({}, window._niMapaGestion || (window._moduloConserjeriaCache && window._moduloConserjeriaCache.notasByCor) || {});
+            map[String(cor)] = lista;
+            niAplicarMapaGestion(map);
         }
 
         window.abrirNotasNovedadConserjeriaGestion = function (cor) {
-            var n = novedadDesdeCacheGestion(cor);
+            cor = Number(cor);
+            var n = niNovGestion(cor);
             if (!n) {
                 if (typeof mostrarAlerta === 'function') mostrarAlerta('No se encontró la novedad.', 'Conserjería');
                 return;
             }
-            window._notaNovedadCorGestion = Number(cor);
+            bindUiModuloConserjeria();
+            window._notaNovedadCorGestion = cor;
+            window._niEditGestion = null;
+            var etq = etiquetaLibroNovedadGestion(n);
+            document.getElementById('modalNotaConserjeriaTitulo').textContent = 'Nota interna' + (etq !== '—' ? ' · Novedad ' + etq : '');
             var info = document.getElementById('modalNotaConserjeriaInfo');
-            if (info) info.textContent = etiquetaLibroNovedadGestion(n) + ' · ' + (n.conserje || '') + ' · ' + (n.fecha || '');
+            var txt = String(n.texto || '');
+            if (info) info.textContent = (n.conserje || '') + ' · ' + (n.fecha || '') + ' — ' + (txt.length > 160 ? txt.slice(0, 160) + '…' : txt);
             var ta = document.getElementById('modalNotaConserjeriaTexto');
             if (ta) ta.value = '';
-            pintarListaNotasModalGestion(cor);
+            document.getElementById('modalNotaConserjeriaLista')._html = '';
             abrirOverlayGestion('modalNotaConserjeriaGestion');
+            pintarListaNotasModalGestion(cor, true);
+            if (ta && niPuedeGestion()) setTimeout(function () { ta.focus(); }, 30);
+            niEscucharGestion();
+            niCerrarEscuchaNovGestion();
+            Promise.resolve(obtenerDbConserjeriaOperativa()).then(function (sdb) {
+                if (Number(window._notaNovedadCorGestion) !== cor) return;
+                niCerrarEscuchaNovGestion();
+                window._niUnsubNovGestion = sdb.collection('novedades').doc(String(cor)).onSnapshot(function (snap) {
+                    var m = document.getElementById('modalNotaConserjeriaGestion');
+                    if (!m.classList.contains('active')) return niCerrarEscuchaNovGestion();
+                    if (!snap.exists) return;
+                    var d = snap.data() || {};
+                    niAplicarNovGestion(cor, { notaInterna: d.notaInterna || '', notaInternaAutor: d.notaInternaAutor || '', notaInternaOrigen: d.notaInternaOrigen || '',
+                        notaInternaFecha: d.notaInternaFecha || '', notaInternaHora: d.notaInternaHora || '' });
+                    niRefrescarGestion();
+                }, function () {});
+            }).catch(function () {});
         };
 
         async function guardarNotaNovedadConserjeriaGestion() {
             var cor = Number(window._notaNovedadCorGestion);
-            var n = novedadDesdeCacheGestion(cor);
+            var n = niNovGestion(cor);
             var ta = document.getElementById('modalNotaConserjeriaTexto');
-            var texto = ta ? String(ta.value || '').replace(/\s+/g, ' ').trim() : '';
-            if (!n) {
-                if (typeof mostrarAlerta === 'function') mostrarAlerta('No se encontró la novedad.', 'Conserjería');
-                return;
-            }
+            var btn = document.getElementById('btnGuardarNotaConserjeria');
+            var texto = ta ? String(ta.value || '').replace(/\r\n/g, '\n').trim() : '';
+            if (!n || !niPuedeGestion() || btn.disabled) return;
             if (!texto) {
-                if (typeof mostrarAlerta === 'function') mostrarAlerta('Escriba el texto de la nota.', 'Nota');
+                if (typeof mostrarAlerta === 'function') mostrarAlerta('Escriba el texto de la nota interna.', 'Nota interna');
+                if (ta) ta.focus();
                 return;
             }
-            var fh = fechaHoraChileGestion();
-            var nota = {
-                id: String(Date.now()) + Math.random().toString(36).slice(2, 9),
-                novedadCorrelativo: cor,
-                conserje: n.conserje || '',
-                autor: 'Gestión WM',
-                texto: texto,
-                fechaCreacion: fh.fecha,
-                horaCreacion: fh.hora,
-                cerrada: false,
-                respuestas: []
-            };
+            btn.disabled = true;
             try {
                 var sdb = await obtenerDbConserjeriaOperativa();
-                await sdb.collection('notas').doc(String(nota.id)).set(nota);
-                var cache = window._moduloConserjeriaCache || {};
-                cache.notasByCor = cache.notasByCor || {};
-                var key = String(cor);
-                cache.notasByCor[key] = (cache.notasByCor[key] || []).concat([nota]);
-                n.notas = cache.notasByCor[key];
-                if (ta) ta.value = '';
-                pintarListaNotasModalGestion(cor);
-                pintarTablasModuloConserjeria();
-                if (typeof mostrarAlerta === 'function') mostrarAlerta('Nota guardada. También queda visible en Conserjería WM.', 'Nota');
+                var ref = sdb.collection('novedades').doc(String(cor));
+                var ed = window._niEditGestion;
+                if (ed) {
+                    if (ed.raiz) {
+                        await ref.update({ notaInterna: texto });
+                        niAplicarNovGestion(cor, { notaInterna: texto });
+                    } else {
+                        await sdb.collection('notas').doc(String(ed.id)).update({ texto: texto });
+                        niCambiarListaGestion(cor, niListaGestion(cor).map(function (x) { return String(x.id) === String(ed.id) ? Object.assign({}, x, { texto: texto }) : x; }));
+                    }
+                    window._niEditGestion = null;
+                    ta.value = '';
+                    niRefrescarGestion(false);
+                    return;
+                }
+                var fh = fechaHoraChileGestion();
+                var creada = null;
+                if (!String(n.notaInterna || '').trim() && !niListaGestion(cor).length) {
+                    var datos = Object.assign({ notaInterna: texto }, niMetaGestion(fh));
+                    creada = await sdb.runTransaction(function (tx) {
+                        return tx.get(ref).then(function (snap) {
+                            if (!snap.exists) throw new Error('La novedad ya no existe.');
+                            if (String((snap.data() || {}).notaInterna || '').trim()) return null;
+                            tx.update(ref, datos);
+                            return datos;
+                        });
+                    });
+                }
+                if (creada) {
+                    niAplicarNovGestion(cor, creada);
+                } else {
+                    var nota = {
+                        id: String(Date.now()) + Math.random().toString(36).slice(2, 9),
+                        novedadCorrelativo: cor,
+                        conserje: n.conserje || '',
+                        autor: niAutorGestion(),
+                        origen: 'gestion',
+                        texto: texto,
+                        fechaCreacion: fh.fecha,
+                        horaCreacion: fh.hora,
+                        creadoAt: new Date().toISOString(),
+                        cerrada: false,
+                        respuestas: []
+                    };
+                    await sdb.collection('notas').doc(String(nota.id)).set(nota);
+                    var l = niListaGestion(cor);
+                    if (!l.some(function (x) { return String(x.id) === nota.id; })) niCambiarListaGestion(cor, l.concat([nota]));
+                }
+                ta.value = '';
+                niRefrescarGestion(true);
+                ta.focus();
             } catch (e) {
-                console.warn('[conserjeria-modulo] Nota:', e);
-                if (typeof mostrarAlerta === 'function') mostrarAlerta('No se pudo guardar la nota.', 'Error');
+                console.warn('[conserjeria-modulo] Nota interna:', e);
+                if (typeof mostrarAlerta === 'function') mostrarAlerta('No se pudo guardar la nota interna.', 'Error');
+            } finally {
+                btn.disabled = false;
             }
         }
 
@@ -32518,11 +32793,7 @@ var ChatFlujo = (function (app) {
             }
             if (txt) txt.value = n.texto || '';
             if (ni) {
-                var notaEd = String(n.notaInterna || '').trim();
-                if (/generada autom[aá]ticamente desde visitas/i.test(notaEd) || (/visita\s+[A-Za-z0-9_-]{10,}/i.test(notaEd) && /estacionamiento/i.test(notaEd))) {
-                    notaEd = '';
-                }
-                ni.value = notaEd;
+                ni.value = niVisibleGestion(n.notaInterna);
             }
             abrirOverlayGestion('modalEditarNovedadGestion');
         };
@@ -32547,9 +32818,14 @@ var ChatFlujo = (function (app) {
                 categoria: (cat && cat.value) || n.categoria || 'General',
                 notaInterna: ni ? String(ni.value || '').trim() : ''
             };
+            var niAntes = niVisibleGestion(n.notaInterna);
+            if (!payload.notaInterna && n.notaInterna && !niAntes) payload.notaInterna = n.notaInterna;
+            else if (!payload.notaInterna && niAntes) Object.assign(payload, { notaInternaAutor: '', notaInternaOrigen: '', notaInternaFecha: '', notaInternaHora: '' });
+            else if (payload.notaInterna && !niAntes) Object.assign(payload, niMetaGestion());
             try {
                 var sdb = await obtenerDbConserjeriaOperativa();
                 await sdb.collection('novedades').doc(String(n.correlativo)).update(payload);
+                niAplicarNovGestion(n.correlativo, payload);
                 n.texto = payload.texto;
                 n.categoria = payload.categoria;
                 n.catClave = categoriaNovedadGestion(payload.categoria) || n.catClave;
