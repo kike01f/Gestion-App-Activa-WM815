@@ -1440,6 +1440,31 @@
         #controlAsistencia .form-section.asi-plegada .asi-cab { margin-bottom: 0; }
         #controlAsistencia td.asi-editar { white-space: nowrap; }
         #controlAsistencia .asi-chk { display: inline-block; margin-left: 0.25rem; }
+        #controlAsistencia .asi-exp { gap: 0.45rem; }
+        #controlAsistencia #asiExportarInforme { background: var(--primary); color: #fff; font-weight: 600; }
+        #controlAsistencia #asiExportarInforme:hover { background: var(--primary-dark, #5a9219); }
+        #asiInf [hidden] { display: none !important; }
+        #asiInf .asi-inf-lbl { display: block; margin: 0 0 0.4rem; font-size: 0.78rem; font-weight: 700; color: var(--gray-600); text-transform: uppercase; letter-spacing: 0.03em; }
+        #asiInf .asi-inf-ops { display: grid; gap: 0.4rem; margin-bottom: 0.9rem; }
+        #asiInf .asi-inf-op { padding: 0.5rem 0.75rem; }
+        #asiInf button { appearance: none; display: flex; align-items: center; gap: 0.75rem; width: 100%; margin: 0; padding: 0.65rem 0.8rem; text-align: left; font: inherit; color: var(--text-primary); background: var(--bg-secondary, transparent); border: 1px solid var(--border-color); border-radius: 12px; cursor: pointer; transition: background 0.15s ease, border-color 0.15s ease; }
+        #asiInf button > i { flex: 0 0 auto; width: 2.1rem; height: 2.1rem; border-radius: 9px; display: inline-flex; align-items: center; justify-content: center; color: var(--c, var(--primary)); background: color-mix(in srgb, var(--c, var(--primary)) 15%, transparent); }
+        #asiInf button > span, #asiInf .asi-inf-chk > span { display: flex; flex-direction: column; gap: 0.1rem; min-width: 0; }
+        #asiInf strong { font-size: 0.88rem; }
+        #asiInf small { font-size: 0.75rem; color: var(--gray-600); }
+        #asiInf button:hover:not(:disabled), #asiInf button:focus-visible { border-color: var(--c, var(--primary)); }
+        #asiInf button.on { border-color: var(--primary); background: color-mix(in srgb, var(--primary) 13%, var(--bg-primary)); }
+        #asiInf button:disabled { opacity: 0.5; cursor: not-allowed; }
+        #asiInf select { width: 100%; min-height: 2.4rem; margin: 0 0 0.9rem; padding: 0.45rem 0.7rem; font: inherit; font-size: 0.85rem; color: var(--text-primary); background-color: var(--bg-secondary, var(--bg-primary)); border: 1px solid var(--border-color); border-radius: 10px; }
+        #asiInf .asi-inf-chk { display: flex; align-items: flex-start; gap: 0.55rem; margin: 0 0 0.7rem; font-size: 0.85rem; cursor: pointer; }
+        #asiInf .asi-inf-chk input { width: auto; margin: 0.2rem 0 0; accent-color: var(--primary); flex: 0 0 auto; }
+        #asiInf .asi-inf-prev { display: flex; flex-direction: column; gap: 0.15rem; margin: 0.9rem 0; padding: 0.65rem 0.85rem; border: 1px solid var(--border-color); border-left: 4px solid var(--primary); border-radius: 10px; font-size: 0.8rem; }
+        #asiInf .asi-inf-prev span { color: var(--gray-600); }
+        #asiInf .asi-inf-dl { display: grid; grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr)); gap: 0.6rem; }
+        #asiInf .asi-inf-dl button { border-top: 3px solid var(--c); padding: 0.85rem; }
+        #asiInf .asi-inf-dl button:hover:not(:disabled) { background: color-mix(in srgb, var(--c) 12%, var(--bg-primary)); }
+        #asiInf [data-inf-fmt="xlsx"] { --c: #10b981; }
+        #asiInf [data-inf-fmt="pdf"] { --c: #ef4444; }
         .bloc-dash-alerta { display: none; margin: 0 0 0.75rem; padding: 0.7rem 0.85rem; border-radius: 12px; border: 1px solid rgba(245,158,11,0.45); background: rgba(245,158,11,0.12); color: #fde68a; }
         .bloc-dash-alerta.is-on { display: block; }
         .bloc-dash-alerta h3 { margin: 0 0 0.35rem; font-size: 0.82rem; font-weight: 800; color: #fde68a; }
@@ -13524,6 +13549,7 @@ body.carga-bloqueada { overflow: hidden; }
             <header style="margin-bottom: 0.7rem;">
                 <h2 style="margin: 0; font-size: 1.35rem; font-weight: 700; color: var(--gray-900);">Control de Asistencia</h2>
                 <p style="margin: 0.25rem 0 0; color: var(--gray-600); font-size: 0.82rem; max-width: 42rem; line-height: 1.4;">Entradas y salidas del personal registradas con fotografía en Conserjería WM.</p>
+                <button type="button" class="btn btn-secondary asi-btn asi-exp" id="asiExportarInforme" style="margin-top:0.5rem;"><i class="fa-solid fa-file-export" aria-hidden="true"></i><span>Exportar informe</span></button>
                 <button type="button" class="btn btn-secondary asi-btn" id="asiTablasTodas" style="margin-top:0.5rem;">Ocultar tablas</button>
             </header>
             <section class="form-section">
@@ -13551,7 +13577,7 @@ body.carga-bloqueada { overflow: hidden; }
                 </div>
             </section>
             <section class="form-section" data-asi-tabla="resumen">
-                <div class="asi-cab"><h3>Resumen por empleado</h3><div class="asi-cab-acc"><button type="button" class="btn btn-secondary asi-btn" id="asiExportarResumen">Exportar resumen</button><button type="button" class="btn btn-secondary asi-btn" data-asi="tabla" data-id="resumen" aria-controls="asiTablaResumen">Ocultar</button></div></div>
+                <div class="asi-cab"><h3>Resumen por empleado</h3><div class="asi-cab-acc"><button type="button" class="btn btn-secondary asi-btn asi-exp" id="asiExportarResumen"><i class="fa-solid fa-file-export" aria-hidden="true"></i><span>Exportar resumen</span></button><button type="button" class="btn btn-secondary asi-btn" data-asi="tabla" data-id="resumen" aria-controls="asiTablaResumen">Ocultar</button></div></div>
                 <div class="table-section asi-cuerpo" id="asiTablaResumen" style="padding:0; box-shadow:none; border:none;">
                     <div style="overflow-x:auto;">
                         <table data-no-filtro="1">
@@ -13575,7 +13601,7 @@ body.carga-bloqueada { overflow: hidden; }
                     </div>
                     <div class="form-group" style="flex:1 1 10rem;"><label for="asiFiltroBuscar">Buscar</label><input type="search" id="asiFiltroBuscar" placeholder="Nombre, fecha u observación" autocomplete="off"></div>
                     <button type="button" class="btn btn-secondary asi-btn" id="asiLimpiar">Limpiar</button>
-                    <button type="button" class="btn btn-secondary asi-btn" id="asiExportar">Exportar CSV</button>
+                    <button type="button" class="btn btn-secondary asi-btn asi-exp" id="asiExportar"><i class="fa-solid fa-file-export" aria-hidden="true"></i><span>Exportar</span></button>
                 </div>
                 <div class="table-section" style="padding:0; box-shadow:none; border:none;">
                     <div style="overflow-x:auto;">
@@ -26510,7 +26536,7 @@ window.ARTURO_CARGA_CFG = {
                 st.regs = [];
                 st.vecinos = [];
                 st.an = null;
-                cargarVecinos(mes);
+                st.cargaVecinos = cargarVecinos(mes);
                 pintarCalendario();
                 $('asiTbody').innerHTML = vacio(10, 'Cargando asistencia…');
                 st.cargaMes = new Promise(function (ok) {
@@ -26547,8 +26573,8 @@ window.ARTURO_CARGA_CFG = {
                 var pend = (r.correoAdminEstado === 'pendiente' || r.correoEmpleadoEstado === 'pendiente') && Date.now() - (Number(r.ms) || 0) > 3 * 60000;
                 return pend || r.correoAdminEstado === 'error' || r.correoEmpleadoEstado === 'error';
             }
-            function filtrados() {
-                var e = $('asiFiltroEmp').value, t = $('asiFiltroTipo').value, est = $('asiFiltroEstado').value;
+            function filtrados(pid) {
+                var e = typeof pid === 'string' ? pid : $('asiFiltroEmp').value, t = $('asiFiltroTipo').value, est = $('asiFiltroEstado').value;
                 var q = norm($('asiFiltroBuscar').value).split(/\s+/).filter(Boolean);
                 var an = st.an || analizar();
                 return st.regs.filter(function (r) {
@@ -27001,32 +27027,866 @@ window.ARTURO_CARGA_CFG = {
                     mostrarToast('Configuración guardada.', 'success');
                 } catch (e) { error(e, 'No se pudo guardar la configuración.'); }
             }
-            function descargarCsv(filas, nombre) {
-                var celda = function (v) { var s = String(v == null ? '' : v); if (/^[=+\-@]/.test(s)) s = "'" + s; return '"' + s.replace(/"/g, '""') + '"'; };
-                var blob = new Blob(['\ufeff' + filas.map(function (f) { return f.map(celda).join(';'); }).join('\r\n')], { type: 'text/csv;charset=utf-8' });
+            /* ---------- Informe de asistencia en Excel y PDF ---------- */
+            var INF_C = { verde: '75BB21', verdeOsc: '5A9219', verdeTxt: '3D6608', verdeClaro: 'E8F6D4', oscuro: '111827', pizarra: '1F2937', tinta: '111827', gris: '6B7280', grisClaro: 'F9FAFB', borde: 'E5E7EB', blanco: 'FFFFFF' };
+            var INF_TONO = {
+                ok: ['DCFCE7', '166534', '16A34A'], warn: ['FEF3C7', '92400E', 'F59E0B'], bad: ['FEE2E2', '991B1B', 'DC2626'],
+                info: ['DBEAFE', '1E40AF', '3B82F6'], neutro: ['F3F4F6', '374151', '94A3B8'], marca: ['E8F6D4', '3D6608', '75BB21']
+            };
+            var INF_DOW = ['Dom', 'Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb'];
+            var INF_TIPO = { atraso: 'Atraso', incompleto: 'Turno incompleto', corto: 'Turno corto', largo: 'Turno largo', descanso: 'Poco descanso' };
+            function infPl(n, a, b) { return n + ' ' + (n === 1 ? a : b); }
+            function infDow(f) { return new Date(Number(f.slice(0, 4)), Number(f.slice(5, 7)) - 1, Number(f.slice(8, 10))).getDay(); }
+            function infFinde(f) { var d = infDow(f); return d === 0 || d === 6; }
+            function infHM(min) { min = Math.max(0, Math.round(Number(min) || 0)); return Math.floor(min / 60) + ':' + String(min % 60).padStart(2, '0'); }
+            function infTonoPunt(p) { return p == null ? 'neutro' : p >= 90 ? 'ok' : p >= 75 ? 'warn' : 'bad'; }
+            function infTonoCorreo(e) { return e === 'enviado' || e === 'encolado' ? 'ok' : e === 'error' ? 'bad' : e === 'sin_correo' ? 'warn' : 'neutro'; }
+            function infTonoTags(tags) { return !tags.length ? 'ok' : tags.some(function (x) { return x.nivel === 'alta'; }) ? 'bad' : 'warn'; }
+            function infDif(a, b) { return b ? Math.round((a - b) / b * 100) : null; }
+            function infDifTxt(d) { return d == null ? '—' : (d > 0 ? '+' : '') + d + '%'; }
+            function infSelTxt(id) { var s = $(id); return s && s.value && s.selectedOptions[0] ? s.selectedOptions[0].textContent : ''; }
+            function infFiltrosActivos() {
+                var q = $('asiFiltroBuscar').value.trim();
+                return [$('asiFiltroTipo').value ? 'Solo ' + infSelTxt('asiFiltroTipo').toLowerCase() + 's' : '', infSelTxt('asiFiltroEstado'), q ? 'Búsqueda "' + q + '"' : ''].filter(Boolean);
+            }
+            function infNombreEmp(pid) {
+                var p = emp(pid) || st.datos.filter(function (d) { return d.id === pid; })[0] || (st.an && st.an.resumen[pid]);
+                return (p && p.nombre) || pid;
+            }
+            function infNotaMarca(r, conTipo) {
+                if (!r) return '';
+                var pre = conTipo ? tipoTxt(r.tipo) + ': ' : '';
+                var out = [];
+                if (r.observacion) out.push(pre + r.observacion);
+                else if (r.manual) out.push(pre + 'Corrección manual');
+                if (r.editado) out.push(pre + 'Hora editada (original ' + (r.fechaOriginal && r.fechaOriginal !== r.fecha ? fechaVis(r.fechaOriginal).slice(0, 5) + ' ' : '') + (r.horaOriginal || '') + ')' + (r.motivoEdicion ? ': ' + r.motivoEdicion : ''));
+                return out.join('. ');
+            }
+            function infArmar(op) {
+                var an = st.an || analizar(), mes = st.mes, pid = op.pid || '';
+                var y = Number(mes.slice(0, 4)), m = Number(mes.slice(5, 7));
+                var nDias = new Date(y, m, 0).getDate();
+                var periodo = new Date(y, m - 1, 1).toLocaleDateString('es-CL', { month: 'long', year: 'numeric' });
+                periodo = periodo.charAt(0).toUpperCase() + periodo.slice(1);
+                var filtros = op.filtrar ? infFiltrosActivos() : [];
+                var marcas = (filtros.length ? filtrados(pid) : st.regs.filter(function (r) { return !pid || r.personalId === pid; }));
+                marcas = marcas.slice().sort(function (a, b) { return (Number(a.ms) || 0) - (Number(b.ms) || 0); });
+                var ids = {};
+                marcas.forEach(function (r) { ids[r.id] = 1; });
+                var turnos = an.turnos.filter(function (t) {
+                    if (pid && t.pid !== pid) return false;
+                    return !filtros.length || (t.entrada && ids[t.entrada.id]) || (t.salida && ids[t.salida.id]);
+                });
+                var porPid = {}, orden = [];
+                function grupo(k, nombre, cargo) {
+                    if (!porPid[k]) {
+                        var p = emp(k) || {}, pf = an.perfiles[k] || {};
+                        porPid[k] = { pid: k, nombre: p.nombre || nombre || k, cargo: p.cargo || cargo || '', turnos: [], dias: {}, min: 0, cerrados: 0, evaluados: 0, atrasos: 0, minAtraso: 0, alertas: 0, incompletos: 0, finde: 0, noche: 0,
+                            entrada: p.horaEntrada || (isFinite(pf.habitual) ? hhmm(pf.habitual) : ''), fija: !!p.horaEntrada, jornada: p.jornadaHoras || 0, ant: filtros.length ? 0 : (an.ant[k] || 0) };
+                        orden.push(k);
+                    }
+                    return porPid[k];
+                }
+                turnos.forEach(function (t) {
+                    var g = grupo(t.pid, t.nombre, t.cargo);
+                    g.turnos.push(t);
+                    (g.dias[t.fecha] = g.dias[t.fecha] || []).push(t);
+                    if (t.min != null) { g.min += t.min; g.cerrados++; }
+                    if (t.evaluado) g.evaluados++;
+                    if (t.atraso) { g.atrasos++; g.minAtraso += t.atraso; }
+                    g.alertas += t.tags.length;
+                    if (t.tags.some(function (x) { return x.k === 'incompleto'; })) g.incompletos++;
+                    if (infFinde(t.fecha)) g.finde++;
+                    if (t.salida && t.entrada && t.salida.fecha !== t.fecha) g.noche++;
+                });
+                if (!filtros.length) st.personal.forEach(function (p) { if (p.activo && (!pid || p.id === pid)) grupo(p.id, p.nombre, p.cargo); });
+                function cerrar(g) {
+                    g.nDias = Object.keys(g.dias).length;
+                    g.prom = g.cerrados ? g.min / g.cerrados : 0;
+                    g.punt = g.evaluados ? Math.round((1 - g.atrasos / g.evaluados) * 100) : null;
+                    g.dif = infDif(g.min, g.ant);
+                    return g;
+                }
+                var grupos = orden.map(function (k) { return cerrar(porPid[k]); }).sort(function (a, b) { return String(a.nombre).localeCompare(String(b.nombre), 'es'); });
+                var tot = { dias: {}, min: 0, cerrados: 0, evaluados: 0, atrasos: 0, minAtraso: 0, alertas: 0, incompletos: 0, finde: 0, noche: 0, ant: 0, minComp: 0 };
+                grupos.forEach(function (g) {
+                    ['min', 'cerrados', 'evaluados', 'atrasos', 'minAtraso', 'alertas', 'incompletos', 'finde', 'noche', 'ant'].forEach(function (k) { tot[k] += g[k]; });
+                    if (g.ant) tot.minComp += g.min;
+                    Object.keys(g.dias).forEach(function (f) { tot.dias[f] = (tot.dias[f] || []).concat(g.dias[f]); });
+                });
+                cerrar(tot);
+                tot.dif = infDif(tot.minComp, tot.ant);
+                tot.turnos = turnos.length;
+                tot.personas = grupos.filter(function (g) { return g.turnos.length; }).length;
+                tot.jornadas = grupos.reduce(function (s, g) { return s + g.nDias; }, 0);
+
+                var detalle = {};
+                an.alertas.forEach(function (a) { if (a.fecha && a.pid && !a.reenviar) (detalle[a.pid + '|' + a.ms] = detalle[a.pid + '|' + a.ms] || []).push(a); });
+                var inc = [];
+                turnos.forEach(function (t) {
+                    var ms = Number((t.entrada || t.salida).ms) || 0, pre = t.nombre + ' · ' + fechaVis(t.fecha) + ': ';
+                    var pend = (detalle[t.pid + '|' + ms] || []).slice();
+                    t.tags.forEach(function (x) {
+                        var ix = pend.findIndex(function (a) { return a.nivel === x.nivel; });
+                        var d = ix >= 0 ? pend.splice(ix, 1)[0].txt : x.txt;
+                        if (d.indexOf(pre) === 0) d = d.slice(pre.length);
+                        inc.push({ fecha: t.fecha, nombre: t.nombre, tipo: INF_TIPO[x.k] || x.txt, nivel: x.nivel, det: d.charAt(0).toUpperCase() + d.slice(1) });
+                    });
+                });
+                var vacios = !pid && !filtros.length ? (an.vacios || []) : [];
+                var uno = pid ? grupos[0] || null : null;
+                var quien = pid ? infNombreEmp(pid) : 'Todo el personal';
+
+                var notas = [];
+                if (turnos.length) {
+                    notas.push((uno ? uno.nombre + ' trabajó ' + infPl(tot.nDias, 'día', 'días') + ', con ' : infPl(tot.personas, 'persona registró', 'personas registraron') + ' ' + infPl(tot.turnos, 'turno', 'turnos') + ' y ') + dur(tot.min) + ' en total' + (tot.prom ? ' (' + dur(tot.prom) + ' por turno en promedio).' : '.'));
+                    if (tot.punt != null) notas.push('Puntualidad de ' + tot.punt + '%' + (tot.atrasos ? ': ' + infPl(tot.atrasos, 'atraso', 'atrasos') + ' que suman ' + dur(tot.minAtraso) + '.' : ', sin atrasos.'));
+                    if (!uno) {
+                        var peor = grupos.filter(function (g) { return g.atrasos >= 2; }).sort(function (a, b) { return b.atrasos - a.atrasos || b.minAtraso - a.minAtraso; })[0];
+                        if (peor) notas.push(peor.nombre + ' concentra más atrasos: ' + peor.atrasos + ' en ' + infPl(peor.evaluados, 'turno evaluado', 'turnos evaluados') + ' (' + dur(peor.minAtraso) + ').');
+                    }
+                    if (tot.incompletos) notas.push(infPl(tot.incompletos, 'turno incompleto no suma', 'turnos incompletos no suman') + ' horas. Conviene corregirlos antes de cerrar el mes.');
+                    if (vacios.length) notas.push(infPl(vacios.length, 'día', 'días') + ' sin ninguna asistencia: ' + vacios.slice(0, 15).map(function (f) { return Number(f.slice(8)); }).join(', ') + (vacios.length > 15 ? ' y ' + (vacios.length - 15) + ' más.' : '.'));
+                    if (tot.dif != null) notas.push(tot.dif === 0 ? 'Las horas trabajadas se mantienen iguales al mismo período del mes anterior.' : 'Las horas trabajadas ' + (tot.dif > 0 ? 'subieron ' : 'bajaron ') + Math.abs(tot.dif) + '% respecto del mismo período del mes anterior.');
+                    var sinMarcas = uno ? [] : grupos.filter(function (g) { return !g.turnos.length; });
+                    if (sinMarcas.length) notas.push('Sin marcas en el mes: ' + sinMarcas.map(function (g) { return g.nombre; }).join(', ') + '.');
+                    var corr = marcas.filter(function (r) { return r.manual || r.editado; }).length;
+                    if (corr) notas.push(infPl(corr, 'marca fue corregida', 'marcas fueron corregidas') + ' manualmente.');
+                } else notas.push('No hay turnos registrados para esta selección.');
+
+                var alcance = op.alcance || 'todo';
+                var titulo = alcance === 'resumen' ? 'Resumen de Asistencia' : alcance === 'historial' ? 'Historial de Asistencia' : (uno ? 'Control de Asistencia Individual' : 'Control de Asistencia');
+                var kpis = [
+                    uno ? { l: 'Días trabajados', v: String(tot.nDias), n: tot.nDias, d: infPl(tot.turnos, 'turno', 'turnos'), t: 'marca' } : { l: 'Turnos', v: String(tot.turnos), n: tot.turnos, d: infPl(tot.personas, 'persona', 'personas'), t: 'marca' },
+                    { l: 'Horas trabajadas', v: infHM(tot.min), n: infHM(tot.min) + ' h', d: tot.dif != null ? infDifTxt(tot.dif) + ' vs. mes anterior' : (tot.prom ? infHM(tot.prom) + ' por turno' : 'horas:minutos'), t: 'info' },
+                    { l: 'Puntualidad', v: tot.punt == null ? '—' : tot.punt + '%', n: tot.punt == null ? '—' : tot.punt / 100, f: '0%', d: infPl(tot.evaluados, 'turno evaluado', 'turnos evaluados'), t: infTonoPunt(tot.punt) },
+                    { l: 'Atrasos', v: String(tot.atrasos), n: tot.atrasos, d: tot.minAtraso ? dur(tot.minAtraso) + ' en total' : 'Sin atrasos', t: tot.atrasos ? 'warn' : 'ok' },
+                    { l: 'Incidencias', v: String(tot.alertas), n: tot.alertas, d: tot.incompletos ? infPl(tot.incompletos, 'turno incompleto', 'turnos incompletos') : (tot.alertas ? 'Por revisar' : 'Todo en orden'), t: tot.incompletos ? 'bad' : tot.alertas ? 'warn' : 'ok' }
+                ];
+                var autor = '';
+                try { autor = (auth && auth.currentUser && auth.currentUser.email) || ''; } catch (e) {}
+                return { mes: mes, periodo: periodo, nDias: nDias, y: y, m: m, pid: pid, quien: quien, uno: uno, filtros: filtros, alcance: alcance, titulo: titulo,
+                    grupos: grupos, turnos: turnos, marcas: marcas, tags: an.tags, tot: tot, inc: inc, vacios: vacios, notas: notas, kpis: kpis,
+                    tono: tot.incompletos || vacios.length ? 'bad' : tot.alertas ? 'warn' : 'ok',
+                    generado: fechaVis(hoy()) + ' ' + horaSantiago(Date.now()), autor: autor, tolerancia: st.tolerancia,
+                    comunidad: 'Activa WM815', jefe: '',
+                    archivo: (alcance === 'resumen' ? 'Resumen_Asistencia_' : alcance === 'historial' ? 'Historial_Asistencia_' : 'Control_Asistencia_') + mes + (pid ? '_' + clave(quien).slice(0, 40) : '') };
+            }
+            function infEstado(t) {
+                if (t.tags.length) return { txt: t.tags.map(function (x) { return x.txt; }).join(', '), tono: infTonoTags(t.tags) };
+                if (t.enCurso != null) return { txt: 'En turno', tono: 'info' };
+                if (!t.entrada) return { txt: 'Turno del mes anterior', tono: 'neutro' };
+                return { txt: 'Normal', tono: 'ok' };
+            }
+            function infSalida(t) { return t.salida ? t.salida.hora + (t.salida.fecha !== t.fecha ? ' (+1)' : '') : ''; }
+            function infNotaTurno(t) { return [infNotaMarca(t.entrada, true), infNotaMarca(t.salida, true)].filter(Boolean).join(' · '); }
+            function infDia(D, n) { return D.mes + '-' + String(n).padStart(2, '0'); }
+            function infCeldaDia(l) {
+                if (!l || !l.length) return null;
+                var min = l.reduce(function (s, t) { return s + (t.min || 0); }, 0);
+                var tags = [].concat.apply([], l.map(function (t) { return t.tags; }));
+                var curso = l.some(function (t) { return t.enCurso != null; });
+                var cerrado = l.some(function (t) { return t.min != null; });
+                return { min: cerrado ? min : null, tono: tags.length ? infTonoTags(tags) : curso ? 'info' : cerrado ? 'ok' : 'neutro' };
+            }
+            function infCriterio(D, excel) {
+                return (excel ? 'Las columnas "Horas" usan horas decimales (8,50 = 8 h 30 min) para poder sumarlas. ' : 'Horas en formato horas:minutos. ') + 'Se considera atraso llegar más de ' + D.tolerancia + ' min después de la hora de entrada asignada o habitual. Los turnos que cruzan la medianoche se cuentan en el día de entrada. Los turnos incompletos no suman horas.';
+            }
+
+            /* Excel */
+            async function infExcel(D) {
+                var wb = new window.ExcelJS.Workbook();
+                wb.creator = 'Gestión Comunidad'; wb.created = new Date(); wb.title = D.titulo + ' ' + D.periodo;
+                var logo = null;
+                try { if (typeof _LOGO_INFORME_WM815 === 'string' && _LOGO_INFORME_WM815) logo = wb.addImage({ base64: _LOGO_INFORME_WM815, extension: 'jpeg' }); } catch (e) {}
+                function argb(c) { return { argb: 'FF' + c }; }
+                function fill(c) { return { type: 'pattern', pattern: 'solid', fgColor: argb(c) }; }
+                function font(o) { o = o || {}; return { name: 'Calibri', size: o.s || 10, bold: !!o.b, italic: !!o.i, color: argb(o.c || INF_C.tinta) }; }
+                function lado(c, s) { return { style: s || 'thin', color: argb(c || INF_C.borde) }; }
+                function borde() { return { top: lado(), left: lado(), bottom: lado(), right: lado() }; }
+                function col(n) { var s = ''; while (n > 0) { var r = (n - 1) % 26; s = String.fromCharCode(65 + r) + s; n = Math.floor((n - 1) / 26); } return s; }
+                var FMT = { fecha: 'dd-mm-yyyy', hora: 'hh:mm', dur: '0.00', pct: '0%', dif: '+0%;-0%;0%', int: '0' };
+                function val(v, f) {
+                    if (v == null || v === '') return null;
+                    if (f === 'fecha') return new Date(Date.UTC(Number(v.slice(0, 4)), Number(v.slice(5, 7)) - 1, Number(v.slice(8, 10))));
+                    if (f === 'hora') { var mm = minDia(v); return isFinite(mm) ? mm / 1440 : v; }
+                    if (f === 'dur') return v / 60;
+                    if (f === 'hm') return infHM(v);
+                    if (f === 'pct' || f === 'dif') return v / 100;
+                    return v;
+                }
+                function banda(ws, r, n, v, o) {
+                    for (var c = 1; c <= n; c++) { var x = ws.getCell(r, c); if (o.bg) x.fill = fill(o.bg); if (o.bd) x.border = o.bd; }
+                    if (n > 1) ws.mergeCells(r, 1, r, n);
+                    var cell = ws.getCell(r, 1);
+                    cell.value = v; cell.font = font(o);
+                    cell.alignment = { vertical: 'middle', horizontal: o.al || 'left', indent: o.al ? 0 : 1, wrapText: !!o.wrap };
+                    if (o.h) ws.getRow(r).height = o.h;
+                    return cell;
+                }
+                function hoja(nombre, sub, anchos, tab) {
+                    var ws = wb.addWorksheet(nombre, { properties: { tabColor: argb(tab || INF_C.verde), defaultRowHeight: 18 }, views: [{ showGridLines: false }],
+                        pageSetup: { paperSize: 9, orientation: 'landscape', fitToPage: true, fitToWidth: 1, fitToHeight: 0, horizontalCentered: true, margins: { left: 0.3, right: 0.3, top: 0.4, bottom: 0.5, header: 0.2, footer: 0.2 } } });
+                    ws.headerFooter.oddFooter = '&L&8' + (D.comunidad + ' · ' + D.titulo + ' · ' + D.periodo).replace(/&/g, '&&') + '&R&8Página &P de &N';
+                    anchos.forEach(function (w, i) { ws.getColumn(i + 1).width = w; });
+                    var n = anchos.length;
+                    banda(ws, 1, n, D.titulo + ' · ' + D.periodo, { bg: INF_C.oscuro, c: INF_C.blanco, b: true, s: 16, h: 32 });
+                    banda(ws, 2, n, sub + '   |   ' + D.quien + (D.uno && D.uno.cargo ? ' (' + D.uno.cargo + ')' : '') + (D.filtros.length ? '   |   Filtro: ' + D.filtros.join(', ') : ''), { bg: INF_C.oscuro, c: 'A3D65C', b: true, s: 11, h: 20 });
+                    banda(ws, 3, n, '', { bg: INF_C.verde, h: 4 });
+                    banda(ws, 4, n, [D.comunidad, D.jefe ? 'Jefe de Edificio: ' + D.jefe : '', 'Generado el ' + D.generado + (D.autor ? ' por ' + D.autor : '')].filter(Boolean).join('   ·   '), { bg: INF_C.grisClaro, c: INF_C.gris, s: 9, h: 20 });
+                    ws.getRow(5).height = 8;
+                    return ws;
+                }
+                function seccion(ws, r, n, t) { banda(ws, r, n, t, { c: INF_C.verdeTxt, b: true, s: 12, h: 24, bd: { bottom: lado(INF_C.verde, 'medium') } }); return r + 1; }
+                function anchoTotal(ws, n) { var s = 0; for (var c = 1; c <= n; c++) s += ws.getColumn(c).width; return s; }
+                function lineas(txt, w) { return String(txt == null ? '' : txt).split('\n').reduce(function (s, l) { return s + Math.max(1, Math.ceil(l.length / Math.max(4, w - 2))); }, 0); }
+                /* cols: { t, f, al, sum, tono(row), get(row), b, wrap } */
+                function tabla(ws, r0, cols, filas, o) {
+                    o = o || {};
+                    cols.forEach(function (c, i) {
+                        var cell = ws.getCell(r0, i + 1);
+                        cell.value = c.t; cell.font = font({ b: true, c: INF_C.verdeTxt }); cell.fill = fill(INF_C.verdeClaro);
+                        cell.alignment = { horizontal: 'center', vertical: 'middle', wrapText: true };
+                        cell.border = { top: lado('B7DB86'), left: lado('B7DB86'), right: lado('B7DB86'), bottom: lado(INF_C.verde, 'medium') };
+                    });
+                    ws.getRow(r0).height = 32;
+                    if (!filas.length) { banda(ws, r0 + 1, cols.length, o.vacio || 'Sin registros.', { i: true, c: INF_C.gris, h: 24, al: 'center' }); return { r: r0 + 2, a: r0 + 1, z: r0 }; }
+                    var a = r0 + 1;
+                    filas.forEach(function (fila, k) {
+                        var r = a + k, alto = 1;
+                        cols.forEach(function (c, i) {
+                            var cell = ws.getCell(r, i + 1), v = c.get(fila);
+                            cell.value = val(v, c.f);
+                            if (FMT[c.f]) cell.numFmt = FMT[c.f];
+                            var tono = c.tono && c.tono(fila);
+                            cell.fill = fill(tono ? INF_TONO[tono][0] : k % 2 ? INF_C.grisClaro : INF_C.blanco);
+                            cell.font = font({ b: c.b || (!!tono && tono !== 'ok' && tono !== 'neutro'), c: tono ? INF_TONO[tono][1] : INF_C.tinta });
+                            cell.alignment = { horizontal: c.al || (c.f ? 'center' : 'left'), vertical: 'middle', wrapText: !!c.wrap };
+                            cell.border = borde();
+                            if (c.wrap) alto = Math.max(alto, lineas(v, ws.getColumn(i + 1).width + 4));
+                        });
+                        ws.getRow(r).height = Math.max(20, alto * 14 + 6);
+                    });
+                    var z = a + filas.length - 1, r = z + 1;
+                    if (o.filtro) ws.autoFilter = { from: { row: r0, column: 1 }, to: { row: z, column: cols.length } };
+                    if (o.total) {
+                        cols.forEach(function (c, i) {
+                            var cell = ws.getCell(r, i + 1), L = col(i + 1);
+                            if (i === 0) cell.value = 'TOTAL';
+                            else if (c.sum) cell.value = { formula: 'SUBTOTAL(109,' + L + a + ':' + L + z + ')', result: filas.reduce(function (s, f) { var v = val(c.get(f), c.f); return s + (typeof v === 'number' ? v : 0); }, 0) };
+                            else if (c.tot) cell.value = c.tot(a, z);
+                            if (FMT[c.f] && (c.sum || c.tot)) cell.numFmt = FMT[c.f];
+                            cell.fill = fill(INF_C.pizarra); cell.font = font({ b: true, c: INF_C.blanco });
+                            cell.alignment = { horizontal: c.al || (c.f ? 'center' : 'left'), vertical: 'middle', indent: !c.al && !c.f ? 1 : 0 };
+                        });
+                        ws.getRow(r).height = 22;
+                        r++;
+                    }
+                    return { r: r, a: a, z: z };
+                }
+                function fijar(ws, r, x) { ws.views = [{ state: 'frozen', ySplit: r, xSplit: x || 0, showGridLines: false }]; ws.pageSetup.printTitlesRow = r + ':' + r; }
+                function nota(ws, r, n, t) { var w = anchoTotal(ws, n); banda(ws, r, n, t, { i: true, c: INF_C.gris, s: 9, wrap: true, h: lineas(t, w) * 13 + 8 }); return r + 1; }
+                function firmas(ws, r, n) {
+                    r += 2;
+                    var mitad = Math.floor(n / 2);
+                    [[1, Math.max(1, mitad - 1), D.uno ? D.uno.nombre : ''], [mitad + 2 > n ? n : mitad + 2, n, D.jefe || 'Administración']].forEach(function (f, i) {
+                        if (!f[2]) return;
+                        for (var c = f[0]; c <= f[1]; c++) ws.getCell(r, c).border = { top: lado(INF_C.gris) };
+                        if (f[1] > f[0]) { ws.mergeCells(r, f[0], r, f[1]); ws.mergeCells(r + 1, f[0], r + 1, f[1]); }
+                        [[r, f[2], true], [r + 1, i ? 'Jefe de Edificio' : 'Trabajador', false]].forEach(function (q) {
+                            var cell = ws.getCell(q[0], f[0]); cell.value = q[1]; cell.font = font({ b: q[2], c: q[2] ? INF_C.tinta : INF_C.gris }); cell.alignment = { horizontal: 'center' };
+                        });
+                    });
+                }
+                function colsTurno(conEmp, filas) {
+                    var c = [{ t: 'Fecha', f: 'fecha', w: 13, get: function (t) { return t.fecha; } },
+                        { t: 'Día', al: 'center', w: 8, get: function (t) { return INF_DOW[infDow(t.fecha)]; }, tono: function (t) { return infFinde(t.fecha) ? 'neutro' : ''; } }];
+                    if (conEmp) c.push({ t: 'Empleado', w: 28, b: true, wrap: true, get: function (t) { return t.nombre; } }, { t: 'Cargo', w: 16, wrap: true, get: function (t) { return t.cargo || ''; } });
+                    c.push({ t: 'Entrada', f: 'hora', w: 11, get: function (t) { return t.entrada ? t.entrada.hora : null; } },
+                        { t: 'Salida', f: 'hora', w: 11, get: function (t) { return t.salida ? t.salida.hora : null; } });
+                    if (filas.some(function (t) { return t.salida && t.salida.fecha !== t.fecha; })) c.push({ t: 'Fecha de salida', f: 'fecha', w: 13, get: function (t) { return t.salida ? t.salida.fecha : null; } });
+                    c.push({ t: 'Duración (h:mm)', f: 'hm', w: 12, get: function (t) { return t.min; } },
+                        { t: 'Horas', f: 'dur', w: 11, sum: true, b: true, get: function (t) { return t.min; } });
+                    if (filas.some(function (t) { return t.atraso; })) c.push({ t: 'Atraso (min)', f: 'int', w: 11, sum: true, get: function (t) { return t.atraso || null; }, tono: function (t) { return t.atraso ? (t.atraso >= 60 ? 'bad' : 'warn') : ''; } });
+                    c.push({ t: 'Estado', w: 24, wrap: true, get: function (t) { return infEstado(t).txt; }, tono: function (t) { return infEstado(t).tono; } });
+                    if (filas.some(function (t) { return infNotaTurno(t); })) c.push({ t: 'Observaciones', w: 44, wrap: true, get: infNotaTurno });
+                    return c;
+                }
+
+                if (D.alcance !== 'historial') {
+                    var G = D.grupos;
+                    var cols = [
+                        { t: 'Empleado', w: 28, b: true, wrap: true, get: function (g) { return g.nombre; } },
+                        { t: 'Cargo', w: 16, wrap: true, get: function (g) { return g.cargo; } },
+                        { t: 'Días', f: 'int', w: 9, sum: true, get: function (g) { return g.nDias; } },
+                        { t: 'Turnos', f: 'int', w: 9, sum: true, get: function (g) { return g.turnos.length; } },
+                        { t: 'Horas trabajadas', f: 'dur', w: 13, sum: true, b: true, get: function (g) { return g.min; } },
+                        { t: 'Tiempo (h:mm)', f: 'hm', w: 11, get: function (g) { return g.min; }, tot: function () { return infHM(D.tot.min); } },
+                        { t: 'Promedio por turno (h:mm)', f: 'hm', w: 12, get: function (g) { return g.prom || null; }, tot: function () { return infHM(D.tot.prom); } },
+                        { t: 'Entrada habitual', f: 'hora', w: 11, get: function (g) { return g.entrada; } },
+                        { t: 'Puntualidad', f: 'pct', w: 12, get: function (g) { return g.punt; }, tono: function (g) { return g.punt == null ? '' : infTonoPunt(g.punt); }, tot: function () { return val(D.tot.punt, 'pct'); } },
+                        { t: 'Atrasos', f: 'int', w: 10, sum: true, get: function (g) { return g.atrasos; }, tono: function (g) { return g.atrasos >= 3 ? 'bad' : g.atrasos ? 'warn' : ''; } },
+                        { t: 'Atraso (min)', f: 'int', w: 11, sum: true, get: function (g) { return g.minAtraso; } },
+                        { t: 'Turnos incompletos', f: 'int', w: 12, sum: true, get: function (g) { return g.incompletos; }, tono: function (g) { return g.incompletos ? 'bad' : ''; } },
+                        { t: 'Incidencias', f: 'int', w: 11, sum: true, get: function (g) { return g.alertas; }, tono: function (g) { return g.alertas ? 'warn' : ''; } },
+                        { t: 'Turnos fin de semana', f: 'int', w: 11, sum: true, get: function (g) { return g.finde; } }
+                    ];
+                    if (D.tot.ant) cols.push({ t: 'Vs. mes anterior', f: 'dif', w: 11, get: function (g) { return g.dif; }, tot: function () { return val(D.tot.dif, 'dif'); } });
+                    var n = cols.length, ws = hoja('Resumen', 'Resumen del período', cols.map(function (c) { return c.w; }));
+                    if (logo != null) {
+                        var acc = 0, ci = n;
+                        while (ci > 0 && acc < 90) { acc += ws.getColumn(ci).width * 7.5; ci--; }
+                        ws.addImage(logo, { tl: { col: ci, row: 0.08 }, ext: { width: 80, height: 51 }, editAs: 'absolute' });
+                    }
+                    /* Indicadores repartidos según el ancho de las columnas */
+                    var total = anchoTotal(ws, n), desde = 1, acum = 0;
+                    D.kpis.forEach(function (k, i) {
+                        var hasta = desde, resto = total - acum, meta = resto / (D.kpis.length - i), w0 = ws.getColumn(desde).width;
+                        while (hasta < n - (D.kpis.length - i - 1) && w0 + ws.getColumn(hasta + 1).width / 2 <= meta) { hasta++; w0 += ws.getColumn(hasta).width; }
+                        if (i === D.kpis.length - 1) hasta = n;
+                        acum += w0;
+                        var T = INF_TONO[k.t];
+                        [[6, k.l.toUpperCase(), font({ b: true, s: 9, c: T[1] })], [7, k.n, font({ b: true, s: 18, c: INF_C.tinta })], [8, k.d, font({ s: 9, c: INF_C.gris })]].forEach(function (q, j) {
+                            for (var c = desde; c <= hasta; c++) {
+                                var x = ws.getCell(q[0], c); x.fill = fill(T[0]);
+                                x.border = { top: j === 0 ? lado(T[2], 'thick') : undefined, left: c === desde ? lado(INF_C.blanco, 'medium') : undefined, right: c === hasta ? lado(INF_C.blanco, 'medium') : undefined };
+                            }
+                            if (hasta > desde) ws.mergeCells(q[0], desde, q[0], hasta);
+                            var cell = ws.getCell(q[0], desde);
+                            cell.value = q[1]; cell.font = q[2]; cell.alignment = { horizontal: 'center', vertical: 'middle' };
+                            if (j === 1 && k.f) cell.numFmt = k.f;
+                        });
+                        desde = hasta + 1;
+                    });
+                    ws.getRow(6).height = 20; ws.getRow(7).height = 30; ws.getRow(8).height = 18;
+                    var r = seccion(ws, 10, n, 'Lectura del período');
+                    D.notas.forEach(function (t) { banda(ws, r++, n, '•  ' + t, { bg: INF_C.grisClaro, wrap: true, h: lineas(t, total) * 14 + 6 }).border = { left: lado(INF_TONO[D.tono][2], 'thick') }; });
+                    r = seccion(ws, r + 1, n, D.uno ? 'Resumen del empleado' : 'Resumen por empleado');
+                    var tb = tabla(ws, r, cols, G, { total: G.length > 1 });
+                    if (G.length > 1 && D.tot.min) {
+                        try { ws.addConditionalFormatting({ ref: 'E' + tb.a + ':E' + tb.z, rules: [{ type: 'dataBar', priority: 1, gradient: false, minLength: 0, maxLength: 100, cfvo: [{ type: 'num', value: 0 }, { type: 'max' }], color: argb('A3D65C') }] }); } catch (e) {}
+                    }
+                    r = nota(ws, tb.r + 1, n, infCriterio(D, true) + ' Puntualidad: verde desde 90%, amarillo desde 75%, rojo bajo 75%.');
+                    firmas(ws, r, n);
+
+                    /* Calendario */
+                    var conT = G.filter(function (g) { return g.turnos.length; });
+                    if (conT.length) {
+                        var an2 = [28];
+                        for (var d = 1; d <= D.nDias; d++) an2.push(6.2);
+                        an2.push(8, 11);
+                        var wc = hoja('Calendario', 'Calendario mensual (horas decimales por día)', an2, '3B82F6');
+                        var cab = function (rr, cc, v, finde) {
+                            var x = wc.getCell(rr, cc); x.value = v; x.font = font({ b: true, s: 9, c: finde ? '374151' : INF_C.verdeTxt });
+                            x.fill = fill(finde ? 'E5E7EB' : INF_C.verdeClaro); x.alignment = { horizontal: 'center', vertical: 'middle' }; x.border = borde();
+                        };
+                        cab(6, 1, 'Empleado'); cab(7, 1, ''); wc.mergeCells(6, 1, 7, 1);
+                        for (d = 1; d <= D.nDias; d++) { var f = infDia(D, d); cab(6, d + 1, INF_DOW[infDow(f)].slice(0, 2), infFinde(f)); cab(7, d + 1, d, infFinde(f)); }
+                        cab(6, D.nDias + 2, 'Días'); cab(7, D.nDias + 2, ''); wc.mergeCells(6, D.nDias + 2, 7, D.nDias + 2);
+                        cab(6, D.nDias + 3, 'Horas'); cab(7, D.nDias + 3, ''); wc.mergeCells(6, D.nDias + 3, 7, D.nDias + 3);
+                        var rango = function (rr) { return 'B' + rr + ':' + col(D.nDias + 1) + rr; };
+                        conT.forEach(function (g, k) {
+                            var rr = 8 + k, x = wc.getCell(rr, 1);
+                            x.value = g.nombre; x.font = font({ b: true }); x.border = borde(); x.alignment = { vertical: 'middle', indent: 1 };
+                            wc.getRow(rr).height = 22;
+                            for (var dd = 1; dd <= D.nDias; dd++) {
+                                var ff = infDia(D, dd), cd = infCeldaDia(g.dias[ff]), cell = wc.getCell(rr, dd + 1);
+                                cell.border = borde(); cell.alignment = { horizontal: 'center', vertical: 'middle' };
+                                if (cd) {
+                                    cell.value = cd.min == null ? (cd.tono === 'info' ? '•' : cd.tono === 'neutro' ? '-' : '!') : cd.min / 60;
+                                    cell.numFmt = '0.0'; cell.fill = fill(INF_TONO[cd.tono][0]); cell.font = font({ s: 8, b: cd.tono !== 'ok', c: INF_TONO[cd.tono][1] });
+                                } else if (infFinde(ff)) cell.fill = fill('F3F4F6');
+                            }
+                            [[D.nDias + 2, { formula: 'COUNTA(' + rango(rr) + ')', result: g.nDias }, '0'], [D.nDias + 3, { formula: 'SUM(' + rango(rr) + ')', result: g.min / 60 }, '0.00']].forEach(function (q) {
+                                var y2 = wc.getCell(rr, q[0]); y2.value = q[1]; y2.numFmt = q[2]; y2.font = font({ b: true }); y2.fill = fill(INF_C.grisClaro); y2.border = borde(); y2.alignment = { horizontal: 'center', vertical: 'middle' };
+                            });
+                        });
+                        var rz = 7 + conT.length, rt = rz + 1;
+                        if (conT.length > 1) {
+                            for (var c2 = 1; c2 <= an2.length; c2++) {
+                                var ct = wc.getCell(rt, c2), L = col(c2), rg = L + '8:' + L + rz;
+                                if (c2 === 1) ct.value = 'Personas por día';
+                                else if (c2 <= D.nDias + 1) { var fd = infDia(D, c2 - 1); ct.value = { formula: 'COUNTA(' + rg + ')', result: conT.filter(function (g) { return g.dias[fd]; }).length }; }
+                                else if (c2 === D.nDias + 2) ct.value = { formula: 'SUM(' + rg + ')', result: D.tot.jornadas };
+                                else { ct.value = { formula: 'SUM(' + rg + ')', result: D.tot.min / 60 }; ct.numFmt = '0.00'; }
+                                var vac = c2 > 1 && c2 <= D.nDias + 1 && D.vacios.indexOf(infDia(D, c2 - 1)) >= 0;
+                                ct.fill = fill(vac ? INF_TONO.bad[2] : INF_C.pizarra); ct.font = font({ b: true, c: INF_C.blanco, s: 9 });
+                                ct.alignment = { horizontal: c2 === 1 ? 'left' : 'center', vertical: 'middle', indent: c2 === 1 ? 1 : 0 };
+                            }
+                            wc.getRow(rt).height = 22; rt++;
+                        }
+                        fijar(wc, 7, 1);
+                        rt++;
+                        [['ok', 'Turno normal'], ['warn', 'Atraso o alerta'], ['bad', 'Turno incompleto o alerta grave ("!" = sin horas registradas)'], ['info', 'Turno en curso'], ['neutro', 'Fin de semana']].forEach(function (q) {
+                            var x = wc.getCell(rt, 1); x.value = q[0] === 'bad' ? '!' : q[0] === 'info' ? '•' : ''; x.fill = fill(INF_TONO[q[0]][0]); x.border = borde(); x.font = font({ b: true, c: INF_TONO[q[0]][1] }); x.alignment = { horizontal: 'center' };
+                            wc.mergeCells(rt, 2, rt, 14);
+                            var y3 = wc.getCell(rt, 2); y3.value = q[1]; y3.font = font({ s: 9, c: INF_C.gris }); y3.alignment = { indent: 1 };
+                            rt++;
+                        });
+                    }
+                }
+                function hojaTurnos() {
+                    var cT = colsTurno(!D.uno, D.turnos);
+                    var wt = hoja('Turnos', 'Detalle de turnos', cT.map(function (c) { return c.w; }), '10B981');
+                    var tt = tabla(wt, 6, cT, D.turnos, { filtro: true, total: true, vacio: 'Sin turnos en este período.' });
+                    fijar(wt, 6, D.uno ? 2 : 3);
+                    var rn = nota(wt, tt.r + 1, cT.length, infCriterio(D, true) + ' El total de la columna "Horas" se recalcula al filtrar.');
+                    if (D.uno && D.alcance === 'historial') firmas(wt, rn, cT.length);
+                }
+                if (D.alcance === 'todo') hojaTurnos();
+                if (D.alcance !== 'historial' && (D.inc.length || D.vacios.length)) {
+                    var inc = D.inc.concat(D.vacios.map(function (f) { return { fecha: f, nombre: 'Todo el personal', tipo: 'Día sin asistencia', nivel: 'alta', det: 'Nadie registró asistencia este día.' }; })).sort(function (a, b) { return a.fecha < b.fecha ? -1 : a.fecha > b.fecha ? 1 : 0; });
+                    var cI = [{ t: 'Fecha', f: 'fecha', w: 13, get: function (x) { return x.fecha; } },
+                        { t: 'Empleado', w: 28, b: true, wrap: true, get: function (x) { return x.nombre; } },
+                        { t: 'Tipo', w: 20, get: function (x) { return x.tipo; } },
+                        { t: 'Prioridad', w: 12, al: 'center', get: function (x) { return x.nivel === 'alta' ? 'Alta' : 'Media'; }, tono: function (x) { return x.nivel === 'alta' ? 'bad' : 'warn'; } },
+                        { t: 'Detalle', w: 70, wrap: true, get: function (x) { return x.det; } }];
+                    var wi = hoja('Incidencias', infPl(inc.length, 'incidencia', 'incidencias'), cI.map(function (c) { return c.w; }), 'F59E0B');
+                    tabla(wi, 6, cI, inc, { filtro: true });
+                    fijar(wi, 6);
+                }
+                if (D.alcance !== 'resumen') {
+                    var tg = function (r) { return D.tags[r.id] || []; };
+                    var hay = function (fn) { return D.marcas.some(fn); };
+                    var cM = [{ t: 'Fecha', f: 'fecha', w: 13, get: function (r) { return r.fecha; } },
+                        { t: 'Día', al: 'center', w: 8, get: function (r) { return INF_DOW[infDow(r.fecha)]; } },
+                        { t: 'Hora', f: 'hora', w: 10, b: true, get: function (r) { return r.hora; } },
+                        { t: 'Empleado', w: 28, wrap: true, get: function (r) { return r.nombre; } },
+                        { t: 'Cargo', w: 16, wrap: true, get: function (r) { return r.cargo || ''; } },
+                        { t: 'Marca', al: 'center', w: 11, get: function (r) { return tipoTxt(r.tipo); }, tono: function (r) { return r.tipo === 'salida' ? 'info' : 'ok'; } },
+                        { t: 'Tiempo (h:mm)', f: 'hm', w: 12, get: function (r) { return r.duracionMin; } },
+                        { t: 'Minutos', f: 'int', w: 10, get: function (r) { return r.duracionMin; } },
+                        { t: 'Origen', al: 'center', w: 12, get: function (r) { return r.manual ? 'Manual' : r.editado ? 'Editada' : 'Conserjería'; }, tono: function (r) { return r.manual || r.editado ? 'neutro' : ''; } }];
+                    if (hay(function (r) { return tg(r).length; })) cM.push({ t: 'Alertas', w: 24, wrap: true, get: function (r) { return tg(r).map(function (x) { return x.txt; }).join(', '); }, tono: function (r) { return tg(r).length ? infTonoTags(tg(r)) : ''; } });
+                    if (hay(function (r) { return r.observacion; })) cM.push({ t: 'Observación', w: 40, wrap: true, get: function (r) { return r.observacion || ''; } });
+                    cM.push({ t: 'Correo admin', al: 'center', w: 12, get: function (r) { return CORREO[r.correoAdminEstado] || ''; }, tono: function (r) { return r.correoAdminEstado ? infTonoCorreo(r.correoAdminEstado) : ''; } },
+                        { t: 'Correo empleado', al: 'center', w: 12, get: function (r) { return CORREO[r.correoEmpleadoEstado] || ''; }, tono: function (r) { return r.correoEmpleadoEstado ? infTonoCorreo(r.correoEmpleadoEstado) : ''; } });
+                    if (hay(function (r) { return r.editado; })) cM.push({ t: 'Hora original', al: 'center', w: 17, get: function (r) { return r.editado ? fechaVis(r.fechaOriginal || r.fecha) + ' ' + (r.horaOriginal || '') : ''; } },
+                        { t: 'Editada por', w: 26, wrap: true, get: function (r) { return r.editadoPor || ''; } },
+                        { t: 'Motivo de edición', w: 34, wrap: true, get: function (r) { return r.motivoEdicion || ''; } });
+                    var wm = hoja('Marcas', 'Registro de marcas (' + D.marcas.length + ')', cM.map(function (c) { return c.w; }), '94A3B8');
+                    tabla(wm, 6, cM, D.marcas, { filtro: true });
+                    fijar(wm, 6);
+                }
+                if (D.alcance === 'historial') hojaTurnos();
+                return wb.xlsx.writeBuffer();
+            }
+
+            /* PDF */
+            function infTxt(s) {
+                return String(s == null ? '' : s).replace(/[—–]/g, '-').replace(/…/g, '...').replace(/[“”]/g, '"').replace(/[‘’]/g, "'").replace(/•/g, '·').replace(/[\u00a0\u202f]/g, ' ').replace(/[^\x20-\x7E\u00a1-\u00ff\n]/g, '');
+            }
+            function infPdf(D, fotos) {
+                var doc = new window.jspdf.jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4', compress: true });
+                doc.setProperties({ title: D.titulo + ' - ' + D.periodo, subject: D.quien, creator: 'Gestión Comunidad' });
+                var W = 210, H = 297, M = 12, U = W - M * 2, LIM = H - 16, y = 0;
+                function rgb(c) { return [parseInt(c.slice(0, 2), 16), parseInt(c.slice(2, 4), 16), parseInt(c.slice(4, 6), 16)]; }
+                function fill(c) { var v = rgb(c); doc.setFillColor(v[0], v[1], v[2]); }
+                function stroke(c, w) { var v = rgb(c); doc.setDrawColor(v[0], v[1], v[2]); doc.setLineWidth(w || 0.25); }
+                function font(s, b, c) { doc.setFont('helvetica', b === 'i' ? 'italic' : b ? 'bold' : 'normal'); doc.setFontSize(s); var v = rgb(c || INF_C.tinta); doc.setTextColor(v[0], v[1], v[2]); }
+                function txt(s, x, yy, o) { doc.text(Array.isArray(s) ? s : infTxt(s), x, yy, o || {}); }
+                function wrap(s, w, max) {
+                    var l = doc.splitTextToSize(infTxt(s), w);
+                    if (max && l.length > max) { l = l.slice(0, max); l[max - 1] = String(l[max - 1]).replace(/.{0,2}$/, '') + '...'; }
+                    return l.length ? l : [''];
+                }
+                function box(x, yy, w, h, bg, bd, r) { if (bg) fill(bg); if (bd) stroke(bd); doc.roundedRect(x, yy, w, h, r == null ? 2 : r, r == null ? 2 : r, bg && bd ? 'FD' : bg ? 'F' : 'S'); }
+                function logo(x, yy, w) {
+                    var h = w * 182 / 286;
+                    try { if (typeof _LOGO_INFORME_WM815 === 'string' && _LOGO_INFORME_WM815) { box(x - 0.8, yy - 0.8, w + 1.6, h + 1.6, INF_C.blanco, null, 1.5); doc.addImage(_LOGO_INFORME_WM815, 'JPEG', x, yy, w, h, 'logo-wm815', 'FAST'); } } catch (e) {}
+                }
+                function cabecera() {
+                    fill(INF_C.oscuro); doc.rect(0, 0, W, 32, 'F');
+                    fill(INF_C.verde); doc.rect(0, 32, W, 1.4, 'F');
+                    logo(W - M - 30, 6.5, 30);
+                    font(8, true, 'A3D65C'); txt(D.comunidad.toUpperCase(), M, 10);
+                    font(18, true, INF_C.blanco); txt(D.titulo, M, 18.5);
+                    font(10.5, false, 'D1D5DB'); txt(wrap(D.periodo + '  ·  ' + D.quien + (D.uno && D.uno.cargo ? ' (' + D.uno.cargo + ')' : ''), U - 38, 1), M, 25.5);
+                    y = 39;
+                    font(7.5, false, INF_C.gris);
+                    txt([D.jefe ? 'Jefe de Edificio: ' + D.jefe : '', 'Generado el ' + D.generado + (D.autor ? ' por ' + D.autor : '')].filter(Boolean).join('   ·   '), M, y);
+                    y += 4;
+                    if (D.filtros.length) { font(8, true, INF_TONO.warn[1]); var lf = wrap('Filtro aplicado: ' + D.filtros.join(', '), U, 2); txt(lf, M, y + 0.5); y += lf.length * 3.6 + 1; }
+                    y += 1;
+                }
+                function pagina() {
+                    doc.addPage();
+                    fill(INF_C.oscuro); doc.rect(0, 0, W, 12, 'F');
+                    fill(INF_C.verde); doc.rect(0, 12, W, 0.8, 'F');
+                    font(9, true, INF_C.blanco); txt(D.titulo, M, 7.6);
+                    var libre = U - doc.getTextWidth(infTxt(D.titulo)) - 8;
+                    font(8.5, false, 'A3D65C'); txt(wrap(D.periodo + '  ·  ' + D.quien, libre, 1), W - M, 7.6, { align: 'right' });
+                    y = 20;
+                }
+                function espacio(h) { if (y + h > LIM) { pagina(); return true; } return false; }
+                function seccion(t, extra, h) {
+                    espacio((h || 30) + 10);
+                    fill(INF_C.verde); doc.roundedRect(M, y, 1.4, 5.5, 0.6, 0.6, 'F');
+                    font(11.5, true); txt(t, M + 3.6, y + 4.2);
+                    if (extra) { font(8, false, INF_C.gris); txt(extra, W - M, y + 4.2, { align: 'right' }); }
+                    y += 9;
+                }
+                function kpis(l, alto) {
+                    var gap = 2.5, w = (U - gap * (l.length - 1)) / l.length, h = alto || 21;
+                    l.forEach(function (k, i) {
+                        var x = M + i * (w + gap), T = INF_TONO[k.t];
+                        box(x, y, w, h, INF_C.grisClaro, INF_C.borde);
+                        fill(T[2]); doc.rect(x + 2, y, w - 4, 1, 'F');
+                        font(7.3, true, INF_C.gris); txt(k.l, x + 3, y + 5.6);
+                        font(h < 18 ? 12 : 15, true); txt(k.v, x + 3, y + (h < 18 ? 12 : 13.2));
+                        if (k.d && h >= 18) { font(6.8, false, k.t === 'marca' || k.t === 'info' ? INF_C.gris : T[1]); txt(wrap(k.d, w - 5, 1), x + 3, y + 18); }
+                    });
+                    y += h + 5;
+                }
+                function pill(s, x, yy, w, tono) {
+                    var T = INF_TONO[tono]; font(7, true, T[1]);
+                    var pw = Math.min(w, doc.getTextWidth(infTxt(s)) + 4);
+                    box(x + (w - pw) / 2, yy - 2.2, pw, 4.4, T[0], null, 2.1);
+                    txt(s, x + w / 2, yy + 0.9, { align: 'center' });
+                }
+                /* cols: { t, w, al, get, sub, tono, pill, bar } ; la columna sin w ocupa el resto */
+                function tabla(cols, filas, o) {
+                    o = o || {};
+                    var fijo = cols.reduce(function (s, c) { return s + (c.w || 0); }, 0);
+                    cols.forEach(function (c) { if (!c.w) c.w = U - fijo; });
+                    function px(c, x) { return c.al === 'c' ? x + c.w / 2 : c.al === 'r' ? x + c.w - 1.8 : x + 1.8; }
+                    function al(c) { return { align: c.al === 'c' ? 'center' : c.al === 'r' ? 'right' : 'left' }; }
+                    function cab() {
+                        font(7, true, INF_C.verdeTxt);
+                        var ls = cols.map(function (c) { return wrap(c.t, c.w - 2.5, 2); });
+                        var h = ls.some(function (l) { return l.length > 1; }) ? 9 : 7, x = M;
+                        fill(INF_C.verdeClaro); doc.rect(M, y, U, h, 'F');
+                        fill(INF_C.verde); doc.rect(M, y + h - 0.5, U, 0.5, 'F');
+                        cols.forEach(function (c, i) { var y0 = y + h / 2 - (ls[i].length - 1) * 1.5 + 0.8; ls[i].forEach(function (l, j) { txt(l, px(c, x), y0 + j * 3, al(c)); }); x += c.w; });
+                        y += h;
+                    }
+                    cab();
+                    filas.forEach(function (f, k) {
+                        var h = 6.4;
+                        var cel = cols.map(function (c) {
+                            var v = c.get(f); v = v == null || v === '' ? '-' : String(v);
+                            font(c.s || 8, c.b);
+                            var l = c.pill ? [v] : wrap(v, c.w - 3.4, c.max || 4);
+                            var s = c.sub ? c.sub(f) : '';
+                            var sl = [];
+                            if (s) { font(6.8); sl = wrap(s, c.w - 3.4, 1); }
+                            var hh = l.length * 3.3 + sl.length * 3 + (c.bar ? 2.2 : 0);
+                            h = Math.max(h, hh + 2.8);
+                            return { v: v, l: l, sl: sl, hh: hh };
+                        });
+                        if (espacio(h + (o.total && k === filas.length - 1 ? 7 : 0))) { if (o.cont) o.cont(); cab(); }
+                        if (k % 2) { fill(INF_C.grisClaro); doc.rect(M, y, U, h, 'F'); }
+                        var marca = o.marca && o.marca(f);
+                        if (marca) { fill(INF_TONO[marca][2]); doc.rect(M, y, 0.9, h, 'F'); }
+                        var x = M;
+                        cols.forEach(function (c, i) {
+                            var q = cel[i], tono = c.tono && c.tono(f);
+                            if (c.pill && tono) pill(q.v, x, y + h / 2, c.w, tono);
+                            else {
+                                var yy = y + (h - q.hh) / 2 + 2.5;
+                                font(c.s || 8, c.b || (!!tono && tono !== 'ok' && tono !== 'neutro'), tono ? INF_TONO[tono][1] : INF_C.tinta);
+                                q.l.forEach(function (l, j) { txt(l, px(c, x), yy + j * 3.3, al(c)); });
+                                if (q.sl.length) { font(6.8, false, INF_C.gris); txt(q.sl[0], px(c, x), yy + q.l.length * 3.3 - 0.2, al(c)); }
+                                if (c.bar) {
+                                    var bw = c.w - 6, by = yy + 1.8;
+                                    fill('E5E7EB'); doc.rect(x + 3, by, bw, 1, 'F');
+                                    var p = c.bar(f); if (p > 0) { fill(INF_C.verde); doc.rect(x + 3, by, bw * p, 1, 'F'); }
+                                }
+                            }
+                            x += c.w;
+                        });
+                        y += h;
+                        stroke(INF_C.borde, 0.2); doc.line(M, y, M + U, y);
+                    });
+                    if (o.total) {
+                        fill(INF_C.pizarra); doc.rect(M, y, U, 7, 'F');
+                        var x2 = M;
+                        cols.forEach(function (c, i) { font(8, true, INF_C.blanco); if (o.total[i] != null && o.total[i] !== '') txt(String(o.total[i]), px(c, x2), y + 4.6, al(c)); x2 += c.w; });
+                        y += 7;
+                    }
+                    y += 6;
+                }
+                function leyenda(items) {
+                    espacio(6);
+                    var x = M;
+                    items.forEach(function (q) {
+                        box(x, y - 2.4, 3, 3, INF_TONO[q[0]][0], INF_TONO[q[0]][2], 0.6);
+                        font(7, false, INF_C.gris); txt(q[1], x + 4.4, y);
+                        x += doc.getTextWidth(infTxt(q[1])) + 10;
+                    });
+                    y += 7;
+                }
+                function firmas(nombre) {
+                    espacio(28);
+                    y += 16;
+                    var l = nombre ? [[nombre, 'Firma del trabajador'], [D.jefe || 'Administración', 'Jefe de Edificio']] : [[D.jefe || 'Administración', 'Jefe de Edificio']];
+                    l.forEach(function (f, i) {
+                        var cx = l.length === 1 ? W / 2 : M + U * (i ? 0.75 : 0.25);
+                        stroke(INF_C.gris, 0.3); doc.line(cx - 32, y, cx + 32, y);
+                        font(8.5, true); txt(wrap(f[0], 70, 1), cx, y + 4.2, { align: 'center' });
+                        font(7.5, false, INF_C.gris); txt(f[1], cx, y + 8, { align: 'center' });
+                    });
+                    y += 14;
+                }
+                function criterio() {
+                    font(7, 'i', INF_C.gris);
+                    var l = wrap(infCriterio(D) + (D.tot.noche ? ' (+1) indica salida al día siguiente.' : ''), U);
+                    espacio(l.length * 3 + 2);
+                    font(7, 'i', INF_C.gris);
+                    l.forEach(function (s, i) { txt(s, M, y + i * 3); });
+                    y += l.length * 3 + 3;
+                }
+
+                cabecera();
+                kpis(D.kpis);
+
+                if (D.alcance !== 'historial') {
+                    font(8.5);
+                    var bl = D.notas.map(function (t) { return wrap(t, U - 12); });
+                    var bh = bl.reduce(function (s, l) { return s + l.length * 3.8 + 1; }, 0) + 10;
+                    var T = INF_TONO[D.tono === 'ok' ? 'ok' : D.tono === 'bad' && !D.tot.incompletos ? 'warn' : D.tono];
+                    box(M, y, U, bh, INF_C.grisClaro, INF_C.borde);
+                    fill(T[2]); doc.rect(M, y + 1.5, 1.2, bh - 3, 'F');
+                    font(8, true, T[1]); txt('LECTURA DEL PERÍODO', M + 5, y + 5.5);
+                    var yy = y + 10.5;
+                    bl.forEach(function (l) {
+                        fill(T[2]); doc.circle(M + 5.8, yy - 1, 0.6, 'F');
+                        font(8.5); l.forEach(function (s, i) { txt(s, M + 8.5, yy + i * 3.8); });
+                        yy += l.length * 3.8 + 1;
+                    });
+                    y += bh + 7;
+
+                    if (!D.uno && D.grupos.length) {
+                        seccion('Resumen por empleado', infPl(D.grupos.length, 'empleado', 'empleados'));
+                        var max = D.grupos.reduce(function (s, g) { return Math.max(s, g.min); }, 0) || 1;
+                        var cR = [{ t: 'Empleado', b: true, max: 2, get: function (g) { return g.nombre; }, sub: function (g) { return g.cargo; } },
+                            { t: 'Días', w: 12, al: 'c', get: function (g) { return g.nDias; } },
+                            { t: 'Horas', w: 24, al: 'c', b: true, get: function (g) { return infHM(g.min); }, bar: function (g) { return g.min / max; } },
+                            { t: 'Promedio', w: 18, al: 'c', get: function (g) { return g.prom ? infHM(g.prom) : ''; } },
+                            { t: 'Entrada habitual', w: 17, al: 'c', get: function (g) { return g.entrada; } },
+                            { t: 'Puntualidad', w: 21, al: 'c', pill: true, get: function (g) { return g.punt == null ? '' : g.punt + '%'; }, tono: function (g) { return g.punt == null ? '' : infTonoPunt(g.punt); } },
+                            { t: 'Atrasos', w: 17, al: 'c', get: function (g) { return g.atrasos; }, sub: function (g) { return g.minAtraso ? infHM(g.minAtraso) + ' h' : ''; }, tono: function (g) { return g.atrasos >= 3 ? 'bad' : g.atrasos ? 'warn' : ''; } },
+                            { t: 'Incid.', w: 13, al: 'c', get: function (g) { return g.alertas; }, tono: function (g) { return g.incompletos ? 'bad' : g.alertas ? 'warn' : ''; } }];
+                        var tR = ['TOTAL', D.tot.jornadas, infHM(D.tot.min), infHM(D.tot.prom), '', D.tot.punt == null ? '-' : D.tot.punt + '%', D.tot.atrasos, D.tot.alertas];
+                        if (D.tot.ant) { cR.push({ t: 'Vs. mes ant.', w: 15, al: 'c', get: function (g) { return infDifTxt(g.dif); } }); tR.push(infDifTxt(D.tot.dif)); }
+                        tabla(cR, D.grupos, { total: D.grupos.length > 1 ? tR : null });
+                    } else if (D.uno) {
+                        var u = D.uno, datos = [['Entrada ' + (u.fija ? 'asignada' : 'habitual'), u.entrada || '-'], ['Jornada asignada', u.jornada ? String(u.jornada).replace('.', ',') + ' h' : 'Automática'], ['Promedio por turno', u.prom ? infHM(u.prom) : '-'], ['Turnos en fin de semana', String(u.finde)], ['Turnos nocturnos', String(u.noche)]];
+                        box(M, y, U, 13, INF_C.blanco, INF_C.borde);
+                        datos.forEach(function (q, i) {
+                            var cx = M + U / datos.length * (i + 0.5);
+                            font(7, false, INF_C.gris); txt(q[0], cx, y + 5, { align: 'center' });
+                            font(10, true); txt(q[1], cx, y + 10.2, { align: 'center' });
+                        });
+                        y += 20;
+                    }
+
+                    if (D.turnos.length) {
+                        var off = (infDow(infDia(D, 1)) + 6) % 7, sem = Math.ceil((off + D.nDias) / 7), cw = U / 7, ch = 10.5;
+                        seccion('Calendario del mes', D.uno ? 'Horario de cada turno' : 'Personas y horas por día', sem * ch + 16);
+                        ['Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado', 'Domingo'].forEach(function (s, i) { font(7, true, INF_C.gris); txt(s, M + cw * (i + 0.5), y + 1, { align: 'center' }); });
+                        y += 3.5;
+                        for (var d = 1; d <= D.nDias; d++) {
+                            var pos = off + d - 1, x = M + (pos % 7) * cw + 0.5, cy = y + Math.floor(pos / 7) * ch, f = infDia(D, d);
+                            var l = D.tot.dias[f], cd = infCeldaDia(l), vac = D.vacios.indexOf(f) >= 0;
+                            var tn = cd ? INF_TONO[cd.tono] : vac ? INF_TONO.bad : null;
+                            box(x, cy, cw - 1, ch - 1, cd ? tn[0] : infFinde(f) ? 'F3F4F6' : INF_C.blanco, tn ? tn[2] : INF_C.borde, 1.4);
+                            font(7.5, true, tn ? tn[1] : '9CA3AF'); txt(String(d), x + 1.8, cy + 3.6);
+                            if (cd) {
+                                font(7, false, tn[1]);
+                                if (D.uno) {
+                                    txt(l.length > 1 ? l.length + ' turnos' : (l[0].entrada ? l[0].entrada.hora : '?') + ' - ' + (l[0].salida ? l[0].salida.hora : '?'), x + 1.8, cy + 7.6);
+                                    if (cd.min != null) { font(7, true, tn[1]); txt(infHM(cd.min), x + cw - 2.8, cy + 3.6, { align: 'right' }); }
+                                } else {
+                                    txt(infPl(personasDia(l).length, 'persona', 'personas'), x + 1.8, cy + 7.6);
+                                    if (cd.min != null) { font(7, true, tn[1]); txt(infHM(cd.min), x + cw - 2.8, cy + 3.6, { align: 'right' }); }
+                                }
+                            } else if (vac) { font(7, false, tn[1]); txt('Sin asistencia', x + 1.8, cy + 7.6); }
+                        }
+                        y += sem * ch + 4;
+                        leyenda([['ok', 'Normal'], ['warn', 'Con alertas'], ['bad', D.uno ? 'Incidencia grave' : 'Incidencia grave o sin asistencia']].concat(D.turnos.some(function (t) { return t.enCurso != null; }) ? [['info', 'En curso']] : []));
+                    }
+
+                    if (D.inc.length && !(D.uno && D.alcance === 'todo')) {
+                        seccion('Incidencias', infPl(D.inc.length, 'registro', 'registros'));
+                        var cI = [{ t: 'Fecha', w: 21, get: function (i) { return fechaVis(i.fecha); } }];
+                        if (!D.uno) cI.push({ t: 'Empleado', w: 40, b: true, max: 2, get: function (i) { return i.nombre; } });
+                        cI.push({ t: 'Tipo', w: 34, al: 'c', pill: true, get: function (i) { return i.tipo; }, tono: function (i) { return i.nivel === 'alta' ? 'bad' : 'warn'; } }, { t: 'Detalle', get: function (i) { return i.det; } });
+                        tabla(cI, D.inc, { marca: function (i) { return i.nivel === 'alta' ? 'bad' : 'warn'; } });
+                    }
+                }
+
+                if (D.alcance === 'todo') {
+                    var conT = D.grupos.filter(function (g) { return g.turnos.length; });
+                    conT.forEach(function (g, gi) {
+                        var conNota = g.turnos.some(function (t) { return infNotaTurno(t); });
+                        var cT = [{ t: 'Fecha', w: 21, get: function (t) { return fechaVis(t.fecha); } },
+                            { t: 'Día', w: 12, al: 'c', get: function (t) { return INF_DOW[infDow(t.fecha)]; }, tono: function (t) { return infFinde(t.fecha) ? 'neutro' : ''; } },
+                            { t: 'Entrada', w: 17, al: 'c', get: function (t) { return t.entrada ? t.entrada.hora : ''; } },
+                            { t: 'Salida', w: 20, al: 'c', get: infSalida },
+                            { t: 'Horas', w: 16, al: 'c', b: true, get: function (t) { return t.min == null ? '' : infHM(t.min); } },
+                            { t: 'Estado', w: conNota ? 36 : 0, get: function (t) { return infEstado(t).txt; }, tono: function (t) { return infEstado(t).tono; } }];
+                        if (conNota) cT.push({ t: 'Observaciones', s: 7.3, get: function (t) { return infNotaTurno(t) || ' '; } });
+                        var tot = ['TOTAL', '', '', '', infHM(g.min), infPl(g.nDias, 'día', 'días') + (g.atrasos ? ' · ' + infPl(g.atrasos, 'atraso', 'atrasos') : '')];
+                        if (D.uno) {
+                            seccion('Detalle de turnos', infPl(g.turnos.length, 'turno', 'turnos'), 40);
+                            tabla(cT, g.turnos, { total: tot, marca: function (t) { return t.tags.length ? infTonoTags(t.tags) : ''; } });
+                            return;
+                        }
+                        if (gi === 0) pagina();
+                        var cabG = function (cont) {
+                            box(M, y, U, 10, INF_C.pizarra, null, 1.5);
+                            fill(INF_C.verde); doc.circle(M + 5.5, y + 5, 3.2, 'F');
+                            font(7.5, true, INF_C.oscuro); txt(String(g.nombre).split(/\s+/).slice(0, 2).map(function (p) { return p.charAt(0).toUpperCase(); }).join(''), M + 5.5, y + 6, { align: 'center' });
+                            font(9.5, true, INF_C.blanco); txt(wrap(g.nombre + (cont ? ' (continuación)' : ''), 85, 1), M + 11, y + (g.cargo ? 4.6 : 6.2));
+                            if (g.cargo) { font(7, false, 'D1D5DB'); txt(g.cargo, M + 11, y + 8); }
+                            font(8, true, 'A3D65C'); txt(infHM(g.min) + ' h   ·   ' + infPl(g.nDias, 'día', 'días') + (g.punt == null ? '' : '   ·   ' + g.punt + '% puntualidad'), W - M - 3, y + 6.1, { align: 'right' });
+                            y += 11.5;
+                        };
+                        espacio(Math.min(g.turnos.length, 6) * 6.5 + 26);
+                        cabG(false);
+                        tabla(cT, g.turnos, { total: tot, cont: function () { cabG(true); }, marca: function (t) { return t.tags.length ? infTonoTags(t.tags) : ''; } });
+                        y += 2;
+                    });
+                }
+
+                if (D.alcance === 'historial') {
+                    seccion('Registro de marcas', infPl(D.marcas.length, 'marca', 'marcas'));
+                    var tg = function (r) { return D.tags[r.id] || []; };
+                    var cM = [{ t: 'Fecha', w: 27, get: function (r) { return INF_DOW[infDow(r.fecha)] + ' ' + fechaVis(r.fecha); } },
+                        { t: 'Hora', w: 14, al: 'c', b: true, get: function (r) { return r.hora; } }];
+                    if (!D.pid) cM.push({ t: 'Empleado', w: 48, b: true, max: 2, get: function (r) { return r.nombre; } });
+                    cM.push({ t: 'Marca', w: 19, al: 'c', pill: true, get: function (r) { return tipoTxt(r.tipo); }, tono: function (r) { return r.tipo === 'salida' ? 'info' : 'ok'; } },
+                        { t: 'Tiempo', w: 16, al: 'c', get: function (r) { return r.duracionMin != null ? infHM(r.duracionMin) : ''; } });
+                    var hayA = D.marcas.some(function (r) { return tg(r).length; }), hayN = D.marcas.some(function (r) { return infNotaMarca(r); });
+                    if (hayA) cM.push({ t: 'Alertas', w: hayN ? 28 : 0, get: function (r) { return tg(r).map(function (x) { return x.txt; }).join(', ') || ' '; }, tono: function (r) { return tg(r).length ? infTonoTags(tg(r)) : ''; } });
+                    if (hayN) cM.push({ t: 'Observaciones', s: 7.3, get: function (r) { return infNotaMarca(r) || ' '; } });
+                    if (!hayA && !hayN) cM.push({ t: 'Correo al empleado', al: 'c', get: function (r) { return CORREO[r.correoEmpleadoEstado] || ''; }, tono: function (r) { return r.correoEmpleadoEstado ? infTonoCorreo(r.correoEmpleadoEstado) : ''; } });
+                    tabla(cM, D.marcas, { marca: function (r) { return tg(r).length ? infTonoTags(tg(r)) : ''; } });
+                }
+
+                criterio();
+                firmas(D.uno ? D.uno.nombre : '');
+
+                if (fotos && fotos.length) {
+                    pagina();
+                    seccion('Respaldo fotográfico', infPl(fotos.length, 'fotografía', 'fotografías'));
+                    var nc = 4, fw = (U - 3 * 3) / nc, fh = 44;
+                    fotos.forEach(function (q, i) {
+                        var c = i % nc;
+                        if (c === 0 && i) y += fh + 3;
+                        if (c === 0) espacio(fh);
+                        var x = M + c * (fw + 3);
+                        box(x, y, fw, fh, INF_C.grisClaro, INF_C.borde, 1.5);
+                        try {
+                            var pr = doc.getImageProperties(q.src), bw = fw - 3, bh2 = 30, s = Math.min(bw / pr.width, bh2 / pr.height);
+                            doc.addImage(q.src, 'JPEG', x + (fw - pr.width * s) / 2, y + 1.5 + (bh2 - pr.height * s) / 2, pr.width * s, pr.height * s, 'f' + i, 'FAST');
+                        } catch (e) {}
+                        font(7.3, true); txt(wrap(D.pid ? fechaVis(q.r.fecha) : q.r.nombre, fw - 3, 1), x + 1.8, y + 35.8);
+                        font(7, false, INF_TONO[q.r.tipo === 'salida' ? 'info' : 'ok'][1]); txt(tipoTxt(q.r.tipo) + ' · ' + (D.pid ? '' : fechaVis(q.r.fecha).slice(0, 5) + ' · ') + q.r.hora, x + 1.8, y + 40.5);
+                    });
+                }
+
+                var np = doc.getNumberOfPages();
+                for (var p = 1; p <= np; p++) {
+                    doc.setPage(p);
+                    stroke(INF_C.borde, 0.3); doc.line(M, H - 11, W - M, H - 11);
+                    font(7, false, INF_C.gris);
+                    txt(D.comunidad + '  ·  ' + D.titulo + '  ·  ' + D.periodo + '  ·  Uso interno', M, H - 7);
+                    txt('Página ' + p + ' de ' + np, W - M, H - 7, { align: 'right' });
+                }
+                return doc.output('arraybuffer');
+            }
+
+            async function infFotos(D, aviso) {
+                var l = D.marcas.filter(function (r) { return img(r.mini); });
+                var out = l.map(function (r) { return { r: r, src: img(r.mini) }; });
+                if (l.length > 80) return out;
+                for (var i = 0; i < out.length; i += 8) {
+                    aviso('Cargando fotos ' + Math.min(i + 8, out.length) + ' de ' + out.length);
+                    await Promise.all(out.slice(i, i + 8).map(function (q) {
+                        return st.db.collection(COL_FOTO).doc(q.r.id).get().then(function (s) { if (s.exists) q.src = img((s.data() || {}).data) || q.src; }).catch(function () {});
+                    }));
+                }
+                return out;
+            }
+            function infDescargar(buf, nombre, mime) {
                 var a = document.createElement('a');
-                a.href = URL.createObjectURL(blob);
+                a.href = URL.createObjectURL(new Blob([buf], { type: mime }));
                 a.download = nombre;
                 document.body.appendChild(a);
                 a.click();
                 a.remove();
-                setTimeout(function () { URL.revokeObjectURL(a.href); }, 1000);
+                setTimeout(function () { URL.revokeObjectURL(a.href); }, 4000);
             }
-            function exportar() {
-                var l = filtrados();
-                if (!l.length) { mostrarToast('No hay marcas para exportar.', 'info'); return; }
-                var filas = [['Fecha', 'Hora', 'Empleado', 'Cargo', 'Marca', 'Minutos trabajados', 'Alertas', 'Observación', 'Correo admin', 'Correo empleado', 'Hora original', 'Editada por', 'Motivo de edición']];
-                l.slice().reverse().forEach(function (r) {
-                    filas.push([fechaVis(r.fecha), r.hora, r.nombre, r.cargo, tipoTxt(r.tipo), r.duracionMin != null ? r.duracionMin : '', (st.an.tags[r.id] || []).map(function (x) { return x.txt; }).join(', '), r.observacion, CORREO[r.correoAdminEstado] || '', CORREO[r.correoEmpleadoEstado] || '', r.editado ? fechaVis(r.fechaOriginal || r.fecha) + ' ' + (r.horaOriginal || '') : '', r.editadoPor || '', r.motivoEdicion || '']);
+            async function infGenerar(fmt, op, aviso) {
+                if (fmt === 'xlsx' && !(window.ExcelJS && window.ExcelJS.Workbook)) throw new Error('No se cargó el generador de Excel. Revise la conexión y recargue la página.');
+                if (fmt === 'pdf' && !(window.jspdf && window.jspdf.jsPDF)) throw new Error('No se cargó el generador de PDF. Revise la conexión y recargue la página.');
+                                if (st.cargaVecinos) await Promise.race([st.cargaVecinos, new Promise(function (ok) { setTimeout(ok, 4000); })]);
+                var D = infArmar(op);
+                if (!D.turnos.length && !D.marcas.length) throw new Error('No hay marcas de asistencia para esta selección.');
+                try {
+                    var per = await Promise.race([obtenerPersonalizacion(), new Promise(function (ok) { setTimeout(function () { ok(null); }, 2500); })]);
+                    if (per) { D.comunidad = per.comunidad || D.comunidad; D.jefe = per.jefeEdificio || ''; }
+                } catch (e) {}
+                if (fmt === 'xlsx') infDescargar(await infExcel(D), D.archivo + '.xlsx', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+                else {
+                    var fotos = op.fotos && D.alcance !== 'resumen' ? await infFotos(D, aviso) : null;
+                    infDescargar(infPdf(D, fotos), D.archivo + '.pdf', 'application/pdf');
+                }
+            }
+            function infAbrir(alcance) {
+                if (st.cargaMes && !st.regs.length && !st.an) { mostrarToast('La asistencia del mes aún se está cargando.', 'info'); return; }
+                if (!st.an || !st.regs.length) { mostrarToast('No hay marcas de asistencia en este mes para exportar.', 'info'); return; }
+                var filtros = infFiltrosActivos();
+                var op = { pid: $('asiFiltroEmp').value, alcance: alcance || 'todo', filtrar: alcance === 'historial' && filtros.length > 0, fotos: false };
+                var vistos = {}, gente = [];
+                function sumar(id, nombre) { if (id && !vistos[id]) { vistos[id] = 1; gente.push({ id: id, nombre: nombre }); } }
+                st.regs.forEach(function (r) { sumar(r.personalId, infNombreEmp(r.personalId) === r.personalId ? r.nombre : infNombreEmp(r.personalId)); });
+                gente.sort(function (a, b) { return String(a.nombre).localeCompare(String(b.nombre), 'es'); });
+                if (!vistos[op.pid]) op.pid = '';
+                var ops = [['todo', 'file-lines', 'Informe completo', 'Resumen, calendario, incidencias y turnos'], ['resumen', 'chart-pie', 'Solo resumen', 'Indicadores y totales por empleado'], ['historial', 'clock-rotate-left', 'Solo historial', 'Cada entrada y salida registrada']];
+                mostrarModal('<div id="asiInf">' +
+                    '<p class="asi-inf-lbl">Contenido</p><div class="asi-inf-ops">' + ops.map(function (o) { return '<button type="button" class="asi-inf-op" data-inf-alc="' + o[0] + '"><i class="fa-solid fa-' + o[1] + '" aria-hidden="true"></i><span><strong>' + o[2] + '</strong><small>' + o[3] + '</small></span></button>'; }).join('') + '</div>' +
+                    '<label class="asi-inf-lbl" for="asiInfEmp">Personal incluido</label><select id="asiInfEmp"><option value="">Todo el personal</option>' + gente.map(function (g) { return '<option value="' + esc(g.id) + '">' + esc(g.nombre) + '</option>'; }).join('') + '</select>' +
+                    (filtros.length ? '<label class="asi-inf-chk"><input type="checkbox" id="asiInfFiltro"' + (op.filtrar ? ' checked' : '') + '><span>Aplicar los filtros del historial<small>' + esc(filtros.join(' · ')) + '</small></span></label>' : '') +
+                    '<label class="asi-inf-chk" id="asiInfFotosBox"><input type="checkbox" id="asiInfFotos"><span>Agregar respaldo fotográfico al PDF<small id="asiInfFotosDet"></small></span></label>' +
+                    '<div class="asi-inf-prev" id="asiInfPrev" aria-live="polite"></div>' +
+                    '<div class="asi-inf-dl"><button type="button" data-inf-fmt="xlsx"><i class="fa-solid fa-file-excel" aria-hidden="true"></i><span><strong>Descargar Excel</strong><small>Editable, con filtros y fórmulas</small></span></button>' +
+                    '<button type="button" data-inf-fmt="pdf"><i class="fa-solid fa-file-pdf" aria-hidden="true"></i><span><strong>Descargar PDF</strong><small>Listo para imprimir y firmar</small></span></button></div></div>', 'Exportar control de asistencia', 'Cerrar');
+                var raiz = $('asiInf');
+                Array.prototype.forEach.call(raiz.querySelectorAll('input, select'), function (i) { i.disabled = false; });
+                $('asiInfEmp').value = op.pid;
+                var ocupado = false;
+                function refrescar() {
+                    op.pid = $('asiInfEmp').value;
+                    op.filtrar = !!($('asiInfFiltro') && $('asiInfFiltro').checked);
+                    op.fotos = $('asiInfFotos').checked;
+                    Array.prototype.forEach.call(raiz.querySelectorAll('[data-inf-alc]'), function (b) { var on = b.getAttribute('data-inf-alc') === op.alcance; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
+                    var D = infArmar(op), hay = D.turnos.length || D.marcas.length;
+                    var nf = D.marcas.filter(function (r) { return img(r.mini); }).length;
+                    $('asiInfFotosBox').hidden = op.alcance === 'resumen' || !nf;
+                    $('asiInfFotosDet').textContent = infPl(nf, 'fotografía', 'fotografías') + (nf > 80 ? ' en miniatura' : '');
+                    $('asiInfPrev').innerHTML = hay ? '<strong>' + esc(D.titulo + ' · ' + D.periodo) + '</strong><span>' + esc([D.quien, infPl(D.turnos.length, 'turno', 'turnos'), infPl(D.marcas.length, 'marca', 'marcas'), dur(D.tot.min)].join(' · ')) + '</span>' : '<strong>Sin datos</strong><span>No hay marcas para esta selección.</span>';
+                    Array.prototype.forEach.call(raiz.querySelectorAll('[data-inf-fmt]'), function (b) { b.disabled = ocupado || !hay; });
+                }
+                raiz.addEventListener('change', refrescar);
+                raiz.addEventListener('click', async function (e) {
+                    var a = e.target.closest('[data-inf-alc]');
+                    if (a) { op.alcance = a.getAttribute('data-inf-alc'); refrescar(); return; }
+                    var b = e.target.closest('[data-inf-fmt]');
+                    if (!b || ocupado) return;
+                    var fmt = b.getAttribute('data-inf-fmt'), lab = b.querySelector('strong'), orig = lab.textContent;
+                    var aviso = function (t) { lab.textContent = t; };
+                    ocupado = true; refrescar(); aviso('Generando…');
+                    try {
+                        await infGenerar(fmt, Object.assign({}, op), aviso);
+                        mostrarToast((fmt === 'xlsx' ? 'Excel' : 'PDF') + ' de asistencia descargado.', 'success');
+                    } catch (err) { error(err, (err && err.message) || 'No se pudo generar el informe.'); }
+                    ocupado = false; aviso(orig);
+                    if (raiz.isConnected) refrescar();
                 });
-                descargarCsv(filas, 'asistencia-' + st.mes + '.csv');
-            }
-            function exportarResumen() {
-                var l = st.an ? filasResumen() : [];
-                if (!l.length) { mostrarToast('No hay datos para exportar.', 'info'); return; }
-                var filas = [['Empleado', 'Cargo', 'Días', 'Horas trabajadas', 'Turno promedio (h)', 'Entrada habitual', 'Puntualidad %', 'Atrasos', 'Minutos de atraso', 'Alertas']];
-                l.forEach(function (r) { filas.push([r.nombre, r.cargo, r.nDias, (r.min / 60).toFixed(2).replace('.', ','), (r.prom / 60).toFixed(2).replace('.', ','), r.entrada, r.punt == null ? '' : r.punt, r.atrasos, r.minAtraso, r.alertas]); });
-                descargarCsv(filas, 'asistencia-resumen-' + st.mes + '.csv');
+                refrescar();
             }
             var CLAVE_TABLAS = 'asistencia_tablas_ocultas';
             function plegadas() { try { var o = JSON.parse(localStorage.getItem(lsKey(CLAVE_TABLAS)) || '{}'); return o && typeof o === 'object' ? o : {}; } catch (e) { return st.plegadas || {}; } }
@@ -27257,7 +28117,8 @@ window.ARTURO_CARGA_CFG = {
                 $('asiFiltroTipo').addEventListener('change', pintar);
                 $('asiFiltroEstado').addEventListener('change', pintar);
                 $('asiFiltroBuscar').addEventListener('input', pintar);
-                $('asiExportarResumen').addEventListener('click', exportarResumen);
+                $('asiExportarInforme').addEventListener('click', function () { infAbrir('todo'); });
+                $('asiExportarResumen').addEventListener('click', function () { infAbrir('resumen'); });
                 pintarTablas(plegadas());
                 $('asiTablasTodas').addEventListener('click', function () {
                     var o = plegadas();
@@ -27274,7 +28135,7 @@ window.ARTURO_CARGA_CFG = {
                     $('asiFiltroMes').value = hoy().slice(0, 7);
                     if (st.db) return escucharMes();
                 });
-                $('asiExportar').addEventListener('click', exportar);
+                $('asiExportar').addEventListener('click', function () { infAbrir('historial'); });
                 $('asiPersonalForm').addEventListener('submit', guardarPersonal);
                 $('asiPNuevo').addEventListener('click', function () { if (puedeEditar()) editar(''); });
                 $('asiPCancelar').addEventListener('click', function () { st.editando = ''; $('asiPersonalForm').hidden = true; });
