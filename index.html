@@ -10248,6 +10248,192 @@ body.carga-bloqueada { overflow: hidden; }
         #dashboard .reclamos-estado .pc-fa { margin-right: 0.25rem; }
 
     </style>
+    <style id="modulosInteligentesCss">
+        /* Presentación común de los módulos de Gestión */
+        .mx-ui[hidden], .mx-ui [hidden] { display: none !important; }
+        .mx .mx-off, .mx .mx-oculto { display: none !important; }
+        .mx tr.mx-fila-off { display: none !important; }
+
+        .tab-content.mx > .mx-head {
+            display: flex !important; flex-direction: row !important; flex-wrap: wrap; align-items: center !important; justify-content: space-between;
+            gap: 0.75rem 1rem !important; margin: 0 0 0.9rem !important; padding: 0 0 0.85rem !important;
+        }
+        .mx .mx-head-main { display: flex; align-items: center; gap: 0.8rem; flex: 1 1 18rem; min-width: 0; }
+        .mx .mx-head-ico {
+            flex: 0 0 auto; width: 2.6rem; height: 2.6rem; border-radius: 12px; display: inline-flex; align-items: center; justify-content: center;
+            font-size: 1.05rem; color: var(--primary); background: color-mix(in srgb, var(--primary) 15%, transparent);
+            border: 1px solid color-mix(in srgb, var(--primary) 30%, transparent);
+        }
+        .mx .mx-head-txt { min-width: 0; }
+        .tab-content.mx .mx-head-txt h2 { margin: 0 !important; font-size: 1.3rem !important; font-weight: 700 !important; }
+        .tab-content.mx .mx-head-txt h2 > span:first-child { display: none !important; }
+        .tab-content.mx.active .mx-head-txt h2::after { display: none !important; }
+        .tab-content.mx .mx-head-txt p { margin: 0.2rem 0 0 !important; max-width: 46rem; font-size: 0.8rem !important; }
+        .mx .mx-head-acc { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; min-width: 0; }
+        .mx .mx-head-acc > * { margin: 0 !important; }
+        .mx .mx-head-acc .btn { padding: 0.45rem 0.85rem; font-size: 0.8rem; }
+        .mx .mx-nuevo { display: inline-flex; align-items: center; gap: 0.45rem; }
+        .mx.permisos-modulo-solo-lectura .mx-nuevo { display: none !important; }
+        .mx .mx-head .modulo-mes-consulta { margin: 0 !important; }
+
+        .mx-kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(10.5rem, 1fr)); gap: 0.65rem; margin: 0 0 0.8rem; }
+        .mx-kpis:empty { display: none; }
+        .mx-kpi {
+            appearance: none; display: flex; align-items: flex-start; gap: 0.65rem; min-width: 0; margin: 0;
+            padding: 0.75rem 0.85rem; text-align: left; font: inherit; color: var(--text-primary);
+            border-radius: 12px; border: 1px solid var(--m-line, var(--border-color)); border-top: 3px solid var(--mx-c, var(--primary));
+            background: var(--bg-primary);
+        }
+        button.mx-kpi { cursor: pointer; transition: background 0.15s ease, border-color 0.15s ease; }
+        button.mx-kpi:hover { background: var(--bg-secondary); }
+        button.mx-kpi.is-on { background: color-mix(in srgb, var(--mx-c, var(--primary)) 13%, var(--bg-primary)); border-color: var(--mx-c, var(--primary)); }
+        .mx-kpi > i {
+            flex: 0 0 auto; width: 2rem; height: 2rem; border-radius: 9px; display: inline-flex; align-items: center; justify-content: center;
+            font-size: 0.85rem; color: var(--mx-c, var(--primary)); background: color-mix(in srgb, var(--mx-c, var(--primary)) 15%, transparent);
+        }
+        .mx-kpi-txt { display: flex; flex-direction: column; gap: 0.12rem; min-width: 0; }
+        .mx-kpi-lbl { font-size: 0.73rem; font-weight: 600; color: var(--gray-600); }
+        .mx-kpi-val { font-size: 1.35rem; font-weight: 800; line-height: 1.15; overflow-wrap: anywhere; }
+        .mx-kpi-det { font-size: 0.71rem; color: var(--gray-500); }
+
+        .mx-frase {
+            display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 0.8rem; margin: 0 0 0.85rem; padding: 0.7rem 0.95rem;
+            border-radius: 12px; border: 1px solid var(--m-line, var(--border-color)); border-left: 4px solid var(--mx-c, var(--primary));
+            background: var(--bg-primary); font-size: 0.86rem; line-height: 1.5; color: var(--text-primary);
+        }
+        .mx-frase:empty { display: none; }
+        .mx-frase > i { color: var(--mx-c, var(--primary)); font-size: 0.95rem; }
+        .mx-frase > span { flex: 1 1 16rem; min-width: 0; }
+        .mx-frase-acc { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+        .mx-link {
+            appearance: none; display: inline-flex; align-items: center; gap: 0.35rem; padding: 0.3rem 0.65rem; border-radius: 8px;
+            border: 1px solid var(--m-line, var(--border-color)); background: var(--bg-secondary); color: var(--text-primary);
+            font: inherit; font-size: 0.76rem; font-weight: 600; cursor: pointer; white-space: nowrap;
+        }
+        .mx-link:hover { border-color: var(--primary); }
+        .mx-link i { color: var(--primary); }
+
+        .mx-nav, #notificaciones.mx .notif-subnav, #personalizacion.mx .perso-subnav, #envioCorreos.mx .mailer-subnav, .tab-content.mx .caja-subvistas {
+            scroll-margin-top: 4.5rem; display: flex; flex-wrap: wrap; gap: 0.3rem; width: auto; max-width: 100%;
+            margin: 0 0 0.9rem; padding: 0.35rem; border: 1px solid var(--m-line, var(--border-color)); border-radius: 12px;
+            background: var(--bg-primary);
+        }
+        .mx-nav button, #notificaciones.mx .notif-subnav-btn, #personalizacion.mx .perso-subnav-btn, #envioCorreos.mx .mailer-subnav-btn, .tab-content.mx .caja-subvistas button {
+            appearance: none; flex: 1 1 auto; display: inline-flex; align-items: center; justify-content: center; gap: 0.45rem; margin: 0;
+            padding: 0.5rem 0.8rem; border-radius: 8px; border: 1px solid transparent; background: transparent; box-shadow: none;
+            font: inherit; font-size: 0.82rem; font-weight: 700; color: var(--gray-600); cursor: pointer; white-space: nowrap;
+        }
+        .mx-nav button:hover, #notificaciones.mx .notif-subnav-btn:hover, #personalizacion.mx .perso-subnav-btn:hover, #envioCorreos.mx .mailer-subnav-btn:hover, .tab-content.mx .caja-subvistas button:hover {
+            background: var(--bg-secondary); color: var(--text-primary);
+        }
+        .mx-nav button.is-on, #notificaciones.mx .notif-subnav-btn.is-on, #personalizacion.mx .perso-subnav-btn.is-on, #envioCorreos.mx .mailer-subnav-btn.is-on, .tab-content.mx .caja-subvistas button.is-on {
+            background: rgba(117, 187, 33, 0.16); border-color: rgba(117, 187, 33, 0.45); color: var(--text-primary);
+        }
+        .mx-nav button.is-on > i, #notificaciones.mx .notif-subnav-btn.is-on > i, #personalizacion.mx .perso-subnav-btn.is-on > i, #envioCorreos.mx .mailer-subnav-btn.is-on > i { color: var(--primary); }
+        .mx-cuenta { min-width: 1.3rem; padding: 0.05rem 0.4rem; border-radius: 999px; background: var(--bg-tertiary); font-size: 0.7rem; text-align: center; color: var(--gray-700); }
+        .mx-cuenta:empty { display: none; }
+        .mx-cuenta.is-alerta { background: color-mix(in srgb, #f59e0b 25%, transparent); color: var(--text-primary); }
+
+        .mx-chips { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem; margin: 0 0 0.7rem; }
+        .mx-chips:empty { display: none; }
+        .mx-chip {
+            appearance: none; display: inline-flex; align-items: center; gap: 0.4rem; padding: 0.32rem 0.7rem; border-radius: 999px;
+            border: 1px solid var(--m-line, var(--border-color)); background: var(--bg-secondary); color: var(--text-primary);
+            font: inherit; font-size: 0.76rem; font-weight: 600; cursor: pointer;
+        }
+        .mx-chip i { width: 0.5rem; height: 0.5rem; border-radius: 50%; background: var(--mx-c, var(--primary)); }
+        .mx-chip b { font-size: 0.72rem; color: var(--gray-600); }
+        .mx-chip.is-on { border-color: var(--mx-c, var(--primary)); background: color-mix(in srgb, var(--mx-c, var(--primary)) 20%, transparent); }
+        .mx-chip:disabled { opacity: 0.5; cursor: default; }
+
+        .mx-guia { display: flex; align-items: flex-start; gap: 0.55rem; margin: 0 0 0.8rem; font-size: 0.8rem; line-height: 1.45; color: var(--gray-600); }
+        .mx-guia i { margin-top: 0.15rem; color: var(--primary); }
+        .mx-barra { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; margin: 0 0 0.8rem; }
+        .mx-barra .btn { padding: 0.42rem 0.8rem !important; font-size: 0.8rem !important; margin: 0 !important; }
+        .mx-barra .btn-danger { margin-left: auto !important; }
+        .mx-barra > div { margin: 0 !important; }
+        .mx-pie { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.9rem; padding-top: 0.8rem; border-top: 1px solid var(--m-line, var(--border-color)); }
+
+        .tab-content.mx .mx-panel { margin: 0 0 0.9rem !important; padding: 1rem 1.15rem !important; border: 1px solid var(--m-line, var(--border-color)) !important; border-radius: 12px !important; background: var(--bg-primary) !important; box-shadow: none !important; }
+        .tab-content.mx .mx-panel h3 { font-size: 0.95rem !important; font-weight: 700 !important; }
+        .tab-content.mx .mx-panel :is(h3, h4) i.fa-solid { color: var(--primary); margin-right: 0.4rem; }
+        .tab-content.mx .mx-panel :is(h3, h4)[style*="gap"] i.fa-solid { margin-right: 0; }
+        .tab-content.mx .mx-panel .form-input, #buscarMantencion, #buscarVisitaExtraordinaria, #filtroEstadoMantencion, #filtroTipoVisita, #filtroAutorizacionMudanza { background: var(--bg-secondary); color: var(--text-primary); border-color: var(--m-line, var(--border-color)) !important; border-radius: 8px; }
+        [data-theme="dark"] .tab-content.mx .mx-panel input[type=date] { color-scheme: dark; }
+        .tab-content.mx .mx-panel .form-section { margin-bottom: 0.8rem; }
+        .tab-content.mx .mx-form { max-width: 64rem; }
+        .tab-content.mx .mx-panel tbody tr:hover > td { background-color: color-mix(in srgb, var(--primary) 6%, transparent); }
+        .tab-content.mx .mx-panel .btn > i.fa-solid { margin-right: 0.35rem; }
+        .tab-content.mx .mx-panel .btn[style*="flex"] > i.fa-solid { margin-right: 0; }
+        .tab-content.mx .mx-vacio { padding: 1.6rem 1rem; text-align: center; color: var(--gray-600); font-size: 0.85rem; }
+        .tab-content.mx .mx-vacio i { display: block; font-size: 1.4rem; margin-bottom: 0.5rem; color: var(--gray-400); }
+
+        /* Indicadores existentes con el mismo estilo */
+        .tab-content.mx .chk-turnos-kpis, .tab-content.mx .inv-kpis, .tab-content.mx .resumen-ocupacion-map, .tab-content.mx .bit-kpi {
+            display: grid !important; grid-template-columns: repeat(auto-fit, minmax(9.5rem, 1fr)) !important; gap: 0.65rem !important; margin: 0 0 0.8rem !important;
+        }
+        .tab-content.mx .chk-turnos-kpi, .tab-content.mx .inv-kpi, .tab-content.mx .resumen-ocupacion-map .resumen-item, .tab-content.mx .bit-kpi > div {
+            border-radius: 12px !important; border: 1px solid var(--m-line, var(--border-color)) !important; border-top: 3px solid var(--mx-c, var(--primary)) !important;
+            background: var(--bg-primary) !important; box-shadow: none !important; padding: 0.7rem 0.85rem !important; text-align: left;
+        }
+        .tab-content.mx .chk-turnos-kpi.warn, .tab-content.mx .inv-kpi.alerta { --mx-c: #f59e0b; }
+        .tab-content.mx .chk-turnos-kpi.bad, .tab-content.mx .chk-turnos-kpi.danger, .tab-content.mx .chk-turnos-kpi.incidencia { --mx-c: #ef4444; }
+        .tab-content.mx .chk-turnos-kpi.ok { --mx-c: #10b981; }
+        .tab-content.mx .resumen-ocupacion-map .ocupadas { --mx-c: #10b981; }
+        .tab-content.mx .resumen-ocupacion-map .vacias { --mx-c: #94a3b8; }
+        .tab-content.mx .resumen-ocupacion-map .resumen-item:last-child { --mx-c: #ef4444; }
+        .tab-content.mx .chk-turnos-kpi .val, .tab-content.mx .inv-kpi strong, .tab-content.mx .resumen-ocupacion-map .valor { font-size: 1.35rem !important; font-weight: 800 !important; line-height: 1.15; }
+        .tab-content.mx .chk-turnos-kpi .lbl, .tab-content.mx .inv-kpi span, .tab-content.mx .resumen-ocupacion-map .etiqueta { font-size: 0.73rem !important; font-weight: 600; color: var(--gray-600) !important; }
+        .tab-content.mx .mx-clickable { cursor: pointer; }
+        .tab-content.mx .mx-clickable:hover { background: var(--bg-secondary) !important; }
+        .tab-content.mx .mx-sin-caja { padding: 0 !important; margin: 0 !important; border: 0 !important; background: none !important; box-shadow: none !important; }
+        .tab-content.mx .mx-sin-caja > h3 { display: none !important; }
+        .tab-content.mx .asi-vivos { margin: -0.2rem 0 0.8rem; }
+        .tab-content.mx .asi-vivos[hidden] { display: none !important; }
+        .tab-content.mx .mx-herramientas { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 0.8rem; margin: 0 0 0.8rem; }
+        .tab-content.mx .mx-herramientas > span { font-size: 0.7rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; color: var(--text-tertiary); }
+        .tab-content.mx .mx-herramientas .btn { padding: 0.4rem 0.75rem !important; font-size: 0.78rem !important; }
+
+        /* Nómina: tablas legibles en ambos temas */
+        #nomina.mx table thead tr { background: var(--bg-secondary) !important; color: var(--text-primary) !important; }
+        #nomina.mx table thead th { color: var(--text-secondary) !important; background: transparent !important; }
+        #nomina.mx table tbody td { color: var(--text-primary) !important; border-color: var(--m-line, var(--border-color)) !important; border-left: 0 !important; border-right: 0 !important; }
+        #nomina.mx table tbody tr { background-color: transparent !important; border-color: var(--m-line, var(--border-color)) !important; }
+        #nomina.mx table tbody tr:nth-child(even) { background-color: color-mix(in srgb, var(--text-primary) 3%, transparent) !important; }
+        #nomina.mx table tbody tr.nomina-fila-destacada, #nomina.mx tr.nomina-fila-destacada td { background-color: color-mix(in srgb, #facc15 18%, var(--bg-primary)) !important; }
+        #nomina.mx table tfoot td { border-color: transparent !important; }
+        #nomina.mx #personalEdificioContent { max-height: none !important; }
+        #postventa.mx #tablaPostventa thead tr, #comite.mx table thead tr { background: var(--bg-secondary) !important; color: var(--text-primary) !important; }
+        #postventa.mx #tablaPostventa thead th, #comite.mx table thead th { color: var(--text-secondary) !important; }
+
+        #insumos.mx #formAgregarInsumo { margin: 0 !important; padding: 0 !important; background: none !important; border: 0 !important; max-width: 64rem; }
+        #insumos.mx .mx-lista-insumos { margin-top: 0 !important; }
+        #notificaciones.mx .notif-chips { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+        #notificaciones.mx .notif-chip { border-radius: 10px; }
+        #registroRetirosBodega.mx .inv-movs { padding: 1rem 1.15rem; border-radius: 12px; border: 1px solid var(--m-line, var(--border-color)); background: var(--bg-primary); }
+        #registroRetirosBodega.mx .inv-movs > h3 { margin: 0 0 0.7rem; }
+        .mx-buscar { flex: 1 1 14rem; min-width: 0; padding: 0.45rem 0.7rem; border-radius: 8px; border: 1px solid var(--m-line, var(--border-color)); background: var(--bg-secondary); color: var(--text-primary); font: inherit; font-size: 0.82rem; }
+        #caja.mx .caja-subvistas { margin-bottom: 0.8rem; }
+        #caja.mx .mx-nav { background: transparent; border-style: dashed; }
+        #caja.mx details.nc-config > summary { margin-bottom: 0.6rem; }
+        #pagos-aseo.mx .mx-saldos-ico { width: 2.4rem !important; height: 2.4rem !important; font-size: 1rem !important; color: #f59e0b; }
+        #envioCorreos.mx #mailerSubBandeja.mx-panel { padding: 0 !important; }
+
+        @media (max-width: 720px) {
+            .mx-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+            .mx-kpi { padding: 0.6rem; gap: 0.45rem; }
+            .mx-kpi > i { display: none; }
+            .mx-kpi-val { font-size: 1.1rem; }
+            .mx-nav, #notificaciones.mx .notif-subnav, #personalizacion.mx .perso-subnav, #envioCorreos.mx .mailer-subnav { flex-wrap: nowrap; overflow-x: auto; }
+            .mx-nav button, #notificaciones.mx .notif-subnav-btn, #personalizacion.mx .perso-subnav-btn, #envioCorreos.mx .mailer-subnav-btn { flex: 0 0 auto; }
+            .mx .mx-head-main { flex: 0 1 auto; width: 100%; }
+            .mx .mx-head-acc { width: 100%; }
+            .mx .mx-head-acc .modulo-mes-consulta { width: 100%; }
+            .tab-content.mx .mx-panel { padding: 0.85rem !important; }
+            .mx-barra .btn-danger { margin-left: 0 !important; }
+        }
+        @media print { .mx-ui { display: none !important; } }
+    </style>
 </head>
 <body class="app-loading">
     <div id="loginScreen">
@@ -58875,6 +59061,7 @@ ${cfgApp('fnGarantiaAseo') ? `      <tr><td style="padding:0 20px 12px;">
         async function cargarSaldosPendientes(pendientes) {
             const div = document.getElementById('saldosPendientes');
             if (!div) return;
+            window._mxSaldosAseo = pendientes || [];
             
             if (pendientes.length === 0) {
                 div.innerHTML = `
@@ -62754,6 +62941,7 @@ ${cfgApp('fnGarantiaAseo') ? `      <tr><td style="padding:0 20px 12px;">
                 no_aplica: { label: 'No Aplica', emoji: '❌' }
             };
             var registrosPostventa = [];
+            window._mxDatos = Object.assign(window._mxDatos || {}, { postventa: function () { return registrosPostventa || []; } });
             var postventaListenersBound = false;
 
             function postventaEstadoFromText(t) {
@@ -63193,6 +63381,7 @@ ${cfgApp('fnGarantiaAseo') ? `      <tr><td style="padding:0 20px 12px;">
                 postventaResetFiltros();
                 renderTablaPostventa();
                 limpiarFormPostventa();
+                if (window.ModulosInteligentes) window.ModulosInteligentes.ir('postventa', 'lista');
                 mostrarAlerta('Registro guardado.', 'Postventa');
             };
 
@@ -63209,7 +63398,8 @@ ${cfgApp('fnGarantiaAseo') ? `      <tr><td style="padding:0 20px 12px;">
                 if (est) est.value = POSTVENTA_ESTADOS[r.estado] ? r.estado : 'pendiente';
                 var gb = document.getElementById('btnGuardarPostventa');
                 if (gb) gb.textContent = 'Actualizar registro';
-                window.scrollTo({ top: document.getElementById('postventa').offsetTop - 20, behavior: 'smooth' });
+                if (window.ModulosInteligentes) window.ModulosInteligentes.ir('postventa', 'form');
+                else window.scrollTo({ top: document.getElementById('postventa').offsetTop - 20, behavior: 'smooth' });
             };
 
             window.eliminarPostventa = async function (rid) {
@@ -63368,6 +63558,7 @@ ${cfgApp('fnGarantiaAseo') ? `      <tr><td style="padding:0 20px 12px;">
                 otro: 'Otro'
             };
             var propuestasComite = [];
+            window._mxDatos = Object.assign(window._mxDatos || {}, { comite: function () { return propuestasComite || []; } });
             var comiteLinksTemp = [];
             var comiteDocsExistentes = [];
             var comiteDocsPendientes = [];
@@ -63829,7 +64020,8 @@ ${cfgApp('fnGarantiaAseo') ? `      <tr><td style="padding:0 20px 12px;">
                 var gb = document.getElementById('btnGuardarComite');
                 if (gb) gb.textContent = 'Actualizar propuesta';
                 var root = document.getElementById('comite');
-                if (root) window.scrollTo({ top: root.offsetTop - 20, behavior: 'smooth' });
+                if (window.ModulosInteligentes) window.ModulosInteligentes.ir('comite', 'form');
+                else if (root) window.scrollTo({ top: root.offsetTop - 20, behavior: 'smooth' });
             };
 
             window.eliminarComite = async function (rid) {
@@ -63982,6 +64174,7 @@ ${cfgApp('fnGarantiaAseo') ? `      <tr><td style="padding:0 20px 12px;">
                 if (typeof ocultarProgreso === 'function') ocultarProgreso();
                 renderTablaComite();
                 limpiarFormComite();
+                if (window.ModulosInteligentes) window.ModulosInteligentes.ir('comite', 'lista');
                 mostrarAlerta('Propuesta guardada.', 'Comité');
             };
 
@@ -77700,7 +77893,7 @@ ${cfgApp('fnGarantiaAseo') ? `      <tr><td style="padding:0 20px 12px;">
                 if (e.key === '/' && !escribiendo) {
                     e.preventDefault();
                     const tab = document.querySelector('.tab-content.active');
-                    const local = tab && tab.querySelector('.filtro-inteligente input, #buscarMantencion, #buscarVisitaExtraordinaria, #postventaFiltroBuscar, #buildingMapFilterOcupacion');
+                    const local = tab && Array.from(tab.querySelectorAll('.filtro-inteligente input, #buscarMantencion, #buscarVisitaExtraordinaria, #postventaFiltroBuscar, #buildingMapFilterOcupacion')).find(function (x) { return x.offsetParent !== null; });
                     if (local) local.focus();
                     else input.focus();
                 }
@@ -82142,5 +82335,1172 @@ ${cfgApp('fnGarantiaAseo') ? `      <tr><td style="padding:0 20px 12px;">
 
     <!-- Contenedor para Reporte PDF (oculto) -->
     <div id="reportePDF" class="reporte-pdf"></div>
+    <script id="modulosInteligentesJs">
+    (function () {
+        'use strict';
+        var C = { v: '#75BB21', ok: '#10b981', am: '#f59e0b', ro: '#ef4444', az: '#3b82f6', ci: '#06b6d4', mo: '#8b5cf6', gr: '#94a3b8' };
+        var mods = {};
+
+        function $(id) { return document.getElementById(id); }
+        function esc(v) { return String(v == null ? '' : v).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
+        function ico(n) { return '<i class="fa-solid fa-' + n + '" aria-hidden="true"></i>'; }
+        function el(tag, cls, html) { var e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; }
+        function norm(s) { return String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim(); }
+        function limpio(s) { return String(s || '').replace(/\p{Extended_Pictographic}|\uFE0F/gu, '').replace(/\s+/g, ' ').trim(); }
+        function plural(n, a, b) { return n + ' ' + (n === 1 ? a : b); }
+        function money(n) { return '$' + Math.round(n || 0).toLocaleString('es-CL'); }
+        function num(s) {
+            var t = String(s == null ? '' : s).replace(/[^\d,.\-]/g, '');
+            if (!t) return 0;
+            if (t.indexOf(',') >= 0) t = t.replace(/\./g, '').replace(',', '.');
+            else if (/^-?\d{1,3}(\.\d{3})+$/.test(t)) t = t.replace(/\./g, '');
+            var n = parseFloat(t);
+            return isFinite(n) ? n : 0;
+        }
+        function clp(s) { var m = String(s || '').match(/-?\$\s*-?[\d.]+/); return m ? num(m[0]) : 0; }
+        function dec(s) { var n = parseFloat(String(s || '').replace(',', '.')); return isFinite(n) ? n : 0; }
+        function fmtN(n) { return (Math.round(n * 100) / 100).toLocaleString('es-CL'); }
+        function txt(id) { var e = $(id); return e ? e.textContent.trim() : ''; }
+        function nId(id) { return num(txt(id)); }
+        function fecha(s) {
+            var m = String(s || '').match(/(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{4})/);
+            if (m) return new Date(+m[3], +m[2] - 1, +m[1]);
+            m = String(s || '').match(/(\d{4})-(\d{2})-(\d{2})/);
+            return m ? new Date(+m[1], +m[2] - 1, +m[3]) : null;
+        }
+        function hoy() { var d = new Date(); d.setHours(0, 0, 0, 0); return d; }
+        function dias(d) { return Math.round((d - hoy()) / 86400000); }
+        function cuando(d) { var n = dias(d); return n === 0 ? 'hoy' : n === 1 ? 'mañana' : 'en ' + n + ' días'; }
+        function celda(td) {
+            if (!td) return '';
+            var f = td.querySelector('input:not([type=checkbox]):not([type=radio]):not([type=hidden]), select, textarea');
+            if (f) return f.tagName === 'SELECT' ? ((f.selectedOptions[0] || {}).textContent || f.value || '').trim() : String(f.value || '').trim();
+            return limpio(td.textContent);
+        }
+        function filas(id) {
+            var tb = $(id);
+            if (!tb) return [];
+            var out = [];
+            Array.prototype.forEach.call(tb.rows, function (tr) {
+                if (tr.cells.length <= 1) return;
+                out.push({ tr: tr, c: Array.prototype.map.call(tr.cells, celda) });
+            });
+            return out;
+        }
+        function cuenta(l, fn) { return l.filter(fn).length; }
+        function suma(l, fn) { return l.reduce(function (s, r) { return s + (fn(r) || 0); }, 0); }
+        function top(l, fn, peso) {
+            var m = {};
+            l.forEach(function (r) { var k = fn(r); if (!k || k === '-' || k === '—') return; m[k] = (m[k] || 0) + (peso ? peso(r) : 1); });
+            var k = Object.keys(m).sort(function (a, b) { return m[b] - m[a]; })[0];
+            return k ? { k: k, n: m[k] } : null;
+        }
+        function sinNotif(r) { var b = r.tr.querySelector('.badge-notif-correo'); return !!b && /sin notificar/i.test(b.textContent); }
+        function esSi(s) { return /^s[ií]$/i.test(String(s).trim()); }
+        function proximo(l, i) {
+            var best = null;
+            l.forEach(function (r) { var d = fecha(r.c[i]); if (d && dias(d) >= 0 && (!best || d < best.d)) best = { r: r, d: d }; });
+            return best;
+        }
+        function setSel(id, v) { var s = $(id); if (!s) return; s.value = v; s.dispatchEvent(new Event('change', { bubbles: true })); }
+        function sec(id, sel) { var e = $(id); return e ? e.closest(sel || '.form-section, .table-section') : null; }
+        function hijo(tab, e) { while (e && e.parentElement !== tab) e = e.parentElement; return e; }
+        function poner(e, html) { if (e._mxh !== html) { e._mxh = html; e.innerHTML = html; } }
+
+        /* Emojis de títulos y botones → iconos */
+        var EMO = { '📊': 'chart-column', '📄': 'file-lines', '📧': 'envelope', '📩': 'envelope-open-text', '📥': 'file-import', '📁': 'folder-open', '🏢': 'building', '👥': 'users', '👤': 'user', '🔄': 'arrows-rotate', '📋': 'clipboard-list', '✏️': 'pen-to-square', '✏': 'pen-to-square', '✅': 'circle-check', '♻️': 'recycle', '♻': 'recycle', '🔍': 'magnifying-glass', '🗑': 'trash-can', '🗑️': 'trash-can', '🔓': 'lock-open', '🖨️': 'print', '🖨': 'print', '✖': 'xmark', '❌': 'xmark', '💰': 'coins', '⚠️': 'triangle-exclamation', '⚠': 'triangle-exclamation' };
+        var EMO_RE = /^\s*(\p{Extended_Pictographic}\uFE0F?)\s*/u;
+        function iconizar(e) {
+            var t0 = e.textContent;
+            if (e._mxi === t0) return;
+            e._mxi = t0;
+            var w = document.createTreeWalker(e, NodeFilter.SHOW_TEXT), n;
+            while ((n = w.nextNode())) {
+                if (!n.nodeValue.trim()) continue;
+                var m = n.nodeValue.match(EMO_RE);
+                if (!m) return;
+                var k = EMO[m[1]] || EMO[m[1].replace('\uFE0F', '')];
+                if (!k) return;
+                n.nodeValue = n.nodeValue.slice(m[0].length);
+                var i = el('i', 'fa-solid fa-' + k); i.setAttribute('aria-hidden', 'true');
+                n.parentNode.insertBefore(i, n);
+                e._mxi = e.textContent;
+                return;
+            }
+        }
+        function iconizarTodo(root) {
+            root.querySelectorAll('h3, h4, .btn').forEach(function (e) {
+                if (e.closest('.mx-ui, #mailerSubBandeja, .modal-overlay, tbody')) return;
+                iconizar(e);
+            });
+        }
+
+        function cabecera(m, cfg) {
+            var head = m.tab.firstElementChild;
+            var h2 = head.querySelector('h2');
+            var p = h2.nextElementSibling && h2.nextElementSibling.tagName === 'P' ? h2.nextElementSibling : null;
+            if (!p) { p = el('p'); }
+            if (cfg.desc && !p.id) p.textContent = cfg.desc;
+            else if (cfg.desc && !p.textContent.trim()) p.textContent = cfg.desc;
+            var main = el('div', 'mx-head-main');
+            var t = el('div', 'mx-head-txt');
+            var acc = el('div', 'mx-head-acc');
+            var otros = [];
+            Array.prototype.slice.call(head.children).forEach(function (c) {
+                if (c === h2 || c === p) return;
+                if (c.contains(h2)) {
+                    Array.prototype.slice.call(c.children).forEach(function (x) { if (x !== h2 && x !== p && !x.contains(h2)) otros.push(x); });
+                    c.remove();
+                    return;
+                }
+                otros.push(c);
+            });
+            main.appendChild(el('span', 'mx-head-ico', ico(cfg.ico)));
+            t.appendChild(h2); t.appendChild(p); main.appendChild(t);
+            otros.forEach(function (o) { acc.appendChild(o); });
+            head.classList.add('mx-head');
+            head.appendChild(main); head.appendChild(acc);
+            m.head = head; m.acc = acc;
+        }
+
+        function crear(cfg, root) {
+            try { return crearMod(cfg, root); } catch (e) { console.error('Módulo ' + cfg.id, e); return null; }
+        }
+        function crearMod(cfg, root) {
+            var tab = root || $(cfg.id);
+            if (!tab) return null;
+            var m = { cfg: cfg, tab: tab, mod: tab.closest('.tab-content'), vistas: [], act: '', filtro: '', fil: {} };
+            mods[cfg.id] = m;
+            tab.classList.add('mx-raiz');
+            if (!root) { tab.classList.add('mx'); cabecera(m, cfg); }
+            var ui = el('div', 'mx-ui');
+            m.kpis = el('div', 'mx-kpis');
+            m.frase = el('div', 'mx-frase'); m.frase.setAttribute('role', 'status');
+            m.nav = el('nav', 'mx-nav'); m.nav.setAttribute('role', 'tablist'); m.nav.setAttribute('aria-label', 'Secciones del módulo');
+            ui.appendChild(m.kpis); ui.appendChild(m.frase); ui.appendChild(m.nav);
+            m.ui = ui;
+            if (root) tab.insertBefore(ui, tab.firstChild); else m.head.insertAdjacentElement('afterend', ui);
+            if (cfg.antes) { var a = cfg.antes(m); if (a) ui.insertBefore(a, m.kpis); }
+            (cfg.vistas || []).forEach(function (v) {
+                var els = (v.els || []).map(function (x) { return typeof x === 'function' ? x(m) : x; }).filter(Boolean);
+                if (!els.length) return;
+                v.nodes = els;
+                els.forEach(function (e) {
+                    e._mxv = { m: m, k: v.k };
+                    if (!v.sinPanel && !e.classList.contains('mx-sin-caja')) e.classList.add('mx-panel');
+                    if (v.form && e.querySelector('form')) e.classList.add('mx-form');
+                });
+                var b = el('button', '', ico(v.ico) + '<span>' + esc(v.t) + '</span><span class="mx-cuenta"></span>');
+                b.type = 'button'; b.setAttribute('role', 'tab'); b.dataset.mxv = v.k;
+                v.btn = b; m.nav.appendChild(b); m.vistas.push(v);
+            });
+            if (m.vistas.length < 2) m.nav.hidden = true;
+            if (m.vistas.length) ir(m, m.vistas[0].k, true);
+            var fv = m.vistas.filter(function (v) { return v.form; })[0];
+            if (fv && cfg.nuevo && m.acc) {
+                var nb = el('button', 'btn btn-primary mx-nuevo', ico('plus') + '<span>' + esc(cfg.nuevo) + '</span>');
+                nb.type = 'button';
+                nb.addEventListener('click', function () { ir(m, fv.k); });
+                m.acc.insertBefore(nb, m.acc.firstChild);
+                m.nuevo = nb;
+            }
+            m.vistas.forEach(function (v) {
+                if (!v.form) return;
+                var f = $(v.form);
+                if (!f) return;
+                var enviado = 0;
+                f.addEventListener('submit', function () { enviado = Date.now(); }, true);
+                f.addEventListener('click', function (e) {
+                    var b = e.target.closest('button[type=button]');
+                    if (!b) return;
+                    if (/cancelar/i.test(b.id) || /^cancelar/i.test(b.textContent.trim())) enviado = Date.now();
+                    else if (/limpiar/i.test(b.textContent)) enviado = 0;
+                }, true);
+                f.addEventListener('reset', function () {
+                    if (enviado && Date.now() - enviado < 60000) {
+                        enviado = 0;
+                        setTimeout(function () { if (m.act === v.k && !v.quedarse) ir(m, v.volver || m.vistas[0].k); }, 250);
+                    }
+                });
+                v.f = f;
+                var host = v.nodes[0];
+                var pie = el('div', 'mx-pie mx-ui', '<button type="button" class="mx-link">' + ico('arrow-left') + 'Volver a ' + esc((m.vistas.filter(function (x) { return x.k === (v.volver || m.vistas[0].k); })[0] || m.vistas[0]).t.toLowerCase()) + '</button>');
+                pie.firstChild.addEventListener('click', function () { ir(m, v.volver || m.vistas[0].k); });
+                host.appendChild(pie);
+            });
+            ui.addEventListener('click', function (e) {
+                var b = e.target.closest('[data-mxv],[data-mxk],[data-mxa]');
+                if (!b) return;
+                if (b.dataset.mxv) return ir(m, b.dataset.mxv);
+                if (b.dataset.mxk != null) { var k = m.k[b.dataset.mxk]; if (k && k.go) accion(m, k.go); return; }
+                var a = m.a[b.dataset.mxa]; if (a) accion(m, a.go);
+            });
+            m.nav.addEventListener('keydown', function (e) {
+                if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
+                var vis = m.vistas.filter(function (v) { return !v.btn.hidden; });
+                var i = vis.findIndex(function (v) { return v.k === m.act; });
+                var n = vis[(i + (e.key === 'ArrowRight' ? 1 : vis.length - 1)) % vis.length];
+                ir(m, n.k); n.btn.focus();
+            });
+            if (cfg.chips) montarChips(m, cfg.chips);
+            if (cfg.montar) cfg.montar(m);
+            return m;
+        }
+
+        function ir(m, k, silencio) {
+            var v = m.vistas.filter(function (x) { return x.k === k; })[0];
+            if (!v) return;
+            m.act = k;
+            m.vistas.forEach(function (x) {
+                var on = x === v;
+                x.nodes.forEach(function (e) { e.classList.toggle('mx-off', !on); });
+                x.btn.classList.toggle('is-on', on);
+                x.btn.setAttribute('aria-selected', on ? 'true' : 'false');
+                x.btn.tabIndex = on ? 0 : -1;
+            });
+            if (v.abrir) v.abrir(m);
+            if (!silencio && m.nav.getBoundingClientRect().top < 0) m.nav.scrollIntoView({ block: 'start' });
+        }
+
+        function accion(m, g) {
+            if (typeof g === 'function') { g(m); programar(m); return; }
+            if (g.v) ir(m, g.v);
+            if (g.f != null) filtrar(m, m.filtro === g.f ? '' : g.f);
+            if (g.sel) { var s = $(g.sel); if (s) setSel(g.sel, s.value === g.val ? g.todo : g.val); }
+            if (g.limpiar) filtrar(m, '');
+            if (g.fn) g.fn(m);
+            programar(m);
+        }
+
+        function montarChips(m, cfg) {
+            var tb = $(cfg.tb); if (!tb) return;
+            var table = tb.closest('table');
+            var box = el('div', 'mx-chips mx-ui');
+            box.setAttribute('role', 'group'); box.setAttribute('aria-label', 'Filtros rápidos');
+            var ancla = table.closest('.tabla-scroll') || table;
+            if (ancla.parentElement && /overflow/i.test(ancla.parentElement.getAttribute('style') || '')) ancla = ancla.parentElement;
+            var prev = ancla.previousElementSibling;
+            if (prev && prev.classList.contains('filtro-inteligente')) ancla = prev;
+            ancla.parentNode.insertBefore(box, ancla);
+            m.chips = box; m.chipCfg = cfg;
+            box.addEventListener('click', function (e) {
+                var b = e.target.closest('[data-mxc]'); if (!b) return;
+                var k = b.dataset.mxc;
+                filtrar(m, m.filtro === k ? '' : k);
+            });
+        }
+        function defsChips(m, l) {
+            var cfg = m.chipCfg, d = (cfg.fijos || []).slice();
+            if (cfg.col != null) {
+                var vistos = {};
+                var cv = cfg.val || function (r) { return r.c[cfg.col]; };
+                l.forEach(function (r) { var x = cv(r); if (x && x !== '-' && x !== '—') vistos[x] = (vistos[x] || 0) + 1; });
+                Object.keys(vistos).sort(function (a, b) { return vistos[b] - vistos[a]; }).slice(0, 6).forEach(function (x, i) {
+                    d.push({ k: 'c:' + x, t: x, c: (cfg.colores && cfg.colores[norm(x)]) || [C.az, C.mo, C.ci, C.am, C.ok, C.gr][i % 6], fn: function (r) { return cv(r) === x; } });
+                });
+            }
+            return d;
+        }
+        function filtrar(m, k) { m.filtro = k || ''; pintarChips(m); programar(m); }
+        function pintarChips(m) {
+            if (!m.chips) return;
+            var l = filas(m.chipCfg.tb), d = defsChips(m, l);
+            var act = d.filter(function (x) { return x.k === m.filtro; })[0];
+            if (!act) m.filtro = '';
+            l.forEach(function (r) { r.tr.classList.toggle('mx-fila-off', !!act && !act.fn(r)); });
+            var vis = d.map(function (x) { return { x: x, n: cuenta(l, x.fn) }; }).filter(function (o) { return o.n || o.x.k === m.filtro; });
+            if (l.length < 2 && !m.filtro) { poner(m.chips, ''); return; }
+            poner(m.chips, '<button type="button" class="mx-chip' + (m.filtro ? '' : ' is-on') + '" data-mxc="">Todos <b>' + l.length + '</b></button>' +
+                vis.map(function (o) { return '<button type="button" class="mx-chip' + (m.filtro === o.x.k ? ' is-on' : '') + '" style="--mx-c:' + (o.x.c || C.v) + '" data-mxc="' + esc(o.x.k) + '"><i></i>' + esc(o.x.t) + ' <b>' + o.n + '</b></button>'; }).join(''));
+        }
+
+        function programar(m) {
+            if (m.t) return;
+            m.t = setTimeout(function () { m.t = 0; pintar(m); }, 120);
+        }
+        function pintar(m) {
+            var r;
+            try { r = m.cfg.datos ? m.cfg.datos(m) : {}; } catch (e) { console.warn('Resumen de módulo', m.cfg.id, e); r = {}; }
+            r = r || {};
+            m.k = r.k || [];
+            poner(m.kpis, m.k.map(function (k, i) {
+                var tag = k.go ? 'button' : 'div';
+                var on = k.go && ((k.go.f && m.filtro === k.go.f) || (k.go.sel && k.go.val !== k.go.todo && $(k.go.sel) && $(k.go.sel).value === k.go.val));
+                return '<' + tag + (k.go ? ' type="button" data-mxk="' + i + '" title="Ver detalle"' : '') + ' class="mx-kpi' + (on ? ' is-on' : '') + '" style="--mx-c:' + (k.c || C.v) + '">' + ico(k.i || 'chart-simple') +
+                    '<span class="mx-kpi-txt"><span class="mx-kpi-lbl">' + esc(k.l) + '</span><span class="mx-kpi-val">' + esc(k.v) + '</span>' + (k.d ? '<span class="mx-kpi-det">' + esc(k.d) + '</span>' : '') + '</span></' + tag + '>';
+            }).join(''));
+            var fv0 = m.vistas.filter(function (v) { return v.f; })[0];
+            var sb0 = fv0 && fv0.f.querySelector('button[type=submit]');
+            var bloqueado = !!(sb0 && (sb0.disabled || fv0.f.style.pointerEvents === 'none' || (fv0.f.parentElement && fv0.f.parentElement.style.pointerEvents === 'none'))) || m.mod.classList.contains('permisos-modulo-solo-lectura');
+            m.a = (r.a || []).filter(function (a) { return !(bloqueado && a.go && a.go.v === 'form'); });
+            m.frase.style.setProperty('--mx-c', r.c || C.v);
+            poner(m.frase, r.f ? ico(r.i || 'lightbulb') + '<span>' + r.f + '</span>' + (m.a.length ? '<div class="mx-frase-acc">' + m.a.map(function (a, i) { return '<button type="button" class="mx-link" data-mxa="' + i + '">' + ico(a.i || 'arrow-right') + esc(a.t) + '</button>'; }).join('') + '</div>' : '') : '');
+            var cuentas = r.n || {};
+            m.vistas.forEach(function (v) {
+                var c = v.btn.querySelector('.mx-cuenta');
+                var val = cuentas[v.k];
+                var alerta = false;
+                if (val && typeof val === 'object') { alerta = !!val.al; val = val.n; }
+                val = val == null ? '' : String(val);
+                if (c.textContent !== val) c.textContent = val;
+                c.classList.toggle('is-alerta', alerta);
+                if (v.visible) {
+                    var vis = v.visible(m);
+                    if (v.btn.hidden === vis) v.btn.hidden = !vis;
+                    if (!vis && m.act === v.k) { var o = m.vistas.filter(function (x) { return !x.visible || x.visible(m); })[0]; if (o) ir(m, o.k, true); }
+                }
+                if (v.f) {
+                    var sb = v.f.querySelector('button[type=submit]');
+                    var ed = sb && /actualiz|guardar cambios|editar/i.test(sb.textContent);
+                    var lab = v.btn.children[1], t = ed ? 'Editando registro' : v.t;
+                    if (lab.textContent !== t) lab.textContent = t;
+                }
+            });
+            if (m.nuevo && m.nuevo.hidden !== bloqueado) m.nuevo.hidden = bloqueado;
+            pintarChips(m);
+            if (m.cfg.despues) m.cfg.despues(m);
+            iconizarTodo(m.tab);
+        }
+
+        function observar(m) {
+            var obs = new MutationObserver(function (list) {
+                for (var i = 0; i < list.length; i++) {
+                    var t = list[i].target;
+                    if (t.nodeType !== 1) t = t.parentElement;
+                    if (t && !t.closest('.mx-ui')) { programar(m); return; }
+                }
+            });
+            obs.observe(m.tab, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ['hidden', 'disabled'] });
+            m.tab.addEventListener('change', function (e) { if (!e.target.closest('.mx-ui')) programar(m); });
+            m.tab.addEventListener('click', function (e) { if (e.target.closest('[data-notif-sub],[data-perso-sub],[data-mailer-sub]')) programar(m); });
+            if (m.cfg.escuchar) m.tab.addEventListener('input', function (e) { if (e.target.closest(m.cfg.escuchar)) programar(m); });
+            m.tab.addEventListener('input', function (e) { if (e.target.closest('tbody') && !e.target.closest('.mx-ui')) programar(m); });
+            pintar(m);
+        }
+
+        function K(l, v, i, c, d, go) { return { l: l, v: v, i: i, c: c, d: d, go: go }; }
+        function A(t, go, i) { return { t: t, go: go, i: i }; }
+        function B(s) { return '<strong>' + esc(s) + '</strong>'; }
+        function vacio(t, nuevo) { return { f: t, i: 'circle-info', c: C.az, a: nuevo ? [A(nuevo, { v: 'form' }, 'plus')] : [] }; }
+        var NOTIF = { k: 'notif', t: 'Sin notificar', c: C.am, fn: sinNotif };
+        function kNotif(l) { var n = cuenta(l, sinNotif); return K('Sin notificar', n, 'envelope', n ? C.am : C.ok, n ? 'Falta enviar correo' : 'Todo notificado', { v: 'lista', f: 'notif' }); }
+        function par(form, tb, tLista, tForm) {
+            return [
+                { k: 'lista', t: tLista || 'Registros', ico: 'list', els: [sec(tb)] },
+                { k: 'form', t: tForm || 'Nuevo registro', ico: 'plus', form: form, els: [sec(form)] }
+            ];
+        }
+        function mover(ids, destino) {
+            var bar = el('div', 'mx-barra');
+            ids.forEach(function (x) { var e = typeof x === 'string' ? $(x) : x; if (e) bar.appendChild(e); });
+            destino.insertBefore(bar, destino.children[1] || null);
+            return bar;
+        }
+        function guia(host, t, i) {
+            if (!host) return;
+            var g = el('p', 'mx-guia mx-ui', ico(i || 'circle-info') + '<span>' + t + '</span>');
+            var h = host.querySelector('h3');
+            var ancla = h ? hijo(host, h) : null;
+            if (ancla) ancla.insertAdjacentElement('afterend', g); else host.insertBefore(g, host.firstChild);
+        }
+        function herramientas(wrapId) {
+            var w = $(wrapId); if (!w) return null;
+            var s = w.closest('.form-section');
+            var col = w.parentElement.nextElementSibling;
+            if (!col) return null;
+            col.removeAttribute('style'); col.className = 'mx-herramientas';
+            s.classList.add('mx-oculto');
+            return col;
+        }
+        function clicable(e, fn) {
+            if (!e || e._mxc) return;
+            e._mxc = 1; e.classList.add('mx-clickable'); e.tabIndex = 0; e.setAttribute('role', 'button');
+            e.addEventListener('click', fn);
+            e.addEventListener('keydown', function (ev) { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); fn(); } });
+        }
+        function subnavIconos(sel, mapa) {
+            var attr = 'data-' + sel.slice(1).replace('-subnav-btn', '-sub');
+            document.querySelectorAll(sel).forEach(function (b) {
+                var k = b.getAttribute(attr);
+                if (mapa[k] && !b.querySelector('i')) b.insertAdjacentHTML('afterbegin', ico(mapa[k]));
+            });
+        }
+        function subActiva(sel, attr) { var b = document.querySelector(sel + '.is-on'); return b ? b.getAttribute(attr) : ''; }
+
+        function iniciar() {
+            if (window._mxListo) return;
+            window._mxListo = true;
+
+            /* ---------- Mudanzas ---------- */
+            var mud = function () {
+                var f = $('filtroAutorizacionMudanza');
+                if (f && f.value) return null;
+                return filas('tbodyMudanzas');
+            };
+            var mudCache = [];
+            crear({
+                id: 'mudanzas', ico: 'truck-moving', desc: 'Ingresos y salidas de residentes, su autorización y cobro.', nuevo: 'Nueva mudanza',
+                vistas: par('formMudanza', 'tbodyMudanzas', 'Mudanzas del mes', 'Nueva mudanza'),
+                chips: { tb: 'tbodyMudanzas', fijos: [
+                    { k: 'ing', t: 'Ingresos', c: C.ok, fn: function (r) { return r.c[4] === 'Ingreso'; } },
+                    { k: 'sal', t: 'Salidas', c: C.am, fn: function (r) { return r.c[4] === 'Salida'; } },
+                    { k: 'prox', t: 'Próximas', c: C.az, fn: function (r) { var d = fecha(r.c[0]); return d && dias(d) >= 0 && r.c[5] !== 'Cancelada'; } },
+                    NOTIF] },
+                datos: function () {
+                    var x = mud(); if (x) mudCache = x;
+                    var l = mudCache, vivas = l.filter(function (r) { return r.c[5] !== 'Cancelada'; });
+                    var pend = cuenta(l, function (r) { return r.c[5] === 'Pendiente'; });
+                    var no = cuenta(l, function (r) { return r.c[5] === 'No autorizada'; });
+                    var ing = cuenta(vivas, function (r) { return r.c[4] === 'Ingreso'; }), sal = cuenta(vivas, function (r) { return r.c[4] === 'Salida'; });
+                    var tot = suma(vivas, function (r) { return esSi(r.c[6]) ? clp(r.c[7]) : 0; });
+                    var p = proximo(vivas, 0);
+                    var r = { n: { lista: l.length }, k: [
+                        K('Mudanzas', vivas.length, 'truck-moving', C.v, ing + ' ingresos · ' + sal + ' salidas', { v: 'lista', limpiar: true, sel: 'filtroAutorizacionMudanza', val: '', todo: '' }),
+                        K('Pendientes de autorizar', pend, 'hourglass-half', pend ? C.am : C.ok, no ? no + ' no autorizadas' : 'Documentación pendiente', { v: 'lista', sel: 'filtroAutorizacionMudanza', val: 'pendiente', todo: '' }),
+                        K('Cobros', money(tot), 'sack-dollar', C.ok, plural(cuenta(vivas, function (r) { return esSi(r.c[6]); }), 'mudanza con cobro', 'mudanzas con cobro')),
+                        K('Próxima mudanza', p ? cuando(p.d) : '—', 'calendar-day', C.az, p ? 'Depto ' + p.r.c[2] + ' · ' + p.r.c[4] : 'Sin mudanzas programadas', { v: 'lista', f: 'prox' })
+                    ] };
+                    if (!l.length) return Object.assign(r, vacio('Aún no hay mudanzas registradas en este mes.', 'Registrar mudanza'));
+                    r.f = 'Este mes hay ' + B(plural(vivas.length, 'mudanza', 'mudanzas')) + ': ' + plural(ing, 'ingreso', 'ingresos') + ' y ' + plural(sal, 'salida', 'salidas') + '.';
+                    r.a = [];
+                    if (pend) { r.f += ' ' + B(pend === 1 ? 'Una espera' : pend + ' esperan') + ' documentos para autorizarse.'; r.c = C.am; r.i = 'triangle-exclamation'; r.a.push(A('Ver pendientes', { v: 'lista', sel: 'filtroAutorizacionMudanza', val: 'pendiente', todo: '' })); }
+                    else if (no) { r.f += ' ' + B(no === 1 ? 'Una figura como no autorizada' : no + ' figuran como no autorizadas') + '.'; r.c = C.ro; r.i = 'triangle-exclamation'; r.a.push(A('Ver no autorizadas', { v: 'lista', sel: 'filtroAutorizacionMudanza', val: 'no', todo: '' })); }
+                    else { r.f += ' Todas están autorizadas.'; r.c = C.ok; r.i = 'circle-check'; }
+                    if (p) r.f += ' La próxima es ' + B(cuando(p.d)) + ' en el depto ' + esc(p.r.c[2]) + '.';
+                    return r;
+                }
+            });
+
+            /* ---------- Aperturas ---------- */
+            var noct = function (r) { var h = parseInt(r.c[1], 10); return isFinite(h) && (h >= 22 || h < 7); };
+            crear({
+                id: 'aperturas', ico: 'door-open', desc: 'Aperturas de puerta solicitadas por residentes y su cobro.', nuevo: 'Nueva apertura',
+                vistas: par('formApertura', 'tbodyAperturas', 'Aperturas del mes', 'Nueva apertura'),
+                chips: { tb: 'tbodyAperturas', fijos: [
+                    { k: 'cob', t: 'Con cobro', c: C.ok, fn: function (r) { return esSi(r.c[4]); } },
+                    { k: 'noc', t: 'Nocturnas', c: C.mo, fn: noct }, NOTIF] },
+                datos: function () {
+                    var l = filas('tbodyAperturas');
+                    var cob = l.filter(function (r) { return esSi(r.c[4]); });
+                    var tot = suma(cob, function (r) { return clp(r.c[5]); });
+                    var n = cuenta(l, noct), t = top(l, function (r) { return r.c[3]; });
+                    var r = { n: { lista: l.length }, k: [
+                        K('Aperturas', l.length, 'door-open', C.v, 'Registradas en el mes'),
+                        K('Cobrado', money(tot), 'sack-dollar', C.ok, plural(cob.length, 'con cobro', 'con cobro'), { v: 'lista', f: 'cob' }),
+                        K('Nocturnas', n, 'moon', C.mo, 'Entre 22:00 y 06:59', { v: 'lista', f: 'noc' }),
+                        kNotif(l)] };
+                    if (!l.length) return Object.assign(r, vacio('Aún no hay aperturas de puerta en este mes.', 'Registrar apertura'));
+                    r.f = 'Se ' + (l.length === 1 ? 'registró ' : 'registraron ') + B(plural(l.length, 'apertura', 'aperturas')) + ' este mes, con ' + B(money(tot)) + ' en cobros.';
+                    if (t && t.n > 1) r.f += ' El depto ' + B(t.k) + ' es el que más la ha pedido (' + t.n + ' veces).';
+                    var sn = cuenta(l, sinNotif);
+                    if (sn) { r.f += ' ' + (sn === 1 ? 'Una queda' : sn + ' quedan') + ' sin notificar.'; r.a = [A('Ver sin notificar', { v: 'lista', f: 'notif' })]; }
+                    return r;
+                }
+            });
+
+            /* ---------- Tarjetas ---------- */
+            crear({
+                id: 'tarjetas', ico: 'id-card', desc: 'Venta de tarjetas de acceso y TAG vehiculares.', nuevo: 'Nueva venta',
+                vistas: par('formTarjeta', 'tbodyTarjetas', 'Ventas del mes', 'Nueva venta'),
+                chips: { tb: 'tbodyTarjetas', col: 3, fijos: [NOTIF] },
+                datos: function () {
+                    var l = filas('tbodyTarjetas');
+                    var u = suma(l, function (r) { return num(r.c[4]); }), tot = suma(l, function (r) { return clp(r.c[5]); });
+                    var t = top(l, function (r) { return r.c[3]; }, function (r) { return num(r.c[4]); });
+                    var r = { n: { lista: l.length }, k: [
+                        K('Ventas', l.length, 'receipt', C.v, 'Registradas en el mes'),
+                        K('Unidades vendidas', u, 'id-card', C.az, t ? 'Más vendido: ' + t.k : 'Tarjetas y TAG'),
+                        K('Total vendido', money(tot), 'sack-dollar', C.ok, l.length ? 'Promedio ' + money(tot / l.length) : 'Sin ventas'),
+                        kNotif(l)] };
+                    if (!l.length) return Object.assign(r, vacio('Aún no hay ventas de tarjetas o TAG en este mes.', 'Registrar venta'));
+                    r.f = 'Este mes se ' + (u === 1 ? 'vendió ' : 'vendieron ') + B(plural(u, 'unidad', 'unidades')) + ' por ' + B(money(tot)) + '.' + (t ? ' Lo más solicitado fue ' + B(t.k) + ' (' + t.n + ').' : '');
+                    return r;
+                }
+            });
+
+            /* ---------- Espacios ---------- */
+            var espN = function (r) { return r.c[3].replace(/\s*Cancelada$/, ''); };
+            var espC = function (r) { return /Cancelada$/.test(r.c[3]); };
+            crear({
+                id: 'espacios', ico: 'building-user', desc: 'Reservas de espacios comunes y sus cobros de uso y aseo.', nuevo: 'Nueva reserva',
+                vistas: par('formEspacio', 'tbodyEspacios', 'Reservas del mes', 'Nueva reserva'),
+                chips: { tb: 'tbodyEspacios', col: 3, val: espN, fijos: [{ k: 'prox', t: 'Próximas', c: C.az, fn: function (r) { var d = fecha(r.c[0]); return d && dias(d) >= 0 && !espC(r); } }, NOTIF] },
+                datos: function () {
+                    var todas = filas('tbodyEspacios'), l = todas.filter(function (r) { return !espC(r); });
+                    var tot = suma(l, function (r) { return clp(r.c[8]); });
+                    var aseo = suma(l, function (r) { return esSi(r.c[4]) ? clp(r.c[5]) : 0; });
+                    var uso = suma(l, function (r) { return esSi(r.c[6]) ? clp(r.c[7]) : 0; });
+                    var t = top(l, espN), p = proximo(l, 0);
+                    var r = { n: { lista: todas.length }, k: [
+                        K('Reservas', l.length, 'calendar-check', C.v, t ? 'Más usado: ' + t.k : 'En el mes'),
+                        K('Total cobrado', money(tot), 'sack-dollar', C.ok, 'Uso ' + money(uso) + ' · Aseo ' + money(aseo)),
+                        K('Próxima reserva', p ? cuando(p.d) : '—', 'calendar-day', C.az, p ? p.r.c[3] + ' · Depto ' + p.r.c[2] : 'Sin reservas próximas', { v: 'lista', f: 'prox' }),
+                        kNotif(l)] };
+                    if (!l.length) return Object.assign(r, vacio('Aún no hay reservas de espacios comunes en este mes.', 'Registrar reserva'));
+                    r.f = 'Hay ' + B(plural(l.length, 'reserva', 'reservas')) + ' este mes por ' + B(money(tot)) + '.' + (p ? ' La siguiente es ' + B(cuando(p.d)) + ': ' + esc(p.r.c[3]) + ', depto ' + esc(p.r.c[2]) + '.' : '');
+                    return r;
+                }
+            });
+
+            /* ---------- Multas ---------- */
+            var estM = function (r) { var e = r.tr.querySelector('.multas-estado'); var m = e && e.className.match(/es-([\w]+)/); return m ? m[1] : ''; };
+            var tratM = function (r) { return /^(pendiente_tratamiento|en_revision|pendiente_antecedentes)$/.test(estM(r)); };
+            var filtroM = function (e) { return function () { var b = document.querySelector('#multasFiltroEstados [data-estado="' + e + '"]'); if (b) b.click(); }; };
+            var mulCache = [];
+            crear({
+                id: 'multas', ico: 'triangle-exclamation', desc: 'Multas a residentes y avisos recibidos desde Conserjería.', nuevo: 'Nueva multa',
+                vistas: [
+                    { k: 'lista', t: 'Multas del mes', ico: 'list', els: [sec('tbodyMultas')] },
+                    { k: 'pend', t: 'Por revisar de Conserjería', ico: 'inbox', els: [$('multasPendientesSec')], visible: function () { return !$('multasPendientesSec').hidden; } },
+                    { k: 'form', t: 'Nueva multa', ico: 'plus', form: 'formMulta', els: [sec('formMulta')] }],
+                datos: function () {
+                    if (!window._multasFiltroEstado) mulCache = filas('tbodyMultas');
+                    var l = mulCache, pend = $('multasPendientesSec').hidden ? 0 : filas('tbodyMultasPendientes').length;
+                    var tr = cuenta(l, tratM), an = cuenta(l, function (r) { return estM(r) === 'anulada'; });
+                    var vivas = l.filter(function (r) { return estM(r) !== 'anulada' && estM(r) !== 'rechazada' && r.c[6] !== '—'; });
+                    var uf = suma(vivas, function (r) { return /UF/i.test(r.c[6]) ? dec(r.c[6]) : 0; });
+                    var otros = vivas.filter(function (r) { return !/UF/i.test(r.c[6]); });
+                    var t = top(vivas, function (r) { return r.c[4]; });
+                    var r = { n: { lista: l.length, pend: { n: pend, al: pend > 0 } }, k: [
+                        K('Multas', vivas.length, 'gavel', C.v, an ? plural(an, 'anulada', 'anuladas') : 'Vigentes en el mes', { v: 'lista', fn: filtroM('') }),
+                        K('Requieren tratamiento', tr + pend, 'hourglass-half', tr + pend ? C.am : C.ok, pend ? pend + ' desde Conserjería' : 'Pendientes o en revisión', pend ? { v: 'pend' } : { v: 'lista', fn: filtroM('tratamiento') }),
+                        K('Monto en multas', fmtN(uf) + ' UF', 'coins', C.mo, otros.length ? '+ ' + plural(otros.length, 'multa en otra unidad', 'multas en otra unidad') : 'Multas vigentes'),
+                        K('Unidad con más multas', t ? 'Depto ' + t.k : '—', 'building', C.az, t ? plural(t.n, 'multa', 'multas') : 'Sin datos')] };
+                    if (!l.length && !pend) return Object.assign(r, vacio('No hay multas registradas en este mes.', 'Registrar multa'));
+                    r.f = 'Este mes hay ' + B(plural(vivas.length, 'multa vigente', 'multas vigentes')) + '.';
+                    if (pend) { r.f += ' Conserjería envió ' + B(plural(pend, 'caso', 'casos')) + ' para revisar.'; r.c = C.am; r.i = 'triangle-exclamation'; r.a = [A('Revisar ahora', { v: 'pend' })]; }
+                    else if (tr) { r.f += ' ' + B(tr === 1 ? 'Una requiere' : tr + ' requieren') + ' tratamiento.'; r.c = C.am; r.i = 'triangle-exclamation'; r.a = [A('Ver pendientes', { v: 'lista', fn: filtroM('tratamiento') })]; }
+                    else { r.f += ' Todas están gestionadas.'; r.c = C.ok; r.i = 'circle-check'; }
+                    if (t && t.n > 1) r.f += ' El depto ' + esc(t.k) + ' acumula ' + t.n + '.';
+                    return r;
+                }
+            });
+
+            /* ---------- Morosos ---------- */
+            var susp = function (r) { return /suspend/i.test(r.c[7]); };
+            crear({
+                id: 'morosos', ico: 'hand-holding-dollar', desc: 'Unidades con deuda, abonos y estado de cobranza.', nuevo: 'Nuevo moroso',
+                vistas: par('formMoroso', 'tbodyMorosos', 'Morosos', 'Nuevo moroso'),
+                chips: { tb: 'tbodyMorosos', col: 2, colores: { pendiente: C.am, 'en cobranza': C.az, convenio: C.mo, regularizado: C.ok, judicial: C.ro }, fijos: [{ k: 'susp', t: 'Servicio suspendido', c: C.ro, fn: susp }, NOTIF] },
+                datos: function () {
+                    var l = filas('tbodyMorosos');
+                    var deuda = suma(l, function (r) { return clp(r.c[3]); }), ab = suma(l, function (r) { return clp(r.c[4]); }), saldo = suma(l, function (r) { return clp(r.c[5]); });
+                    var s = cuenta(l, susp), mayor = l.slice().sort(function (a, b) { return clp(b.c[5]) - clp(a.c[5]); })[0];
+                    var r = { n: { lista: l.length }, k: [
+                        K('Saldo por cobrar', money(saldo), 'sack-dollar', saldo ? C.ro : C.ok, plural(l.length, 'unidad', 'unidades')),
+                        K('Abonado', money(ab), 'circle-check', C.ok, deuda ? Math.round(ab / deuda * 100) + '% de la deuda' : 'Sin deuda'),
+                        K('Mayor deuda', mayor ? clp(mayor.c[5]) ? money(clp(mayor.c[5])) : '—' : '—', 'ranking-star', C.am, mayor ? 'Depto ' + mayor.c[1] : 'Sin datos'),
+                        K('Servicio suspendido', s, 'bolt', s ? C.ro : C.gr, 'Servicio eléctrico', { v: 'lista', f: 'susp' })] };
+                    if (!l.length) return Object.assign(r, vacio('No hay unidades morosas registradas en este mes.', 'Registrar moroso'));
+                    r.f = B(plural(l.length, 'unidad', 'unidades')) + ' en morosidad con un saldo de ' + B(money(saldo)) + '.';
+                    if (mayor && clp(mayor.c[5])) r.f += ' La mayor deuda es del depto ' + B(mayor.c[1]) + ' (' + money(clp(mayor.c[5])) + ').';
+                    var jud = cuenta(l, function (r) { return r.c[2] === 'Judicial'; });
+                    if (jud) { r.f += ' ' + plural(jud, 'caso está', 'casos están') + ' en cobranza judicial.'; r.a = [A('Ver judiciales', { v: 'lista', f: 'c:Judicial' })]; }
+                    r.c = saldo ? C.am : C.ok;
+                    return r;
+                }
+            });
+
+            /* ---------- Lecturas de agua ---------- */
+            var aguaL = function () { return filas('tbodyLecturasAgua'); };
+            var umbral = 0;
+            var faltaA = function (r) { return r.c[3] === ''; };
+            var negA = function (r) { return !faltaA(r) && dec(r.c[4]) < 0; };
+            var altoA = function (r) { return umbral > 0 && dec(r.c[4]) > umbral; };
+            var impA = sec('inputImportarLecturasAgua');
+            crear({
+                id: 'lecturasAgua', ico: 'droplet', desc: 'Consumo mensual de agua caliente por unidad.', nuevo: 'Nueva lectura',
+                vistas: [
+                    { k: 'lista', t: 'Lecturas del mes', ico: 'list', els: [sec('tbodyLecturasAgua')] },
+                    { k: 'form', t: 'Nueva lectura', ico: 'plus', form: 'formLecturaAgua', quedarse: true, els: [sec('formLecturaAgua')] },
+                    { k: 'imp', t: 'Importar', ico: 'file-import', els: [impA] }],
+                chips: { tb: 'tbodyLecturasAgua', fijos: [
+                    { k: 'falta', t: 'Sin lectura actual', c: C.am, fn: faltaA },
+                    { k: 'neg', t: 'Consumo negativo', c: C.ro, fn: negA },
+                    { k: 'alto', t: 'Consumo alto', c: C.mo, fn: altoA }] },
+                montar: function () {
+                    var lista = sec('tbodyLecturasAgua');
+                    var exp = impA.querySelector('[onclick="exportarLecturasAguaExcel()"]');
+                    var del = impA.querySelector('[onclick="eliminarTodasLecturasAgua()"]');
+                    var estado = $('btnMarcarLecturasListas').parentElement;
+                    var bar = mover([exp, 'btnEnviarCorreoLecturasAgua', del], lista);
+                    estado.removeAttribute('style'); estado.className = 'mx-barra';
+                    bar.insertAdjacentElement('afterend', estado);
+                    guia(sec('formLecturaAgua'), 'Puede registrar varias lecturas seguidas. El consumo se calcula solo.');
+                },
+                datos: function () {
+                    var l = aguaL();
+                    var con = l.filter(function (r) { return !faltaA(r) && !negA(r); });
+                    var tot = suma(con, function (r) { return dec(r.c[4]); });
+                    var prom = con.length ? tot / con.length : 0;
+                    umbral = con.length >= 4 && prom > 0 ? prom * 2.5 : 0;
+                    var f = cuenta(l, faltaA), ng = cuenta(l, negA), al = cuenta(l, altoA);
+                    var listas = /listas/i.test(txt('estadoLecturasAgua'));
+                    var r = { n: { lista: l.length }, k: [
+                        K('Unidades', l.length, 'building', C.v, listas ? 'Lecturas listas' : 'En edición'),
+                        K('Consumo total', fmtN(tot), 'droplet', C.ci, 'Promedio ' + fmtN(prom) + ' por unidad'),
+                        K('Sin lectura actual', f, 'pen', f ? C.am : C.ok, f ? 'Falta completar' : 'Todas completas', { v: 'lista', f: 'falta' }),
+                        K('Por revisar', ng + al, 'magnifying-glass-chart', ng ? C.ro : al ? C.mo : C.ok, plural(ng, 'negativa', 'negativas') + ' · ' + plural(al, 'alta', 'altas'), { v: 'lista', f: ng ? 'neg' : 'alto' })] };
+                    if (!l.length) { r.f = 'Aún no hay lecturas en este mes. Impórtelas desde Excel o regístrelas una a una.'; r.i = 'circle-info'; r.c = C.az; r.a = [A('Importar', { v: 'imp' }, 'file-import'), A('Nueva lectura', { v: 'form' }, 'plus')]; return r; }
+                    r.a = [];
+                    if (f) { r.f = (f === 1 ? 'Falta ' : 'Faltan ') + B(plural(f, 'lectura', 'lecturas')) + ' por completar de ' + l.length + ' unidades.'; r.c = C.am; r.i = 'pen'; r.a.push(A('Ver faltantes', { v: 'lista', f: 'falta' })); }
+                    else { r.f = 'Las ' + B(l.length) + ' unidades tienen lectura. Consumo total: ' + B(fmtN(tot)) + '.'; r.c = C.ok; r.i = 'circle-check'; }
+                    if (ng) { r.f += ' ' + B(plural(ng, 'unidad tiene', 'unidades tienen')) + ' consumo negativo.'; r.c = C.ro; r.i = 'triangle-exclamation'; r.a.push(A('Ver negativas', { v: 'lista', f: 'neg' })); }
+                    else if (al) { r.f += ' ' + plural(al, 'unidad consume', 'unidades consumen') + ' bastante más que el promedio.'; r.a.push(A('Ver consumo alto', { v: 'lista', f: 'alto' })); }
+                    if (listas) r.f += ' Las lecturas están marcadas como listas.';
+                    return r;
+                }
+            });
+
+            /* ---------- Caja chica ---------- */
+            crear({ id: 'caja', ico: 'cash-register', desc: 'Gastos de caja chica y notas de cobro a clientes.' });
+            var sinComp = function (r) { return !r.c[5] || r.c[5] === '-' || r.c[5] === '—'; };
+            crear({
+                id: 'cajaGastos',
+                vistas: [
+                    { k: 'lista', t: 'Gastos del mes', ico: 'list', els: [sec('tbodyCaja')] },
+                    { k: 'form', t: 'Nuevo gasto', ico: 'plus', form: 'formCaja', els: [sec('formCaja')] },
+                    { k: 'carp', t: 'Carpeta de comprobantes', ico: 'folder-open', els: [sec('carpetaComprobantesCajaChica')] }],
+                chips: { tb: 'tbodyCaja', fijos: [{ k: 'sc', t: 'Sin comprobante', c: C.am, fn: sinComp }] },
+                montar: function () {
+                    var btns = $('btnDescargarExcelCaja').parentElement;
+                    btns.removeAttribute('style'); btns.className = 'mx-barra';
+                    var lista = sec('tbodyCaja'); lista.insertBefore(btns, lista.children[1]);
+                    sec('totalCaja', '.summary-box').classList.add('mx-oculto');
+                    var h = sec('formCaja').querySelector('h3'); if (h) h.textContent = 'Registrar gasto';
+                },
+                datos: function () {
+                    var l = filas('tbodyCaja'), tot = suma(l, function (r) { return clp(r.c[4]); });
+                    var may = l.slice().sort(function (a, b) { return clp(b.c[4]) - clp(a.c[4]); })[0];
+                    var sc = cuenta(l, sinComp), carp = !!($('carpetaComprobantesCajaChica').value || '').trim();
+                    var r = { n: { lista: l.length, carp: carp ? '' : { n: '!', al: true } }, k: [
+                        K('Total gastado', txt('totalCaja') || money(tot), 'wallet', C.v, 'Caja chica del mes'),
+                        K('Gastos', l.length, 'receipt', C.az, l.length ? 'Promedio ' + money(tot / l.length) : 'Sin movimientos'),
+                        K('Gasto mayor', may ? money(clp(may.c[4])) : '—', 'arrow-trend-up', C.mo, may ? may.c[3].slice(0, 40) : 'Sin datos'),
+                        K('Sin comprobante', sc, 'paperclip', sc ? C.am : C.ok, sc ? 'Adjunte el respaldo' : 'Todo respaldado', { v: 'lista', f: 'sc' })] };
+                    if (!l.length) return Object.assign(r, vacio('Aún no hay gastos de caja chica en este mes.', 'Registrar gasto'));
+                    r.f = 'Se han gastado ' + B(money(tot)) + ' en ' + plural(l.length, 'movimiento', 'movimientos') + '.';
+                    r.a = [];
+                    if (sc) { r.f += ' ' + B(plural(sc, 'gasto no tiene', 'gastos no tienen')) + ' comprobante adjunto.'; r.c = C.am; r.i = 'paperclip'; r.a.push(A('Ver sin comprobante', { v: 'lista', f: 'sc' })); }
+                    if (!carp) { r.f += ' Falta el enlace de la carpeta de comprobantes del mes.'; r.c = r.c || C.am; r.a.push(A('Agregar carpeta', { v: 'carp' }, 'folder-open')); }
+                    return r;
+                }
+            }, $('cajaVistaGastos'));
+            var ncCfg = $('ncConfigDetalles');
+            crear({
+                id: 'cajaNotas',
+                vistas: [
+                    { k: 'lista', t: 'Notas emitidas', ico: 'list', els: [sec('ncTbodyNotas')] },
+                    { k: 'form', t: 'Nueva nota', ico: 'plus', form: 'formNotaCobro', quedarse: true, els: [sec('formNotaCobro')] },
+                    { k: 'cfg', t: 'Configuración', ico: 'gear', els: [ncCfg], abrir: function () { ncCfg.open = true; } }],
+                montar: function () { sec('ncTotalPendiente', '.summary-box').classList.add('mx-oculto'); },
+                datos: function () {
+                    var l = window._ncNotas || [];
+                    var st = function (n) { return n.estado || 'pendiente'; };
+                    var p = l.filter(function (n) { return st(n) === 'pendiente'; }), pg = l.filter(function (n) { return st(n) === 'pagada'; });
+                    var tp = suma(p, function (n) { return Number(n.total) || 0; }), tg = suma(pg, function (n) { return Number(n.total) || 0; });
+                    var ne = cuenta(p, function (n) { return !(n.envios || []).length; });
+                    var r = { n: { lista: l.length }, k: [
+                        K('Por cobrar', money(tp), 'hourglass-half', p.length ? C.am : C.ok, plural(p.length, 'nota pendiente', 'notas pendientes'), { v: 'lista', sel: 'ncFiltroEstado', val: 'pendiente', todo: '' }),
+                        K('Cobrado', money(tg), 'circle-check', C.ok, plural(pg.length, 'nota pagada', 'notas pagadas'), { v: 'lista', sel: 'ncFiltroEstado', val: 'pagada', todo: '' }),
+                        K('Notas emitidas', l.length, 'file-invoice-dollar', C.az, 'Total histórico', { v: 'lista', sel: 'ncFiltroEstado', val: '', todo: '' }),
+                        K('Pendientes sin enviar', ne, 'envelope', ne ? C.ro : C.ok, 'No se han enviado al cliente', { v: 'lista', sel: 'ncFiltroEstado', val: 'pendiente', todo: '' })] };
+                    if (!l.length) return Object.assign(r, vacio('Aún no hay notas de cobro emitidas.', 'Crear nota'));
+                    if (p.length) { r.f = 'Hay ' + B(money(tp)) + ' por cobrar en ' + plural(p.length, 'nota', 'notas') + '.' + (ne ? ' ' + B(ne === 1 ? 'Una todavía no se ha enviado' : ne + ' todavía no se han enviado') + ' al cliente.' : ''); r.c = C.am; r.a = [A('Ver pendientes', { v: 'lista', sel: 'ncFiltroEstado', val: 'pendiente', todo: '' })]; }
+                    else { r.f = 'No hay notas de cobro pendientes.'; r.c = C.ok; r.i = 'circle-check'; }
+                    return r;
+                }
+            }, $('cajaVistaNotasCobro'));
+
+            /* ---------- Mantenciones ---------- */
+            var mTab = $('mantenciones');
+            var provL = hijo(mTab, $('tbodyProveedores')), provF = hijo(mTab, $('formProveedor'));
+            crear({
+                id: 'mantenciones', ico: 'screwdriver-wrench', desc: 'Mantenciones programadas, visitas extraordinarias y proveedores.', nuevo: 'Nueva mantención',
+                vistas: [
+                    { k: 'lista', t: 'Mantenciones', ico: 'list', els: [hijo(mTab, $('tbodyMantenciones'))] },
+                    { k: 'form', t: 'Nueva mantención', ico: 'plus', form: 'formMantencion', els: [hijo(mTab, $('formMantencion'))] },
+                    { k: 'vis', t: 'Visitas extraordinarias', ico: 'truck-medical', els: [hijo(mTab, $('tbodyVisitasExtraordinarias'))] },
+                    { k: 'prov', t: 'Proveedores', ico: 'building', els: [provL, provF], abrir: function () { var c = $('contenedorProveedores'); if ((c.style.display === 'none' || c.style.display === '') && window.toggleProveedores) window.toggleProveedores(); } },
+                    { k: 'des', t: 'Desfases', ico: 'chart-line', els: [hijo(mTab, $('analisisDesfases'))] },
+                    { k: 'carp', t: 'Carpeta de guías', ico: 'folder-open', els: [hijo(mTab, $('carpetaGuiasMantenciones'))] }],
+                montar: function (m) {
+                    var btns = $('btnDescargarReporteMantenciones').parentElement;
+                    btns.removeAttribute('style'); btns.className = 'mx-barra';
+                    var lista = hijo(mTab, $('tbodyMantenciones')); lista.insertBefore(btns, lista.children[1]);
+                    hijo(mTab, $('statsVencidas')).classList.add('mx-oculto');
+                },
+                despues: function () { var a = $('avisoCarpetaGuiasMantenciones'); if (a) a.classList.add('mx-oculto'); },
+                datos: function () {
+                    var v = nId('statsVencidas'), p = nId('statsProximas'), o = nId('statsAlDia'), t = nId('statsTotal');
+                    var sel = function (x) { return { v: 'lista', sel: 'filtroEstadoMantencion', val: x, todo: 'todos' }; };
+                    var carp = !!($('carpetaGuiasMantenciones').value || '').trim();
+                    var r = { n: { lista: t, vis: filas('tbodyVisitasExtraordinarias').length, prov: filas('tbodyProveedores').length, carp: carp ? '' : { n: '!', al: true } }, k: [
+                        K('Vencidas', v, 'circle-exclamation', v ? C.ro : C.ok, v ? 'Requieren atención' : 'Ninguna vencida', sel('vencida')),
+                        K('Próximas', p, 'clock', p ? C.am : C.ok, 'Por vencer pronto', sel('proxima')),
+                        K('Al día', o, 'circle-check', C.ok, 'Dentro del plazo', sel('ok')),
+                        K('Total', t, 'screwdriver-wrench', C.az, 'Mantenciones registradas', sel('todos'))] };
+                    r.a = [];
+                    if (!t) { r.f = 'Aún no hay mantenciones registradas.'; r.i = 'circle-info'; r.c = C.az; r.a.push(A('Registrar mantención', { v: 'form' }, 'plus')); }
+                    else if (v) { r.f = B(plural(v, 'mantención está vencida', 'mantenciones están vencidas')) + (p ? ' y ' + plural(p, 'vence', 'vencen') + ' pronto.' : '.'); r.c = C.ro; r.i = 'triangle-exclamation'; r.a.push(A('Ver vencidas', sel('vencida'))); }
+                    else if (p) { r.f = B(plural(p, 'mantención vence', 'mantenciones vencen')) + ' pronto. Conviene coordinar con el proveedor.'; r.c = C.am; r.i = 'clock'; r.a.push(A('Ver próximas', sel('proxima'))); }
+                    else { r.f = 'Todas las mantenciones están al día.'; r.c = C.ok; r.i = 'circle-check'; }
+                    if (!carp) { r.f += ' Falta el enlace de la carpeta de guías del mes.'; r.a.push(A('Agregar carpeta', { v: 'carp' }, 'folder-open')); }
+                    return r;
+                }
+            });
+
+            /* ---------- Insumos ---------- */
+            var insF = $('formAgregarInsumo'), insL = hijo(insF.parentElement, $('tbodyInsumos')), insS = insF.parentElement;
+            crear({
+                id: 'insumos', ico: 'cart-shopping', desc: 'Productos y herramientas que se pedirán este mes.', nuevo: 'Agregar producto',
+                vistas: [
+                    { k: 'lista', t: 'Pedido del mes', ico: 'list', els: [insL], sinPanel: true },
+                    { k: 'form', t: 'Agregar producto', ico: 'plus', form: 'formInsumo', quedarse: true, els: [insF], sinPanel: true }],
+                chips: { tb: 'tbodyInsumos', col: 2, colores: { alta: C.ro, media: C.am, baja: C.gr } },
+                montar: function () {
+                    insS.classList.add('mx-panel'); insS.querySelector('h3').classList.add('mx-oculto'); insL.classList.add('mx-lista-insumos');
+                    guia(insF, 'Agregue los productos uno tras otro. Quedan guardados en el pedido del mes.');
+                },
+                datos: function () {
+                    var l = filas('tbodyInsumos'), u = suma(l, function (r) { return num(r.c[1]); });
+                    var alta = cuenta(l, function (r) { return norm(r.c[2]) === 'alta'; });
+                    var cerrado = insF.style.pointerEvents === 'none';
+                    var r = { n: { lista: l.length }, k: [
+                        K('Productos', l.length, 'box', C.v, 'En el pedido'),
+                        K('Unidades', u, 'layer-group', C.az, 'Cantidad total'),
+                        K('Prioridad alta', alta, 'flag', alta ? C.ro : C.ok, 'Lo más urgente', { v: 'lista', f: 'c:Alta' }),
+                        K('Estado del pedido', cerrado ? 'Cerrado' : 'Abierto', cerrado ? 'lock' : 'lock-open', cerrado ? C.gr : C.ok, cerrado ? 'No admite cambios' : 'Puede seguir agregando')] };
+                    if (!l.length) { r.f = 'El pedido de este mes está vacío. Agregue productos o reutilice el pedido del mes anterior.'; r.i = 'circle-info'; r.c = C.az; r.a = cerrado ? [] : [A('Agregar producto', { v: 'form' }, 'plus')]; return r; }
+                    r.f = 'El pedido incluye ' + B(plural(l.length, 'producto', 'productos')) + ' (' + plural(u, 'unidad', 'unidades') + ').' + (alta ? ' ' + B(alta === 1 ? 'Uno es de prioridad alta' : alta + ' son de prioridad alta') + '.' : '') + (cerrado ? ' El pedido está cerrado.' : '');
+                    return r;
+                }
+            });
+
+            /* ---------- Inventario ---------- */
+            var bajoI = function (r) { return !!r.tr.querySelector('.inv-pedir'); };
+            var ceroI = function (r) { return num(r.c[2]) <= 0; };
+            crear({
+                id: 'inventarioBodega', ico: 'warehouse', desc: 'Existencias de bodega y control de retiros por persona o de uso común.',
+                antes: function () { return $('resumenInventarioBodega'); },
+                chips: { tb: 'tbodyInventario', fijos: [{ k: 'bajo', t: 'Por reponer', c: C.am, fn: bajoI }, { k: 'cero', t: 'Sin existencia', c: C.ro, fn: ceroI }] },
+                montar: function () {
+                    var p = $('inventarioBodega').querySelector('.inv-panel'); p.classList.add('mx-panel');
+                    var det = el('details', 'mx-ui');
+                    det.innerHTML = '<summary class="mx-link" style="display:inline-flex;margin-bottom:0.7rem;">' + ico('circle-question') + '¿Cómo funciona el control de retiros?</summary><p class="mx-guia">' + ico('circle-info') + '<span><strong>Por persona:</strong> cada producto tiene sus propios días. El plazo corre desde el último retiro de ese empleado y no afecta a los demás. <strong>Uso común:</strong> mientras haya un envase en uso, nadie retira otro sin justificación.</span></p>';
+                    p.insertBefore(det, p.firstChild);
+                },
+                despues: function (m) {
+                    var k = $('resumenInventarioBodega').children;
+                    if (k[0]) clicable(k[0], function () { filtrar(m, ''); });
+                    if (k[2]) clicable(k[2], function () { filtrar(m, m.filtro === 'bajo' ? '' : 'bajo'); });
+                },
+                datos: function () {
+                    var l = filas('tbodyInventario'), b = l.filter(bajoI), z = cuenta(l, ceroI);
+                    if (!l.length) return { f: 'El inventario está vacío. Importe un Excel o agregue productos.', i: 'circle-info', c: C.az };
+                    if (!b.length) return { f: 'Los ' + B(l.length) + ' productos están sobre su mínimo.', i: 'circle-check', c: C.ok };
+                    return { f: B(plural(b.length, 'producto necesita', 'productos necesitan')) + ' reposición' + (z ? ' y ' + (z === 1 ? 'uno está' : z + ' están') + ' sin existencia' : '') + '. Por ejemplo: ' + esc(b.slice(0, 3).map(function (r) { return r.tr.cells[1].childNodes[0].textContent.trim(); }).join(', ')) + '.', i: 'triangle-exclamation', c: C.am, a: [A('Ver por reponer', { f: 'bajo' })] };
+                }
+            });
+
+            /* ---------- Movimientos de bodega ---------- */
+            var movHost = $('movimientosInventarioBodega');
+            crear({
+                id: 'registroRetirosBodega', ico: 'right-left', desc: 'Retiros, entradas y ajustes de la bodega.',
+                montar: function (m) {
+                    var bar = el('div', 'mx-barra mx-ui', '<input type="search" class="mx-buscar" placeholder="Buscar producto, persona o fecha…" aria-label="Buscar movimientos"><div class="mx-chips" style="margin:0"></div>');
+                    movHost.parentNode.insertBefore(bar, movHost);
+                    m.movQ = bar.firstChild; m.movC = bar.lastChild; m.movT = '';
+                    m.movQ.addEventListener('input', function () { pintar(m); });
+                    m.movC.addEventListener('click', function (e) { var b = e.target.closest('[data-t]'); if (b) { m.movT = b.dataset.t; pintar(m); } });
+                },
+                despues: function (m) {
+                    var q = norm(m.movQ.value);
+                    var tipos = [['', 'Todos', C.v], ['salida', 'Retiros', C.am], ['entrada', 'Entradas', C.ok], ['ajuste', 'Ajustes', C.az]];
+                    var items = movHost.querySelectorAll('li');
+                    poner(m.movC, items.length ? tipos.map(function (t) { return '<button type="button" class="mx-chip' + (m.movT === t[0] ? ' is-on' : '') + '" style="--mx-c:' + t[2] + '" data-t="' + t[0] + '"><i></i>' + t[1] + '</button>'; }).join('') : '');
+                    m.movQ.parentElement.hidden = !items.length;
+                    items.forEach(function (li) {
+                        var t = li.querySelector('.inv-mov-tipo');
+                        var ok = (!m.movT || (t && t.classList.contains(m.movT))) && (!q || norm(li.textContent).indexOf(q) >= 0);
+                        li.style.display = ok ? '' : 'none';
+                    });
+                },
+                datos: function () {
+                    var l = (window._invBodegaMovs || []).filter(Boolean);
+                    var s = l.filter(function (x) { return x.tipo === 'salida'; }), e = cuenta(l, function (x) { return x.tipo === 'entrada'; });
+                    var tp = top(s, function (x) { return x.nombre; }), tq = top(s, function (x) { return x.auxiliar; });
+                    var j = cuenta(s, function (x) { return !!x.justificacion; });
+                    var r = { k: [
+                        K('Retiros', s.length, 'arrow-up-from-bracket', C.am, plural(suma(s, function (x) { return parseInt(x.cantidad, 10) || 0; }), 'unidad', 'unidades')),
+                        K('Entradas', e, 'arrow-down', C.ok, plural(l.length - s.length - e, 'ajuste', 'ajustes')),
+                        K('Producto más retirado', tp ? tp.k : '—', 'box-open', C.az, tp ? plural(tp.n, 'retiro', 'retiros') : 'Sin datos'),
+                        K('Con justificación', j, 'comment-dots', j ? C.mo : C.gr, 'Retiros fuera de plazo')] };
+                    if (!l.length) { r.f = 'Todavía no hay movimientos de bodega.'; r.i = 'circle-info'; r.c = C.az; return r; }
+                    r.f = s.length ? 'Se han registrado ' + B(plural(s.length, 'retiro', 'retiros')) + '.' + (tq ? ' Quien más solicita es ' + B(tq.k) + ' (' + tq.n + ').' : '') : 'Solo hay entradas y ajustes registrados.';
+                    return r;
+                }
+            });
+
+            /* ---------- Notificaciones ---------- */
+            crear({
+                id: 'notificaciones', ico: 'bell', desc: 'Quién recibe los correos automáticos, quién va en copia oculta y qué dicen los mensajes.',
+                montar: function (m) {
+                    subnavIconos('.notif-subnav-btn', { notifSubDest: 'users', notifSubCco: 'user-secret', notifSubPlant: 'file-lines' });
+                    var nav = m.tab.querySelector('.notif-subnav');
+                    nav.insertAdjacentElement('afterend', m.ui);
+                    ['notifSubDest', 'notifSubCco', 'notifSubPlant'].forEach(function (id) { $(id).classList.add('mx-panel'); });
+                },
+                datos: function () {
+                    var d = nId('notifChipAdmin'), c = nId('notifChipCco'), s = subActiva('.notif-subnav-btn', 'data-notif-sub');
+                    if (s === 'notifSubCco') return { f: c ? B(plural(c, 'copia oculta configurada', 'copias ocultas configuradas')) + '. Estas personas reciben el correo sin que los demás lo vean.' : 'No hay copias ocultas. Agregue aquí a quien deba recibir una copia discreta de cada tipo de correo.', i: 'user-secret', c: C.mo };
+                    if (s === 'notifSubPlant') return { f: 'Elija un tipo de correo para revisar o ajustar su texto. Los cambios se aplican a los próximos envíos.', i: 'file-lines', c: C.az };
+                    return d ? { f: 'Los reportes se envían a ' + B(plural(d, 'destinatario', 'destinatarios')) + '.', i: 'circle-check', c: C.ok } : { f: 'Todavía no hay destinatarios de reportes. Agregue al menos un correo para que los envíos lleguen.', i: 'triangle-exclamation', c: C.am };
+                }
+            });
+
+            /* ---------- Ocupación ---------- */
+            var oc = $('ocupacion');
+            crear({
+                id: 'ocupacion', ico: 'building', desc: 'Estado de cada unidad, movimientos del mes y correos de bienvenida.',
+                antes: function () { return $('resumenOcupacion'); },
+                vistas: [
+                    { k: 'mapa', t: 'Mapa del edificio', ico: 'table-cells', els: [oc.querySelector('.ocupacion-mapa-sec')] },
+                    { k: 'mov', t: 'Ingresos y salidas', ico: 'right-left', els: [oc.querySelector('.ocupacion-registro-sec')] },
+                    { k: 'bie', t: 'Bienvenidas', ico: 'envelope-open-text', els: [oc.querySelector('.ocupacion-bienvenida-sec')] }],
+                despues: function (m) {
+                    var k = $('resumenOcupacion').children;
+                    var vista = function (v) { return function () { ir(m, 'mapa'); var b = document.querySelector('#ocupacionMapaVistas [data-vista="' + v + '"]'); if (b) b.click(); }; };
+                    clicable(k[0], vista('')); clicable(k[2], vista('vacia')); clicable(k[4], vista('multas'));
+                },
+                datos: function () {
+                    var t = nId('ocupacionTotalUnidades'), o = nId('ocupacionOcupadas'), v = nId('ocupacionVacias');
+                    var i = nId('ocupacionIngresosMes'), s = nId('ocupacionSalidasMes'), b = nId('ocupacionBienvenidaPendientes');
+                    var r = { n: { mov: i + s, bie: { n: b || '', al: b > 0 } } };
+                    r.f = B(o + ' de ' + t) + ' unidades están ocupadas (' + esc(txt('ocupacionPorcentaje')) + ') y ' + v + ' vacías. Este mes hubo ' + plural(i, 'ingreso', 'ingresos') + ' y ' + plural(s, 'salida', 'salidas') + '.';
+                    if (b) { r.f += ' ' + B(plural(b, 'bienvenida pendiente', 'bienvenidas pendientes')) + ' de envío.'; r.c = C.am; r.i = 'envelope'; r.a = [A('Ver bienvenidas', { v: 'bie' })]; }
+                    return r;
+                }
+            });
+
+            /* ---------- Control de asistencia ---------- */
+            var as = $('controlAsistencia'), asS = Array.prototype.slice.call(as.querySelectorAll(':scope > section'));
+            var asT = function (k) { return as.querySelector('[data-asi-tabla="' + k + '"]'); };
+            var abrirAs = function (k) { return function () { var s = asT(k); if (s.classList.contains('asi-plegada')) s.querySelector('[data-asi="tabla"]').click(); }; };
+            crear({
+                id: 'controlAsistencia', ico: 'user-clock', desc: 'Entradas y salidas del personal registradas con fotografía en Conserjería WM.',
+                antes: function () { asS[0].classList.add('mx-sin-caja'); return asS[0]; },
+                vistas: [
+                    { k: 'res', t: 'Resumen', ico: 'chart-pie', els: [asS[1], asS[2]] },
+                    { k: 'emp', t: 'Por empleado', ico: 'users', els: [asT('resumen')], abrir: abrirAs('resumen') },
+                    { k: 'his', t: 'Historial', ico: 'clock-rotate-left', els: [asT('historial')], abrir: abrirAs('historial') },
+                    { k: 'per', t: 'Personal', ico: 'id-badge', els: [asT('personal')], abrir: abrirAs('personal') }],
+                montar: function (m) {
+                    $('asiTablasTodas').classList.add('mx-oculto');
+                    as.querySelectorAll('[data-asi="tabla"]').forEach(function (b) { b.classList.add('mx-oculto'); });
+                    as.addEventListener('click', function (e) {
+                        var b = e.target.closest('[data-asi="editar"]');
+                        if (b) setTimeout(function () { if (!$('asiPersonalForm').hidden) ir(m, 'per'); }, 0);
+                    });
+                },
+                despues: function (m) {
+                    Array.prototype.forEach.call($('asiKpis').children, function (k) {
+                        var l = norm(k.textContent);
+                        if (/incidencia/.test(l)) clicable(k, function () { ir(m, 'his'); setSel('asiFiltroEstado', 'alerta'); });
+                        else if (/personal activo/.test(l)) clicable(k, function () { ir(m, 'per'); });
+                        else if (/puntualidad|tiempo|turnos/.test(l)) clicable(k, function () { ir(m, 'emp'); });
+                        else clicable(k, function () { ir(m, 'res'); });
+                    });
+                },
+                datos: function () {
+                    var kp = {};
+                    Array.prototype.forEach.call($('asiKpis').children, function (k) { kp[norm(k.querySelector('.lbl').textContent)] = k.querySelector('.val').textContent; });
+                    var al = (txt('asiAlertasTitulo').match(/\((\d+)\)/) || [])[1];
+                    al = al ? +al : 0;
+                    var r = { n: { res: al ? { n: al, al: true } : '', emp: filas('asiResumenTbody').length, his: filas('asiTbody').length, per: filas('asiPersonalTbody').length }, a: [] };
+                    var fe = $('asiFiltroEmp');
+                    var en = +(kp['en turno ahora'] || 0), tu = +(kp['turnos del mes'] || 0);
+                    r.f = (en ? B(plural(en, 'persona está', 'personas están')) + ' en turno ahora. ' : 'Nadie está en turno ahora. ') + 'En el mes van ' + plural(tu, 'turno', 'turnos') + ' y ' + esc(kp['tiempo trabajado'] || '0 min') + ' trabajados.';
+                    if (al) { r.f += ' Hay ' + B(plural(al, 'alerta', 'alertas')) + ' por revisar.'; r.c = C.am; r.i = 'triangle-exclamation'; r.a.push(A('Ver alertas', { v: 'res' })); }
+                    if (fe.value) { r.f = 'Mostrando solo a ' + B(fe.selectedOptions[0].textContent) + '. ' + r.f; r.a.push(A('Ver a todos', function () { setSel('asiFiltroEmp', ''); }, 'xmark')); }
+                    return r;
+                }
+            });
+
+            /* ---------- Checklist de turnos ---------- */
+            var ch = $('checklistTurnos'), chS = ch.querySelectorAll(':scope > section');
+            crear({
+                id: 'checklistTurnos', ico: 'clipboard-check', desc: 'Aperturas y cierres de turno registrados en Conserjería WM.',
+                antes: function () { chS[0].classList.add('mx-sin-caja'); return chS[0]; },
+                montar: function () {
+                    chS[1].classList.add('mx-panel');
+                    guia(chS[1], 'Revise las incidencias de llaves, radios y mouse. Las encomiendas se registran como dato y no generan incidencia.');
+                },
+                despues: function () {
+                    Array.prototype.forEach.call($('chkTurnosKpis').children, function (k) {
+                        var l = norm(k.textContent);
+                        var f = /incidencias/.test(l) ? ['chkFiltroEstado', 'incidencia'] : /observ/.test(l) ? ['chkFiltroEstado', 'observaciones'] : /apertura/.test(l) ? ['chkFiltroTipo', 'apertura'] : /cierre/.test(l) ? ['chkFiltroTipo', 'cierre'] : null;
+                        if (f) clicable(k, function () { setSel(f[0], $(f[0]).value === f[1] ? '' : f[1]); });
+                    });
+                },
+                datos: function () {
+                    var l = window._chkTurnosLista || [];
+                    if (!l.length) return { f: 'No hay checklists de turno registrados en este período.', i: 'circle-info', c: C.az };
+                    var inc = cuenta(l, function (x) { return chkEstadoOperativo(x) === 'incidencia'; });
+                    var ob = cuenta(l, function (x) { return chkEstadoOperativo(x) === 'observaciones'; });
+                    var r = { f: 'Hay ' + B(plural(l.length, 'checklist', 'checklists')) + ' en el período. ', a: [] };
+                    if (inc) { r.f += B(inc === 1 ? 'Uno tiene incidencia' : inc + ' tienen incidencias') + (ob ? ' y ' + ob + ' con observaciones.' : '.'); r.c = C.ro; r.i = 'triangle-exclamation'; r.a.push(A('Ver incidencias', { sel: 'chkFiltroEstado', val: 'incidencia', todo: '' })); }
+                    else if (ob) { r.f += (ob === 1 ? 'Uno tiene observaciones' : ob + ' tienen observaciones') + '.'; r.c = C.am; r.a.push(A('Ver observaciones', { sel: 'chkFiltroEstado', val: 'observaciones', todo: '' })); }
+                    else { r.f += 'Todo está en orden.'; r.c = C.ok; r.i = 'circle-check'; }
+                    return r;
+                }
+            });
+
+            /* ---------- Postventa ---------- */
+            crear({
+                id: 'postventa', ico: 'helmet-safety', desc: 'Observaciones de postventa del edificio y su avance.', nuevo: 'Nueva observación',
+                vistas: par('formPostventa', 'tbodyPostventa', 'Observaciones', 'Nueva observación'),
+                montar: function () {
+                    var h = herramientas('postventaStatsWrap'), lista = sec('tbodyPostventa');
+                    if (h) lista.insertBefore(h, lista.children[1]);
+                },
+                datos: function () {
+                    var l = (window._mxDatos && window._mxDatos.postventa) ? window._mxDatos.postventa() : [];
+                    var st = function (x) { return /^(pendiente|en_proceso|terminado|no_aplica)$/.test(x.estado) ? x.estado : 'pendiente'; };
+                    var n = function (s) { return cuenta(l, function (x) { return st(x) === s; }); };
+                    var pe = n('pendiente'), pr = n('en_proceso'), te = n('terminado'), ap = l.length - n('no_aplica');
+                    var sel = function (v) { return { v: 'lista', sel: 'postventaFiltroEstado', val: v, todo: 'todos' }; };
+                    var vieja = l.filter(function (x) { return st(x) === 'pendiente' && x.fecha; }).sort(function (a, b) { return String(a.fecha).localeCompare(String(b.fecha)); })[0];
+                    var r = { n: { lista: l.length }, k: [
+                        K('Pendientes', pe, 'hourglass-half', pe ? C.am : C.ok, 'Sin iniciar', sel('pendiente')),
+                        K('En proceso', pr, 'gears', C.az, 'En trabajo', sel('en_proceso')),
+                        K('Terminadas', te, 'circle-check', C.ok, plural(n('no_aplica'), 'no aplica', 'no aplican'), sel('terminado')),
+                        K('Avance', ap ? Math.round(te / ap * 100) + '%' : '—', 'chart-line', C.v, te + ' de ' + ap + ' aplicables')] };
+                    if (!l.length) return Object.assign(r, vacio('Aún no hay observaciones de postventa. Registre una o importe un Excel.', 'Nueva observación'));
+                    if (!pe && !pr) { r.f = 'Todas las observaciones de postventa están cerradas.'; r.c = C.ok; r.i = 'circle-check'; return r; }
+                    r.f = (pe + pr === 1 ? 'Queda ' : 'Quedan ') + B(plural(pe + pr, 'observación abierta', 'observaciones abiertas')) + ' de ' + l.length + '.';
+                    var d = vieja && fecha(vieja.fecha);
+                    if (d && dias(d) < 0) r.f += ' La pendiente más antigua lleva ' + B(plural(-dias(d), 'día', 'días')) + '.';
+                    r.c = C.am; r.a = pe ? [A('Ver pendientes', sel('pendiente'))] : [A('Ver en proceso', sel('en_proceso'))];
+                    return r;
+                }
+            });
+
+            /* ---------- Comité ---------- */
+            crear({
+                id: 'comite', ico: 'people-group', desc: 'Propuestas, cotizaciones y aprobaciones del comité.', nuevo: 'Nueva propuesta',
+                vistas: par('formComite', 'tbodyComite', 'Propuestas', 'Nueva propuesta'),
+                montar: function () {
+                    var h = herramientas('comiteStatsWrap'), lista = sec('tbodyComite');
+                    if (h) lista.insertBefore(h, lista.children[1]);
+                },
+                datos: function () {
+                    var l = (window._mxDatos && window._mxDatos.comite) ? window._mxDatos.comite() : [];
+                    var st = function (x) { return /^(borrador|en_revision|aprobada|realizada|rechazada)$/.test(x.estado) ? x.estado : 'borrador'; };
+                    var n = function (s) { return cuenta(l, function (x) { return st(x) === s; }); };
+                    var sel = function (v) { return { v: 'lista', sel: 'comiteFiltroEstado', val: v, todo: 'todos' }; };
+                    var bo = n('borrador'), re = n('en_revision'), ap = n('aprobada'), he = n('realizada');
+                    var r = { n: { lista: l.length }, k: [
+                        K('Borradores', bo, 'pen-ruler', C.gr, 'Por completar', sel('borrador')),
+                        K('En revisión', re, 'magnifying-glass', re ? C.am : C.ok, 'Esperando al comité', sel('en_revision')),
+                        K('Aprobadas', ap, 'thumbs-up', C.az, 'Por realizar', sel('aprobada')),
+                        K('Realizadas', he, 'flag-checkered', C.ok, plural(n('rechazada'), 'rechazada', 'rechazadas'), sel('realizada'))] };
+                    if (!l.length) return Object.assign(r, vacio('Aún no hay propuestas para el comité.', 'Nueva propuesta'));
+                    r.a = [];
+                    r.f = 'Hay ' + B(plural(l.length, 'propuesta', 'propuestas')) + '.';
+                    if (re) { r.f += ' ' + B(re === 1 ? 'Una espera' : re + ' esperan') + ' revisión del comité.'; r.c = C.am; r.a.push(A('Ver en revisión', sel('en_revision'))); }
+                    if (ap) { r.f += ' ' + plural(ap, 'aprobada está', 'aprobadas están') + ' por realizarse.'; r.a.push(A('Ver aprobadas', sel('aprobada'))); }
+                    if (!re && !ap && !bo) { r.f += ' No hay propuestas abiertas.'; r.c = C.ok; r.i = 'circle-check'; }
+                    return r;
+                }
+            });
+
+            /* ---------- Bitácora ---------- */
+            crear({
+                id: 'bitacoraPublica', ico: 'book-open', desc: 'Abra cada caso para ver el detalle, las gestiones y los comentarios.',
+                antes: function () { return $('bitacoraKpis'); },
+                vistas: [
+                    { k: 'cas', t: 'Casos', ico: 'folder-open', els: [$('bitacoraSecCasos')] },
+                    { k: 'rec', t: 'Reclamos', ico: 'comment-dots', els: [$('bitacoraSecReclamos')], visible: function () { return !$('bitacoraSecReclamos').hidden; } },
+                    { k: 'mul', t: 'Multas', ico: 'gavel', els: [$('bitacoraSecMultas')], visible: function () { return !$('bitacoraSecMultas').hidden; } }],
+                montar: function (m) {
+                    var lista = m.tab.querySelector('.bit-lista');
+                    lista.insertBefore(m.nav, lista.firstChild);
+                    m.nav.classList.add('mx-ui');
+                    m.nav.addEventListener('click', function (e) { var b = e.target.closest('[data-mxv]'); if (b) ir(m, b.dataset.mxv); });
+                    var f = $('bitacoraFormCaso'); m.ui.insertAdjacentElement('afterend', f);
+                },
+                despues: function (m) {
+                    Array.prototype.forEach.call($('bitacoraKpis').children, function (k) {
+                        var l = norm(k.textContent);
+                        clicable(k, function () { ir(m, /reclamo/.test(l) ? 'rec' : /multa/.test(l) ? 'mul' : 'cas'); });
+                    });
+                },
+                datos: function () {
+                    var kp = {};
+                    Array.prototype.forEach.call($('bitacoraKpis').children, function (k) { var s = k.querySelector('span:last-child'), v = k.querySelector('strong'); if (s && v) kp[norm(s.textContent)] = +v.textContent || 0; });
+                    var ab = kp['casos abiertos'] || 0, ge = kp['casos en gestion'] || 0, rp = kp['reclamos en tratamiento'] || 0;
+                    var r = { n: { cas: { n: ab + ge, al: ab > 0 }, rec: { n: kp['reclamos del mes'] || 0, al: rp > 0 }, mul: kp['multas cursadas'] || 0 }, a: [] };
+                    if (!ab && !ge && !rp) { r.f = 'No hay casos ni reclamos abiertos en este mes.'; r.c = C.ok; r.i = 'circle-check'; return r; }
+                    var partes = [];
+                    if (ab) partes.push(B(plural(ab, 'caso abierto', 'casos abiertos')));
+                    if (ge) partes.push(plural(ge, 'caso en gestión', 'casos en gestión'));
+                    if (rp) partes.push(B(plural(rp, 'reclamo en tratamiento', 'reclamos en tratamiento')));
+                    r.f = 'Por atender: ' + partes.join(', ') + '.'; r.c = C.am; r.i = 'triangle-exclamation';
+                    if (rp) r.a.push(A('Ver reclamos', { v: 'rec' }));
+                    return r;
+                }
+            });
+
+            /* ---------- Personalización ---------- */
+            var PERSO = {
+                persoPanelComunidad: 'Estos datos aparecen en reportes, comprobantes y correos de la comunidad.',
+                persoPanelRecursos: 'Ajuste los catálogos y funciones que usa cada módulo.',
+                persoPanelUsuarios: 'Cree cuentas y decida qué módulos puede ver o editar cada persona.',
+                persoPanelBitacora: 'Defina qué información muestra la bitácora de reclamos y multas.',
+                persoPanelModulos: 'Elija qué módulos aparecen en el menú lateral.'
+            };
+            crear({
+                id: 'personalizacion', ico: 'sliders', desc: 'Datos de la comunidad, accesos de usuarios y configuración de la aplicación.',
+                montar: function (m) {
+                    subnavIconos('.perso-subnav-btn', { persoPanelComunidad: 'building', persoPanelRecursos: 'toolbox', persoPanelUsuarios: 'user-shield', persoPanelBitacora: 'book-open', persoPanelModulos: 'eye' });
+                    m.tab.querySelector('.perso-subnav').insertAdjacentElement('afterend', m.ui);
+                    m.tab.addEventListener('click', function (e) { if (e.target.closest('.perso-subnav-btn')) programar(m); });
+                },
+                datos: function () { return { f: PERSO[subActiva('.perso-subnav-btn', 'data-perso-sub')] || PERSO.persoPanelComunidad, i: 'circle-info', c: C.az }; }
+            });
+
+            /* ---------- Correo ---------- */
+            crear({
+                id: 'envioCorreos', ico: 'envelope', escuchar: '#mailerSubRedactar', desc: 'Bandeja de correo, envíos masivos a residentes, contactos y plantillas.',
+                montar: function (m) {
+                    subnavIconos('.mailer-subnav-btn', { mailerSubBandeja: 'inbox', mailerSubRedactar: 'paper-plane', mailerSubDest: 'address-book', mailerSubPlant: 'file-lines' });
+                    m.tab.querySelector('.mailer-subnav').insertAdjacentElement('afterend', m.ui);
+                    ['mailerSubRedactar', 'mailerSubDest', 'mailerSubPlant'].forEach(function (id) { $(id).classList.add('mx-panel'); });
+                },
+                datos: function () {
+                    var s = subActiva('.mailer-subnav-btn', 'data-mailer-sub');
+                    if (s === 'mailerSubRedactar') {
+                        var d = txt('mailerResumenDest'), asu = ($('mailerAsunto').value || '').trim();
+                        return { f: '1. Elija una plantilla o escriba el asunto. 2. Marque los destinatarios. 3. Revise la vista previa y envíe. Ahora: ' + B(d || '0 destinatarios') + (asu ? ' · «' + esc(asu) + '»' : ' · sin asunto') + '.', i: 'paper-plane', c: C.az };
+                    }
+                    if (s === 'mailerSubDest') return { f: 'Directorio de correos de residentes y contactos adicionales disponibles para los envíos.', i: 'address-book', c: C.az };
+                    if (s === 'mailerSubPlant') return { f: 'Guarde aquí los mensajes que usa con frecuencia para reutilizarlos en un envío masivo.', i: 'file-lines', c: C.az };
+                    var g = txt('gmailEstado');
+                    return /sin conectar/i.test(g) ? { f: 'Conecte su cuenta de Gmail para leer y responder correos desde aquí.', i: 'plug', c: C.am } : {};
+                }
+            });
+
+            /* ---------- Pagos de aseo ---------- */
+            var pa = $('pagos-aseo'), salS = hijo(pa, $('saldosPendientes'));
+            crear({
+                id: 'pagos-aseo', ico: 'broom', desc: 'Asignación y pago de los aseos de espacios comunes.', nuevo: 'Asignar pago',
+                vistas: [
+                    { k: 'lista', t: 'Pagos registrados', ico: 'list', els: [hijo(pa, $('tbodyPagosAseo'))] },
+                    { k: 'sal', t: 'Por asignar', ico: 'coins', els: [salS] },
+                    { k: 'form', t: 'Asignar pago', ico: 'plus', form: 'formPagoAseo', els: [hijo(pa, $('formPagoAseo'))] },
+                    { k: 'est', t: 'Por personal', ico: 'chart-column', els: [hijo(pa, $('estadisticasPersonal'))] }],
+                chips: { tb: 'tbodyPagosAseo', col: 6, colores: { pendiente: C.am, pagado: C.ok, cancelado: C.gr } },
+                montar: function (m) {
+                    var ic = salS.firstElementChild.firstElementChild;
+                    ic.classList.add('mx-saldos-ico'); ic.innerHTML = ico('coins');
+                    var pie = el('div', 'mx-pie mx-ui', '<button type="button" class="btn btn-primary mx-nuevo">' + ico('plus') + '<span>Asignar un pago</span></button>');
+                    pie.firstChild.addEventListener('click', function () { ir(m, 'form'); });
+                    salS.appendChild(pie); m.pieSal = pie;
+                },
+                datos: function (m) {
+                    var l = filas('tbodyPagosAseo');
+                    var sp = window._mxSaldosAseo || [];
+                    var tsp = suma(sp, function (e) { return e.monto || 15000; });
+                    var pe = l.filter(function (r) { return r.c[6] === 'Pendiente'; }), pg = l.filter(function (r) { return r.c[6] === 'Pagado'; });
+                    var tpe = suma(pe, function (r) { return clp(r.c[4]); }), tpg = suma(pg, function (r) { return clp(r.c[4]); });
+                    var t = top(l, function (r) { return r.c[1]; });
+                    m.pieSal.hidden = !sp.length;
+                    var r = { n: { lista: l.length, sal: { n: sp.length, al: sp.length > 0 } }, k: [
+                        K('Por asignar', money(tsp), 'coins', sp.length ? C.am : C.ok, plural(sp.length, 'aseo', 'aseos'), { v: 'sal' }),
+                        K('Por pagar', money(tpe), 'hourglass-half', pe.length ? C.ro : C.ok, plural(pe.length, 'pago pendiente', 'pagos pendientes'), { v: 'lista', f: 'c:Pendiente' }),
+                        K('Pagado', money(tpg), 'circle-check', C.ok, plural(pg.length, 'pago', 'pagos'), { v: 'lista', f: 'c:Pagado' }),
+                        K('Más asignado', t ? t.k : '—', 'user', C.az, t ? plural(t.n, 'aseo', 'aseos') : 'Sin datos', { v: 'est' })], a: [] };
+                    if (!l.length && !sp.length) { r.f = 'No hay pagos de aseo ni saldos por asignar en este mes.'; r.i = 'circle-info'; r.c = C.az; return r; }
+                    var p = [];
+                    if (sp.length) { p.push(B(plural(sp.length, 'aseo', 'aseos')) + ' por asignar (' + money(tsp) + ')'); r.a.push(A('Asignar', { v: 'form' }, 'plus')); }
+                    if (pe.length) { p.push(B(plural(pe.length, 'pago', 'pagos')) + ' pendiente' + (pe.length === 1 ? '' : 's') + ' (' + money(tpe) + ')'); r.a.push(A('Ver pendientes', { v: 'lista', f: 'c:Pendiente' })); }
+                    if (p.length) { r.f = 'Hay ' + p.join(' y ') + '.'; r.c = C.am; r.i = 'triangle-exclamation'; }
+                    else { r.f = 'Todos los pagos de aseo del mes están al día.'; r.c = C.ok; r.i = 'circle-check'; }
+                    return r;
+                }
+            });
+
+            /* ---------- Nómina ---------- */
+            var no = $('nomina');
+            var nPer = hijo(no, $('personalEdificioContent')), nReF = hijo(no, $('formReemplazo')), nReL = hijo(no, $('tbodyReemplazo'));
+            crear({
+                id: 'nomina', ico: 'file-invoice-dollar', desc: 'Días trabajados, horas extra, anticipos y reemplazos del personal.', nuevo: 'Agregar trabajador',
+                vistas: [
+                    { k: 'lista', t: 'Nómina del mes', ico: 'list', els: [hijo(no, $('tbodyNomina'))] },
+                    { k: 'form', t: 'Agregar trabajador', ico: 'plus', form: 'formNomina', els: [hijo(no, $('formNomina'))] },
+                    { k: 'ree', t: 'Reemplazos', ico: 'arrows-rotate', els: [nReL, nReF] },
+                    { k: 'per', t: 'Personal del edificio', ico: 'users', els: [nPer], abrir: function () { if ($('personalEdificioContent').style.display === 'none') togglePersonalEdificio(); } }],
+                chips: { tb: 'tbodyNomina', fijos: [
+                    { k: 'lic', t: 'Con licencia', c: C.ro, fn: function (r) { return num(r.c[4]) > 0; } },
+                    { k: 'ext', t: 'Con horas extra', c: C.az, fn: function (r) { return num(r.c[8]) + num(r.c[9]) > 0; } },
+                    { k: 'ant', t: 'Con anticipos', c: C.am, fn: function (r) { return clp(r.c[10]) > 0; } }] },
+                montar: function (m) {
+                    no.insertBefore(nReL, nReF);
+                    var b = el('button', 'mx-link mx-ui', ico('plus') + 'Agregar reemplazo');
+                    b.type = 'button';
+                    b.addEventListener('click', function () { nReF.scrollIntoView({ behavior: 'smooth', block: 'start' }); });
+                    nReL.firstElementChild.appendChild(b);
+                },
+                datos: function () {
+                    var l = filas('tbodyNomina'), re = filas('tbodyReemplazo');
+                    var d = suma(l, function (r) { return num(r.c[3]); }), li = suma(l, function (r) { return num(r.c[4]); });
+                    var hx = suma(l, function (r) { return num(r.c[8]) + num(r.c[9]); }), an = suma(l, function (r) { return clp(r.c[10]); });
+                    var tr = suma(re, function (r) { return num(r.c[3]) * clp(r.c[4]); });
+                    var r = { n: { lista: l.length, ree: re.length, per: filas('tbodyPersonalEdificio').length }, k: [
+                        K('Trabajadores', l.length, 'users', C.v, plural(d, 'día trabajado', 'días trabajados'), { v: 'lista' }),
+                        K('Horas extra', fmtN(hx), 'business-time', C.az, li ? plural(li, 'día de licencia', 'días de licencia') : 'Sin licencias', { v: 'lista', f: 'ext' }),
+                        K('Anticipos', money(an), 'money-bill-transfer', C.am, plural(cuenta(l, function (r) { return clp(r.c[10]) > 0; }), 'trabajador', 'trabajadores'), { v: 'lista', f: 'ant' }),
+                        K('Reemplazos', re.length, 'arrows-rotate', C.mo, tr ? money(tr) + ' en turnos' : 'Sin reemplazos', { v: 'ree' })] };
+                    if (!l.length) return Object.assign(r, vacio('La nómina de este mes aún no tiene trabajadores.', 'Agregar trabajador'));
+                    r.f = 'La nómina incluye ' + B(plural(l.length, 'trabajador', 'trabajadores')) + ' con ' + plural(d, 'día trabajado', 'días trabajados') + '.';
+                    if (hx) r.f += ' Se registran ' + B(fmtN(hx) + ' horas extra') + '.';
+                    if (li) r.f += ' Hay ' + plural(li, 'día', 'días') + ' de licencia médica.';
+                    if (re.length) r.f += ' Además, ' + plural(re.length, 'reemplazo', 'reemplazos') + '.';
+                    return r;
+                }
+            });
+
+            Object.keys(mods).forEach(function (k) { observar(mods[k]); });
+        }
+
+        /* Cualquier acción que lleve a un elemento oculto abre su pestaña */
+        function revelar(e) {
+            var n = e;
+            while (n && n !== document.body) {
+                if (n._mxv && n._mxv.m.act !== n._mxv.k) ir(n._mxv.m, n._mxv.k, true);
+                if (n.id === 'cajaVistaNotasCobro' && n.style.display === 'none' && window.ncCambiarVistaCaja) window.ncCambiarVistaCaja('notas');
+                if (n.id === 'cajaVistaGastos' && n.style.display === 'none' && window.ncCambiarVistaCaja) window.ncCambiarVistaCaja('gastos');
+                n = n.parentElement;
+            }
+            if (e.classList && e.classList.contains('mx-fila-off')) {
+                var r = e.closest('.mx-raiz');
+                Object.keys(mods).forEach(function (k) { if (mods[k].tab === r) filtrar(mods[k], ''); });
+            }
+        }
+        var siv = Element.prototype.scrollIntoView;
+        Element.prototype.scrollIntoView = function () { if (this.closest && this.closest('.mx')) revelar(this); return siv.apply(this, arguments); };
+        var foc = HTMLElement.prototype.focus;
+        HTMLElement.prototype.focus = function () { if (this.closest && this.closest('.mx-off')) revelar(this); return foc.apply(this, arguments); };
+        window.ModulosInteligentes = { ir: function (id, k) { if (mods[id]) ir(mods[id], k); }, revelar: revelar, refrescar: function (id) { if (mods[id]) pintar(mods[id]); } };
+
+        function arrancar() {
+            arrancar.n = arrancar.n || 0;
+            if (!document.querySelector('.modulo-mes-consulta') && arrancar.n++ < 40) { setTimeout(arrancar, 100); return; }
+            try { iniciar(); } catch (e) { console.error('Módulos inteligentes', e); }
+        }
+        if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', arrancar); else arrancar();
+    })();
+    </script>
 </body>
 </html>
