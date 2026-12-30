@@ -10395,14 +10395,20 @@ body.carga-bloqueada { overflow: hidden; }
         .tab-content.mx .mx-herramientas .btn { padding: 0.4rem 0.75rem !important; font-size: 0.78rem !important; }
 
         /* Nómina: tablas legibles en ambos temas */
-        #nomina.mx table thead tr { background: var(--bg-secondary) !important; color: var(--text-primary) !important; }
-        #nomina.mx table thead th { color: var(--text-secondary) !important; background: transparent !important; }
-        #nomina.mx table tbody td { color: var(--text-primary) !important; border-color: var(--m-line, var(--border-color)) !important; border-left: 0 !important; border-right: 0 !important; }
-        #nomina.mx table tbody tr { background-color: transparent !important; border-color: var(--m-line, var(--border-color)) !important; }
-        #nomina.mx table tbody tr:nth-child(even) { background-color: color-mix(in srgb, var(--text-primary) 3%, transparent) !important; }
-        #nomina.mx table tbody tr.nomina-fila-destacada, #nomina.mx tr.nomina-fila-destacada td { background-color: color-mix(in srgb, #facc15 18%, var(--bg-primary)) !important; }
-        #nomina.mx table tfoot td { border-color: transparent !important; }
+        /* Las tablas de Nómina conservan su fondo blanco original en ambos temas. */
+        #nomina table { background: #fff !important; border-color: #e5e7eb !important; }
+        #nomina table thead th { color: #fff !important; }
+        #nomina table tbody { background: #fff; }
+        #nomina table tbody td { color: #111827; border-color: #e5e7eb !important; }
+        #nomina table tbody td[colspan] { color: #6b7280 !important; }
+        #nomina #tbodyPersonalEdificio tr { background-color: #fff; border-bottom-color: #e5e7eb !important; }
+        #nomina #tbodyPersonalEdificio td { color: #111827 !important; }
+        #nomina table tbody tr:not(.nomina-fila-destacada):hover { background-color: #f3f4f6 !important; }
+        #nomina.mx table tbody tr:hover > td { background-color: transparent; }
+        #nomina #tbodyReemplazo span[style*="--gray-500"] { color: #6b7280 !important; }
         #nomina.mx #personalEdificioContent { max-height: none !important; }
+        #nomina.mx #infoMesNomina { display: none !important; }
+        #nomina.mx .mx-link[hidden], #nomina.mx .mx-nuevo[hidden] { display: none !important; }
         #postventa.mx #tablaPostventa thead tr, #comite.mx table thead tr { background: var(--bg-secondary) !important; color: var(--text-primary) !important; }
         #postventa.mx #tablaPostventa thead th, #comite.mx table thead th { color: var(--text-secondary) !important; }
 
@@ -38647,8 +38653,32 @@ var ChatFlujo = (function (app) {
 
         function nominaMesEditable() {
             var m = window.mesNominaConsulta;
-            if (!m || m === 'actual') return true;
+            if (!m || m === 'actual') return obtenerMesPeriodoVista() === obtenerMesActual();
             return esMesFuturo(m) && window.mesEnConsulta === m && !!window.mesReabierto;
+        }
+
+        /** Mes al que pertenece cada lista de nómina en memoria. Solo se guarda sobre ese mismo mes. */
+        var _nominaMesCargado = { nomina: '', 'nomina-reemplazos': '' };
+        var _nominaCargaGen = 0;
+
+        function mesNominaEnPantalla() {
+            var m = window.mesNominaConsulta;
+            return (!m || m === 'actual') ? obtenerMesActual() : m;
+        }
+
+        function nominaListaParaGuardar(key) {
+            var mes = mesNominaEnPantalla();
+            if (nominaMesEditable() && _nominaMesCargado[key] === mes) return true;
+            mostrarAlerta('La nómina de este mes todavía no termina de cargar. Espere un momento o vuelva a abrir el módulo antes de guardar.', 'Nómina sin cargar');
+            return false;
+        }
+
+        async function guardarNominaMes(key, datos) {
+            var mes = mesNominaEnPantalla();
+            if (!nominaMesEditable() || _nominaMesCargado[key] !== mes) {
+                throw new Error('La nómina en pantalla no corresponde al mes seleccionado. Vuelva a abrir el módulo.');
+            }
+            await guardarDatosMes(key, datos, mes);
         }
 
         /**
@@ -62286,6 +62316,10 @@ ${cfgApp('fnGarantiaAseo') ? `      <tr><td style="padding:0 20px 12px;">
                 if (st) {
                     st.className = 'modulo-mes-estado' + (est.cls ? ' ' + est.cls : '');
                     st.textContent = est.txt;
+                    if (est.cls === 'es-reabierto' && bar.closest('#nomina')) {
+                        st.className = 'modulo-mes-estado es-archivo';
+                        st.textContent = 'Consultando ' + obtenerNombreMes(visto) + ' (solo lectura).';
+                    }
                 }
             });
             window._sincronizandoMesModulo = false;
@@ -73846,7 +73880,7 @@ ${cfgApp('fnGarantiaAseo') ? `      <tr><td style="padding:0 20px 12px;">
                         }
                         
                         const mesBuscarStr = `${añoBuscar}-${String(mesBuscar).padStart(2, '0')}`;
-                        const nominaArchivada = await obtenerDatosArchivados('nomina', mesBuscarStr);
+                        const nominaArchivada = await obtenerDatosMesEspecifico('nomina', mesBuscarStr);
                         
                         if (nominaArchivada && nominaArchivada.length > 0) {
                             ultimoMesConNomina = mesBuscarStr;
@@ -79104,6 +79138,7 @@ ${cfgApp('fnGarantiaAseo') ? `      <tr><td style="padding:0 20px 12px;">
                 mostrarAlerta('No se pueden editar nóminas archivadas. Por favor, vuelva al mes actual para agregar o editar trabajadores.', 'Nómina Archivada');
                 return;
             }
+            if (!nominaListaParaGuardar('nomina')) return;
 
             const nombre = document.getElementById('trabajadorNombre').value.trim();
             const cargo = document.getElementById('trabajadorCargo').value.trim();
@@ -79168,7 +79203,7 @@ ${cfgApp('fnGarantiaAseo') ? `      <tr><td style="padding:0 20px 12px;">
                 }
 
                 trabajadoresNomina = deduplicarEmpleadosNomina(trabajadoresNomina);
-                await guardarDatosMes('nomina', trabajadoresNomina);
+                await guardarNominaMes('nomina', trabajadoresNomina);
                 if (typeof window.registrarMovimiento === 'function') {
                     window.registrarMovimiento(idEditando ? 'actualizar' : 'crear', 'nomina', `Trabajador ${idEditando ? 'actualizado' : 'agregado'}: ${trabajador.nombre} - ${trabajador.cargo}`);
                 }
@@ -79237,6 +79272,7 @@ ${cfgApp('fnGarantiaAseo') ? `      <tr><td style="padding:0 20px 12px;">
                 mostrarAlerta('No se pueden reorganizar trabajadores de nóminas archivadas. Por favor, vuelva al mes actual para realizar cambios.', 'Nómina Archivada');
                 return;
             }
+            if (!nominaListaParaGuardar('nomina')) return;
             
             const index = trabajadoresNomina.findIndex(t => idsIgualesNomina(t.id, id));
             if (index <= 0) return; // Ya está en la primera posición
@@ -79245,7 +79281,7 @@ ${cfgApp('fnGarantiaAseo') ? `      <tr><td style="padding:0 20px 12px;">
             [trabajadoresNomina[index - 1], trabajadoresNomina[index]] = [trabajadoresNomina[index], trabajadoresNomina[index - 1]];
             
             // Guardar en Firestore
-            await guardarDatosMes('nomina', trabajadoresNomina);
+            await guardarNominaMes('nomina', trabajadoresNomina);
             if (typeof window.registrarMovimiento === 'function') {
                 const trabajador = trabajadoresNomina[index - 1];
                 window.registrarMovimiento('actualizar', 'nomina', `Trabajador movido: ${trabajador.nombre} - ${trabajador.cargo}`);
@@ -79260,6 +79296,7 @@ ${cfgApp('fnGarantiaAseo') ? `      <tr><td style="padding:0 20px 12px;">
                 mostrarAlerta('No se pueden reorganizar trabajadores de nóminas archivadas. Por favor, vuelva al mes actual para realizar cambios.', 'Nómina Archivada');
                 return;
             }
+            if (!nominaListaParaGuardar('nomina')) return;
             
             const index = trabajadoresNomina.findIndex(t => idsIgualesNomina(t.id, id));
             if (index < 0 || index >= trabajadoresNomina.length - 1) return; // Ya está en la última posición
@@ -79268,7 +79305,7 @@ ${cfgApp('fnGarantiaAseo') ? `      <tr><td style="padding:0 20px 12px;">
             [trabajadoresNomina[index], trabajadoresNomina[index + 1]] = [trabajadoresNomina[index + 1], trabajadoresNomina[index]];
             
             // Guardar en Firestore
-            await guardarDatosMes('nomina', trabajadoresNomina);
+            await guardarNominaMes('nomina', trabajadoresNomina);
             if (typeof window.registrarMovimiento === 'function') {
                 const trabajador = trabajadoresNomina[index + 1];
                 window.registrarMovimiento('actualizar', 'nomina', `Trabajador movido: ${trabajador.nombre} - ${trabajador.cargo}`);
@@ -79287,12 +79324,12 @@ ${cfgApp('fnGarantiaAseo') ? `      <tr><td style="padding:0 20px 12px;">
                 '¿Está seguro de eliminar este trabajador?',
                 'Eliminar Trabajador'
             );
-            if (!confirmado) return;
+            if (!confirmado || !nominaListaParaGuardar('nomina')) return;
             
             const eliminado = trabajadoresNomina.find(t => idsIgualesNomina(t.id, id));
             trabajadoresNomina = trabajadoresNomina.filter(t => !idsIgualesNomina(t.id, id));
             // Guardar en Firestore
-            await guardarDatosMes('nomina', trabajadoresNomina);
+            await guardarNominaMes('nomina', trabajadoresNomina);
             if (eliminado && typeof window.registrarMovimiento === 'function') {
                 window.registrarMovimiento('eliminar', 'nomina', `Trabajador eliminado: ${eliminado.nombre} - ${eliminado.cargo}`);
             }
@@ -79418,6 +79455,9 @@ ${cfgApp('fnGarantiaAseo') ? `      <tr><td style="padding:0 20px 12px;">
                     </tr>
                 `;
             }).join('');
+            if (!nominaMesEditable()) {
+                tbody.querySelectorAll('.tabla-acciones button').forEach(btn => { btn.disabled = true; });
+            }
 
             // Agregar fila de totales
             tfoot.innerHTML = `
@@ -79445,12 +79485,7 @@ ${cfgApp('fnGarantiaAseo') ? `      <tr><td style="padding:0 20px 12px;">
             }
 
             // Cargar reemplazos del mes actual o archivado
-            let reemplazosReporte = [];
-            if (!nominaMesEditable()) {
-                reemplazosReporte = await obtenerDatosArchivados('nomina-reemplazos', window.mesNominaConsulta);
-            } else {
-                reemplazosReporte = await obtenerDatosMes('nomina-reemplazos');
-            }
+            const reemplazosReporte = await leerNominaMes('nomina-reemplazos', mesNominaEnPantalla());
 
             // Obtener valores del encabezado automáticamente
             const encabezado = await obtenerEncabezadoNomina();
@@ -79910,9 +79945,8 @@ ${cfgApp('fnGarantiaAseo') ? `      <tr><td style="padding:0 20px 12px;">
             // Obtener datos del mes anterior para comparación
             let comparacionMesAnterior = null;
             try {
-                const mesActual = obtenerMesActual();
-                const mesAnterior = obtenerMesAnterior(mesActual);
-                const nominaAnterior = await obtenerDatosArchivados('nomina', mesAnterior);
+                const mesAnterior = obtenerMesAnterior(mesNominaEnPantalla());
+                const nominaAnterior = await obtenerDatosMesEspecifico('nomina', mesAnterior);
                 
                 if (nominaAnterior && nominaAnterior.length > 0) {
                     const totalAnterior = nominaAnterior.length;
@@ -80672,12 +80706,7 @@ ${cfgApp('fnGarantiaAseo') ? `      <tr><td style="padding:0 20px 12px;">
                 return;
             }
 
-            let reemplazosReporte = [];
-            if (!nominaMesEditable()) {
-                reemplazosReporte = await obtenerDatosArchivados('nomina-reemplazos', window.mesNominaConsulta);
-            } else {
-                reemplazosReporte = await obtenerDatosMes('nomina-reemplazos');
-            }
+            const reemplazosReporte = await leerNominaMes('nomina-reemplazos', mesNominaEnPantalla());
 
             const encabezado = await obtenerEncabezadoNomina();
             try {
@@ -80748,14 +80777,20 @@ ${cfgApp('fnGarantiaAseo') ? `      <tr><td style="padding:0 20px 12px;">
         }
 
         // Función para cargar trabajadores desde Firestore
-        async function cargarTrabajadoresNomina() {
+        async function leerNominaMes(key, mes) {
+            if (!firebaseInitialized || !db) throw new Error('No hay conexión con Firestore.');
+            if (mes === obtenerMesActual()) return listaDatosSegura(await nubeLeerOMigrar(`${key}_${mes}`));
+            return obtenerDatosMesEspecifico(key, mes);
+        }
+
+        async function cargarTrabajadoresNomina(mes, gen) {
+            mes = mes || mesNominaEnPantalla();
+            gen = gen == null ? _nominaCargaGen : gen;
             try {
-                const cargados = await obtenerDatosMes('nomina');
-                const limpios = deduplicarEmpleadosNomina(cargados);
-                trabajadoresNomina = limpios;
-                if (Array.isArray(cargados) && limpios.length < cargados.length) {
-                    await guardarDatosMes('nomina', trabajadoresNomina);
-                }
+                const cargados = await leerNominaMes('nomina', mes);
+                if (gen !== _nominaCargaGen) return;
+                trabajadoresNomina = deduplicarEmpleadosNomina(cargados);
+                _nominaMesCargado.nomina = mes;
                 cargarTablaNomina();
                 cargarSelectReemplazaA(); // Cargar trabajadores en select de reemplazo
                 
@@ -80773,8 +80808,12 @@ ${cfgApp('fnGarantiaAseo') ? `      <tr><td style="padding:0 20px 12px;">
                 }
             } catch (error) {
                 console.error('Error al cargar trabajadores de nómina:', error);
+                if (gen !== _nominaCargaGen) return;
+                _nominaMesCargado.nomina = '';
                 trabajadoresNomina = [];
                 cargarTablaNomina();
+                const celda = document.querySelector('#tbodyNomina td');
+                if (celda) celda.textContent = 'No se pudo cargar la nómina de este mes. Revise la conexión y vuelva a abrir el módulo.';
             }
         }
 
@@ -80930,6 +80969,7 @@ ${cfgApp('fnGarantiaAseo') ? `      <tr><td style="padding:0 20px 12px;">
                 mostrarAlerta('No se pueden editar nóminas archivadas. Por favor, vuelva al mes actual para agregar o editar reemplazos.', 'Nómina Archivada');
                 return;
             }
+            if (!nominaListaParaGuardar('nomina-reemplazos')) return;
 
             const nombre = document.getElementById('reemplazoNombre').value.trim();
             const reemplazaA = document.getElementById('reemplazoReemplazaA').value.trim();
@@ -81001,7 +81041,7 @@ ${cfgApp('fnGarantiaAseo') ? `      <tr><td style="padding:0 20px 12px;">
             }
 
             // Guardar en Firestore
-            await guardarDatosMes('nomina-reemplazos', reemplazosNomina);
+            await guardarNominaMes('nomina-reemplazos', reemplazosNomina);
             if (typeof window.registrarMovimiento === 'function') {
                 window.registrarMovimiento(idEditandoReemplazo ? 'actualizar' : 'crear', 'nomina-reemplazos', `Reemplazo ${idEditandoReemplazo ? 'actualizado' : 'agregado'}: ${reemplazo.nombre} - reemplaza a ${reemplazo.reemplazaA || '-'}`);
             }
@@ -81075,12 +81115,12 @@ ${cfgApp('fnGarantiaAseo') ? `      <tr><td style="padding:0 20px 12px;">
                 '¿Está seguro de eliminar este reemplazo?',
                 'Eliminar Reemplazo'
             );
-            if (!confirmado) return;
+            if (!confirmado || !nominaListaParaGuardar('nomina-reemplazos')) return;
             
             const eliminado = reemplazosNomina.find(r => r.id === id);
             reemplazosNomina = reemplazosNomina.filter(r => r.id !== id);
             // Guardar en Firestore
-            await guardarDatosMes('nomina-reemplazos', reemplazosNomina);
+            await guardarNominaMes('nomina-reemplazos', reemplazosNomina);
             if (eliminado && typeof window.registrarMovimiento === 'function') {
                 window.registrarMovimiento('eliminar', 'nomina-reemplazos', `Reemplazo eliminado: ${eliminado.nombre} - ${eliminado.reemplazaA || ''}`);
             }
@@ -81234,14 +81274,23 @@ ${cfgApp('fnGarantiaAseo') ? `      <tr><td style="padding:0 20px 12px;">
         }
 
         // Función para cargar reemplazos desde Firestore
-        async function cargarReemplazosNomina() {
+        async function cargarReemplazosNomina(mes, gen) {
+            mes = mes || mesNominaEnPantalla();
+            gen = gen == null ? _nominaCargaGen : gen;
             try {
-                reemplazosNomina = await obtenerDatosMes('nomina-reemplazos');
+                const cargados = await leerNominaMes('nomina-reemplazos', mes);
+                if (gen !== _nominaCargaGen) return;
+                reemplazosNomina = cargados;
+                _nominaMesCargado['nomina-reemplazos'] = mes;
                 cargarTablaReemplazo();
             } catch (error) {
                 console.error('Error al cargar reemplazos de nómina:', error);
+                if (gen !== _nominaCargaGen) return;
+                _nominaMesCargado['nomina-reemplazos'] = '';
                 reemplazosNomina = [];
                 cargarTablaReemplazo();
+                const celda = document.querySelector('#tbodyReemplazo td');
+                if (celda) celda.textContent = 'No se pudieron cargar los reemplazos de este mes. Revise la conexión y vuelva a abrir el módulo.';
             }
         }
 
@@ -81704,7 +81753,7 @@ ${cfgApp('fnGarantiaAseo') ? `      <tr><td style="padding:0 20px 12px;">
 
             // Actualizar select de personal en módulo de pago de aseo
             await actualizarSelectPersonalAseo();
-            if (typeof cargarTablaNomina === 'function') cargarTablaNomina();
+            if (typeof cargarTablaNomina === 'function' && _nominaMesCargado.nomina) cargarTablaNomina();
         }
 
         // Función para agregar personal del edificio
@@ -81965,7 +82014,7 @@ ${cfgApp('fnGarantiaAseo') ? `      <tr><td style="padding:0 20px 12px;">
             if (!window.mesNominaConsulta) {
                 window.mesNominaConsulta = 'actual';
             }
-            if (vistaMesFuturo()) window.mesNominaConsulta = window.mesEnConsulta;
+            if (vistaMesFuturo() || (window.mesEnConsulta && window.mesEnConsulta !== obtenerMesActual())) window.mesNominaConsulta = window.mesEnConsulta;
             
             // Cargar datos según el mes seleccionado
             await cargarNominaPorMes(window.mesNominaConsulta);
@@ -81991,83 +82040,27 @@ ${cfgApp('fnGarantiaAseo') ? `      <tr><td style="padding:0 20px 12px;">
             if (!select) return;
 
             const mesActual = obtenerMesActual();
-            const mesesArchivados = new Set();
-            const mesesReabiertos = new Set();
-            
-            // Buscar meses archivados y reabiertos en Firestore
+            const meses = new Set();
+            const sumar = (key) => {
+                const m = String(key || '').match(/^nomina(?:-reemplazos)?_(?:archivo_)?(\d{4}-\d{2})$/);
+                if (m && m[1] !== mesActual) meses.add(m[1]);
+            };
+
             if (firebaseInitialized && db) {
                 try {
                     const snapshot = await db.collection('comunidad').get();
-                    snapshot.forEach(doc => {
-                        const key = doc.id;
-                        const data = doc.data();
-                        
-                        // Buscar meses archivados
-                        if (key && key.includes('nomina_archivo_')) {
-                            const partes = key.split('nomina_archivo_');
-                            if (partes.length === 2) {
-                                mesesArchivados.add(partes[1]);
-                            }
-                        }
-                        
-                        // Buscar meses reabiertos (tienen reabierto: true y no son el mes actual)
-                        if (key && key.startsWith('nomina_') && !key.includes('_archivo_') && !key.includes('nomina-reemplazos')) {
-                            const partes = key.split('_');
-                            if (partes.length === 2 && partes[0] === 'nomina') {
-                                const mesReabierto = partes[1];
-                                if (mesReabierto !== mesActual && data.reabierto === true) {
-                                    mesesReabiertos.add(mesReabierto);
-                                }
-                            }
-                        }
-                    });
+                    snapshot.forEach(doc => sumar(doc.id));
                 } catch (error) {
-                    console.error('Error al buscar meses archivados en Firestore:', error);
+                    console.error('Error al buscar meses de nómina en Firestore:', error);
                 }
             }
+            for (let i = 0; i < localStorage.length; i++) sumar(lsLogicalKey(localStorage.key(i)));
 
-            // Buscar en localStorage
-            for (let i = 0; i < localStorage.length; i++) {
-                const rawKey = localStorage.key(i);
-                const key = lsLogicalKey(rawKey);
-                if (!key) continue;
-                if (key.includes('nomina_archivo_')) {
-                    const partes = key.split('nomina_archivo_');
-                    if (partes.length === 2) {
-                        mesesArchivados.add(partes[1]);
-                    }
-                }
-                if (key.startsWith('nomina_') && !key.includes('_archivo_') && !key.includes('nomina-reemplazos')) {
-                    const partes = key.split('_');
-                    if (partes.length === 2 && partes[0] === 'nomina') {
-                        const mesReabierto = partes[1];
-                        if (mesReabierto !== mesActual && !mesesArchivados.has(mesReabierto)) {
-                            try {
-                                const datos = localStorage.getItem(rawKey);
-                                if (datos && datos !== '[]' && datos !== 'null') {
-                                    mesesReabiertos.add(mesReabierto);
-                                }
-                            } catch (e) {
-                                // Ignorar errores de parseo
-                            }
-                        }
-                    }
-                }
-            }
-
-            // Combinar meses archivados y reabiertos, eliminar duplicados
-            const todosLosMeses = new Set([...mesesArchivados, ...mesesReabiertos]);
-
-            // Limpiar select y agregar mes actual
             select.innerHTML = '<option value="actual">Mes Actual</option>';
-
-            // Agregar meses ordenados (más reciente primero)
-            const mesesArray = Array.from(todosLosMeses).sort().reverse();
-            mesesArray.forEach(mes => {
+            Array.from(meses).sort().reverse().forEach(mes => {
                 const option = document.createElement('option');
                 option.value = mes;
-                const esReabierto = mesesReabiertos.has(mes);
-                option.textContent = obtenerNombreMes(mes) + (esReabierto ? ' (Reabierto)' : '');
+                option.textContent = obtenerNombreMes(mes);
                 option.selected = mes === window.mesNominaConsulta;
                 select.appendChild(option);
             });
@@ -82096,13 +82089,14 @@ ${cfgApp('fnGarantiaAseo') ? `      <tr><td style="padding:0 20px 12px;">
                 fechaHasta.value = ultimoDia.toISOString().split('T')[0];
             }
 
-            // Cargar trabajadores del mes correspondiente
-            if (editable) {
-                await cargarTrabajadoresNomina();
-                await cargarReemplazosNomina(); // Cargar reemplazos del mes actual
-            } else {
-                await cargarTrabajadoresNominaArchivada(mesACargar);
-            }
+            // Cada mes conserva sus registros aunque nunca se haya archivado.
+            const gen = ++_nominaCargaGen;
+            _nominaMesCargado.nomina = '';
+            _nominaMesCargado['nomina-reemplazos'] = '';
+            if (trabajadorEditando != null && document.getElementById('formNomina')) cancelarEdicionNomina();
+            if (reemplazoEditando != null && document.getElementById('formReemplazo')) cancelarEdicionReemplazo();
+            await Promise.all([cargarTrabajadoresNomina(mesACargar, gen), cargarReemplazosNomina(mesACargar, gen)]);
+            if (gen !== _nominaCargaGen) return;
 
             // Actualizar UI según si es mes actual o archivado
             await actualizarUINominaConsulta(editable, mesACargar);
@@ -82231,98 +82225,6 @@ ${cfgApp('fnGarantiaAseo') ? `      <tr><td style="padding:0 20px 12px;">
             await cargarNominaPorMes('actual');
         }
         window.volverMesActualNomina = volverMesActualNomina;
-
-        // Función para cargar trabajadores de nómina archivada
-        async function cargarTrabajadoresNominaArchivada(mes) {
-            try {
-                // Verificar si el mes está reabierto (tiene datos activos)
-                let nominaArchivada = [];
-                let reemplazosArchivados = [];
-                
-                // Primero verificar si hay datos activos (reabierto)
-                if (firebaseInitialized && db) {
-                    try {
-                        const docRef = db.collection('comunidad').doc(`nomina_${mes}`);
-                        const doc = await docRef.get();
-                        if (doc.exists) {
-                            const data = doc.data();
-                            if (data.reabierto === true && data.datos && Array.isArray(data.datos)) {
-                                nominaArchivada = data.datos;
-                            }
-                        }
-                    } catch (error) {
-                        // Continuar con búsqueda de archivados
-                    }
-                }
-                
-                // Si no se encontró en datos activos, buscar en LocalStorage
-                if (nominaArchivada.length === 0) {
-                    const datosLS = localStorage.getItem(lsKey(`nomina_${mes}`));
-                    if (datosLS && datosLS !== '[]' && datosLS !== 'null') {
-                        try {
-                            const parsed = JSON.parse(datosLS);
-                            if (Array.isArray(parsed) && parsed.length > 0) {
-                                nominaArchivada = parsed;
-                            }
-                        } catch (e) {
-                            // Continuar con búsqueda de archivados
-                        }
-                    }
-                }
-                
-                // Si aún no hay datos, buscar en archivados
-                if (nominaArchivada.length === 0) {
-                    nominaArchivada = await obtenerDatosArchivados('nomina', mes);
-                }
-                
-                trabajadoresNomina = deduplicarEmpleadosNomina(nominaArchivada || []);
-                cargarTablaNomina();
-                cargarSelectReemplazaA();
-                
-                // Cargar reemplazos (mismo proceso)
-                if (firebaseInitialized && db) {
-                    try {
-                        const docRef = db.collection('comunidad').doc(`nomina-reemplazos_${mes}`);
-                        const doc = await docRef.get();
-                        if (doc.exists) {
-                            const data = doc.data();
-                            if (data.reabierto === true && data.datos && Array.isArray(data.datos)) {
-                                reemplazosArchivados = data.datos;
-                            }
-                        }
-                    } catch (error) {
-                        // Continuar con búsqueda de archivados
-                    }
-                }
-                
-                if (reemplazosArchivados.length === 0) {
-                    const datosLS = localStorage.getItem(lsKey(`nomina-reemplazos_${mes}`));
-                    if (datosLS && datosLS !== '[]' && datosLS !== 'null') {
-                        try {
-                            const parsed = JSON.parse(datosLS);
-                            if (Array.isArray(parsed) && parsed.length > 0) {
-                                reemplazosArchivados = parsed;
-                            }
-                        } catch (e) {
-                            // Continuar con búsqueda de archivados
-                        }
-                    }
-                }
-                
-                if (reemplazosArchivados.length === 0) {
-                    reemplazosArchivados = await obtenerDatosArchivados('nomina-reemplazos', mes);
-                }
-                
-                reemplazosNomina = reemplazosArchivados || [];
-                cargarTablaReemplazo();
-            } catch (error) {
-                console.error('Error al cargar nómina archivada:', error);
-                trabajadoresNomina = [];
-                reemplazosNomina = [];
-                cargarTablaNomina();
-                cargarTablaReemplazo();
-            }
-        }
 
         // Establecer fecha actual por defecto en todos los campos de fecha
         if (document.readyState === 'loading') {
@@ -82631,7 +82533,7 @@ ${cfgApp('fnGarantiaAseo') ? `      <tr><td style="padding:0 20px 12px;">
             }).join(''));
             var fv0 = m.vistas.filter(function (v) { return v.f; })[0];
             var sb0 = fv0 && fv0.f.querySelector('button[type=submit]');
-            var bloqueado = !!(sb0 && (sb0.disabled || fv0.f.style.pointerEvents === 'none' || (fv0.f.parentElement && fv0.f.parentElement.style.pointerEvents === 'none'))) || m.mod.classList.contains('permisos-modulo-solo-lectura');
+            var bloqueado = !!(sb0 && (sb0.disabled || fv0.f.style.pointerEvents === 'none' || (fv0.f.parentElement && fv0.f.parentElement.style.pointerEvents === 'none'))) || m.mod.classList.contains('permisos-modulo-solo-lectura') || !!(m.cfg.bloqueado && m.cfg.bloqueado());
             m.a = (r.a || []).filter(function (a) { return !(bloqueado && a.go && a.go.v === 'form'); });
             m.frase.style.setProperty('--mx-c', r.c || C.v);
             poner(m.frase, r.f ? ico(r.i || 'lightbulb') + '<span>' + r.f + '</span>' + (m.a.length ? '<div class="mx-frase-acc">' + m.a.map(function (a, i) { return '<button type="button" class="mx-link" data-mxa="' + i + '">' + ico(a.i || 'arrow-right') + esc(a.t) + '</button>'; }).join('') + '</div>' : '') : '');
@@ -83436,9 +83338,16 @@ ${cfgApp('fnGarantiaAseo') ? `      <tr><td style="padding:0 20px 12px;">
             var nPer = hijo(no, $('personalEdificioContent')), nReF = hijo(no, $('formReemplazo')), nReL = hijo(no, $('tbodyReemplazo'));
             crear({
                 id: 'nomina', ico: 'file-invoice-dollar', desc: 'Días trabajados, horas extra, anticipos y reemplazos del personal.', nuevo: 'Agregar trabajador',
+                bloqueado: function () { return !nominaMesEditable(); },
+                despues: function (m) {
+                    var solo = !nominaMesEditable();
+                    if (m.nuevoRee) m.nuevoRee.hidden = solo;
+                    var c = $('btnCerrarPedidoNomina');
+                    if (c) c.classList.toggle('mx-oculto', solo);
+                },
                 vistas: [
                     { k: 'lista', t: 'Nómina del mes', ico: 'list', els: [hijo(no, $('tbodyNomina'))] },
-                    { k: 'form', t: 'Agregar trabajador', ico: 'plus', form: 'formNomina', els: [hijo(no, $('formNomina'))] },
+                    { k: 'form', t: 'Agregar trabajador', ico: 'plus', form: 'formNomina', els: [hijo(no, $('formNomina'))], visible: function () { return nominaMesEditable(); } },
                     { k: 'ree', t: 'Reemplazos', ico: 'arrows-rotate', els: [nReL, nReF] },
                     { k: 'per', t: 'Personal del edificio', ico: 'users', els: [nPer], abrir: function () { if ($('personalEdificioContent').style.display === 'none') togglePersonalEdificio(); } }],
                 chips: { tb: 'tbodyNomina', fijos: [
@@ -83451,6 +83360,7 @@ ${cfgApp('fnGarantiaAseo') ? `      <tr><td style="padding:0 20px 12px;">
                     b.type = 'button';
                     b.addEventListener('click', function () { nReF.scrollIntoView({ behavior: 'smooth', block: 'start' }); });
                     nReL.firstElementChild.appendChild(b);
+                    m.nuevoRee = b;
                 },
                 datos: function () {
                     var l = filas('tbodyNomina'), re = filas('tbodyReemplazo');
