@@ -1906,6 +1906,37 @@
         #conserjeria .cons-fecha { white-space: nowrap; }
         #conserjeria .cons-fecha small { display: block; color: var(--gray-500); font-size: 0.75rem; }
         #conserjeria .cons-desc { min-width: 16rem; max-width: 34rem; white-space: pre-wrap; line-height: 1.45; }
+        #conserjeria .gn-estado { display: table; margin-top: 0.3rem; }
+        #conserjeria .gn-obs { margin-top: 0.35rem; padding: 0.35rem 0.55rem; border-left: 3px solid var(--gn-c, #38bdf8); border-radius: 6px; background: color-mix(in srgb, var(--gn-c, #38bdf8) 10%, transparent); font-size: 0.76rem; line-height: 1.4; color: var(--text-primary); }
+        #conserjeria .gn-obs small { display: block; color: var(--gray-500); font-size: 0.7rem; margin-top: 0.15rem; }
+        #modalSeguimientoNovedad [hidden] { display: none !important; }
+        #modalSeguimientoNovedad .modal-confirm { max-width: 640px; width: 100%; text-align: left; }
+        #modalSeguimientoNovedad .gn-sub { margin: 0 0 0.75rem; color: var(--gray-500); font-size: 0.82rem; }
+        #modalSeguimientoNovedad .gn-origen { padding: 0.6rem 0.75rem; border-radius: 10px; border-left: 3px solid var(--gn-c, #38bdf8); background: var(--bg-secondary); font-size: 0.86rem; line-height: 1.45; white-space: pre-wrap; overflow-wrap: anywhere; max-height: 9rem; overflow: auto; }
+        #modalSeguimientoNovedad .gn-origen small { display: block; color: var(--gray-500); font-size: 0.74rem; margin-bottom: 0.2rem; white-space: normal; }
+        #modalSeguimientoNovedad .gn-lbl { display: block; margin: 0.8rem 0 0.35rem; font-size: 0.82rem; font-weight: 700; color: var(--text-primary); }
+        #modalSeguimientoNovedad .gn-estados { display: grid; grid-template-columns: repeat(auto-fit, minmax(10.5rem, 1fr)); gap: 0.4rem; }
+        #modalSeguimientoNovedad .gn-est { display: flex; gap: 0.5rem; align-items: flex-start; padding: 0.5rem 0.6rem; border-radius: 10px; border: 1px solid var(--border-color); background: var(--bg-secondary); color: var(--text-primary); font: inherit; text-align: left; cursor: pointer; }
+        #modalSeguimientoNovedad .gn-est i { color: var(--gn-c); margin-top: 0.15rem; width: 1rem; text-align: center; }
+        #modalSeguimientoNovedad .gn-est strong { display: block; font-size: 0.82rem; }
+        #modalSeguimientoNovedad .gn-est small { display: block; font-size: 0.7rem; color: var(--gray-500); line-height: 1.3; }
+        #modalSeguimientoNovedad .gn-est[aria-checked="true"] { border-color: var(--gn-c); background: color-mix(in srgb, var(--gn-c) 14%, var(--bg-secondary)); box-shadow: inset 0 0 0 1px var(--gn-c); }
+        #modalSeguimientoNovedad .gn-est:disabled { cursor: default; }
+        #modalSeguimientoNovedad .gn-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.6rem; }
+        #modalSeguimientoNovedad .form-group { margin: 0; }
+        #modalSeguimientoNovedad .form-group .gn-lbl { margin: 0.8rem 0 0.35rem; }
+        #modalSeguimientoNovedad .form-group select, #modalSeguimientoNovedad .form-group input, #modalSeguimientoNovedad .form-group textarea { width: 100%; box-sizing: border-box; padding: 0.45rem 0.5rem; font-size: 0.86rem; font-family: inherit; }
+        #modalSeguimientoNovedad .gn-nota-box { margin-top: 0.8rem; padding: 0.55rem 0.7rem; border-radius: 10px; background: rgba(234, 179, 8, 0.09); border-left: 3px solid rgba(234, 179, 8, 0.7); font-size: 0.8rem; line-height: 1.4; }
+        #modalSeguimientoNovedad .gn-nota-box p { margin: 0 0 0.25rem; overflow-wrap: anywhere; }
+        #modalSeguimientoNovedad .gn-nota-box button { margin-top: 0.25rem; padding: 0.25rem 0.55rem; font-size: 0.75rem; }
+        #modalSeguimientoNovedad details { margin: 0.8rem 0; font-size: 0.8rem; color: var(--gray-500); }
+        #modalSeguimientoNovedad summary { cursor: pointer; font-weight: 600; }
+        #modalSeguimientoNovedad details li { margin: 0.25rem 0; }
+        #modalSeguimientoNovedad details ul { margin: 0.4rem 0 0; padding-left: 1.1rem; }
+        #modalSeguimientoNovedad .modal-buttons { margin-top: 0.9rem; }
+        @media (max-width: 560px) { #modalSeguimientoNovedad .gn-grid { grid-template-columns: 1fr; gap: 0; } }
+        #conserjeria .cons-acc .gn-btn { border-color: color-mix(in srgb, var(--primary) 60%, transparent); }
+        #modalDetalleReclamo .gn-nota { margin-top: 0.4rem; }
         #conserjeria .cons-extra { margin-top: 0.3rem; font-size: 0.75rem; color: var(--gray-500); }
         #conserjeria .ni-resumen { display: block; width: 100%; margin-top: 0.4rem; padding: 0.4rem 0.55rem; text-align: left; font: inherit; font-size: 0.76rem; line-height: 1.4; color: var(--text-primary); background: rgba(234, 179, 8, 0.09); border: 0; border-left: 3px solid rgba(234, 179, 8, 0.7); border-radius: 6px; cursor: pointer; }
         #conserjeria .ni-resumen:hover { background: rgba(234, 179, 8, 0.16); }
@@ -13155,7 +13186,7 @@ body.carga-bloqueada { overflow: hidden; }
             <section class="conserjeria-modulo__sec conserjeria-modulo__panel" id="conserjeriaNovedadesWrap" role="tabpanel" data-cons-panel hidden>
                 <header class="conserjeria-modulo__sec-head">
                     <h3>Novedades del mes</h3>
-                    <p>Registros de la bitácora de Conserjería WM. Marque con ★ los que requieren seguimiento.</p>
+                    <p>Registros de la bitácora de Conserjería WM. Use Seguimiento para dar curso a cada novedad. Reclamos y multas abren su propia herramienta.</p>
                 </header>
                 <div class="cons-chips" id="consChipsCategoria" aria-label="Filtrar por categoría"></div>
                 <select id="conserjeriaFiltroCategoria" hidden aria-hidden="true" tabindex="-1">
@@ -13164,6 +13195,12 @@ body.carga-bloqueada { overflow: hidden; }
                 <div class="cons-filtros">
                     <input type="text" id="conserjeriaFiltroTexto" class="form-input cons-buscar" placeholder="Buscar por número, texto o unidad…" aria-label="Buscar novedades">
                     <select id="consFiltroConserje" class="form-input" aria-label="Filtrar por conserje"><option value="">Todos los conserjes</option></select>
+                    <select id="consFiltroGestion" class="form-input" aria-label="Filtrar por estado de gestión">
+                        <option value="">Todos los estados</option>
+                        <option value="sin">Sin gestionar</option>
+                        <option value="abierta">En curso</option>
+                        <option value="cerrada">Finalizadas</option>
+                    </select>
                     <label><input type="checkbox" id="conserjeriaFiltroDestacadas"> Solo destacadas</label>
                     <button type="button" class="btn btn-secondary cons-btn" id="consLimpiarFiltros" hidden>Limpiar filtros</button>
                 </div>
@@ -15184,6 +15221,33 @@ body.carga-bloqueada { overflow: hidden; }
                 <button type="button" class="btn btn-secondary" id="btnCerrarDetalleMulta">Cerrar</button>
                 <button type="button" class="btn btn-secondary" id="btnDetalleMultaIrNovedad">Ver novedad original</button>
                 <button type="button" class="btn btn-primary" id="btnGuardarDetalleMulta">Guardar gestión</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="modalSeguimientoNovedad" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="gnTitulo">
+        <div class="modal-confirm">
+            <h3 id="gnTitulo" style="margin: 0 0 0.3rem 0;">Seguimiento de novedad</h3>
+            <p class="gn-sub">Indique cómo se atenderá esta novedad. Conserjería lo verá en la bitácora y recibirá un aviso en su campana.</p>
+            <div id="gnOrigen" class="gn-origen"></div>
+            <span class="gn-lbl" id="gnEstadosLbl">¿Cómo queda esta novedad?</span>
+            <div id="gnEstados" class="gn-estados" role="radiogroup" aria-labelledby="gnEstadosLbl"></div>
+            <div class="gn-grid">
+                <div class="form-group"><label class="gn-lbl" for="gnPrioridad">Prioridad</label>
+                    <select id="gnPrioridad"><option value="baja">Baja</option><option value="normal">Normal</option><option value="alta">Alta</option></select></div>
+                <div class="form-group"><label class="gn-lbl" for="gnResponsable">A cargo de</label>
+                    <select id="gnResponsable"><option value="administracion">Administración</option><option value="conserjeria">Conserjería</option><option value="proveedor">Proveedor o técnico</option><option value="comite">Comité</option></select></div>
+                <div class="form-group"><label class="gn-lbl" for="gnPlazo">Plazo (opcional)</label>
+                    <input type="date" id="gnPlazo"></div>
+            </div>
+            <div class="form-group gn-campo"><label class="gn-lbl" for="gnObs">Indicaciones para Conserjería (opcional)</label>
+            <textarea id="gnObs" rows="3" maxlength="1000" placeholder="Qué se hizo o qué debe hacer el turno…"></textarea></div>
+            <div id="gnNota" class="gn-nota-box"></div>
+            <details id="gnHistorialWrap"><summary>Historial de seguimiento</summary><ul id="gnHistorial"></ul></details>
+            <div class="modal-buttons">
+                <button type="button" class="btn btn-secondary" id="gnCerrar">Cerrar</button>
+                <button type="button" class="btn btn-secondary" id="gnQuitar">Quitar seguimiento</button>
+                <button type="button" class="btn btn-primary" id="gnGuardar">Guardar seguimiento</button>
             </div>
         </div>
     </div>
@@ -24004,7 +24068,7 @@ window.ARTURO_CARGA_CFG = {
         }
 
         function consLimpiarFiltros() {
-            ['conserjeriaFiltroTexto', 'conserjeriaFiltroCategoria', 'consFiltroConserje'].forEach(function (id) {
+            ['conserjeriaFiltroTexto', 'conserjeriaFiltroCategoria', 'consFiltroConserje', 'consFiltroGestion'].forEach(function (id) {
                 var el = document.getElementById(id);
                 if (el) el.value = '';
             });
@@ -24890,6 +24954,8 @@ window.ARTURO_CARGA_CFG = {
             if (dest) dest.addEventListener('change', consPintarNovedades);
             var selCons = document.getElementById('consFiltroConserje');
             if (selCons) selCons.addEventListener('change', consPintarNovedades);
+            var selGes = document.getElementById('consFiltroGestion');
+            if (selGes) selGes.addEventListener('change', consPintarNovedades);
             var limpiar = document.getElementById('consLimpiarFiltros');
             if (limpiar) limpiar.addEventListener('click', function () { consLimpiarFiltros(); consPintarNovedades(); });
             var inpVis = document.getElementById('consFiltroVisitas');
@@ -25101,7 +25167,7 @@ window.ARTURO_CARGA_CFG = {
             var snip = String(n.texto || '').replace(/\s+/g, ' ').trim();
             if (snip.length > 150) snip = snip.slice(0, 147) + '…';
             return '<button type="button" class="cons-item" style="--cons-c:' + estiloBadgeCategoriaNovedad(n.catClave).accent + ';" data-cons-nov="' + Number(n.correlativo) + '">' +
-                '<span class="cons-meta"><strong>' + esc(etiquetaLibroNovedadGestion(n)) + '</strong>' + consBadge(n) +
+                '<span class="cons-meta"><strong>' + esc(etiquetaLibroNovedadGestion(n)) + '</strong>' + consBadge(n) + gnEstadoHtml(gnDe(n), true) +
                 '<span>' + esc([n.fecha, n.hora].filter(Boolean).join(' ')) + '</span><span>' + esc(n.conserje || '') + '</span></span>' +
                 '<span class="cons-item-txt">' + esc(snip || '(sin texto)') + '</span></button>';
         }
@@ -25164,6 +25230,8 @@ window.ARTURO_CARGA_CFG = {
             var cat = sel ? String(sel.value || '').trim() : '';
             var soloDest = !!(destChk && destChk.checked);
             var extra = window._consFiltroExtra;
+            var selG = document.getElementById('consFiltroGestion');
+            var estG = selG ? selG.value : '';
             var conserje = '';
             if (selC) {
                 conserje = selC.value;
@@ -25190,6 +25258,7 @@ window.ARTURO_CARGA_CFG = {
                 if (cat && n.catClave !== cat) return false;
                 if (soloDest && !novedadEstaDestacadaGestion(n)) return false;
                 if (conserje && String(n.conserje || '').trim() !== conserje) return false;
+                if (estG && gnGrupo(gnDe(n)) !== estG) return false;
                 if (extra && extra.tipo === 'tema' && clasificarTemasNovedadGestion(n).indexOf(extra.valor) < 0) return false;
                 if (extra && extra.tipo === 'unidad' && extraerUnidadesTextoNovedad(n.texto).indexOf(extra.valor) < 0) return false;
                 if (!q) return true;
@@ -25198,10 +25267,10 @@ window.ARTURO_CARGA_CFG = {
                     if (Number(n.numeroLibro) === Number(String(qNums[iN]).replace(/\D/g, ''))) return true;
                 }
                 var notasTxt = (n.notas || []).map(function (x) { return x && x.texto; }).join(' ');
-                var blob = [etiquetaLibroNovedadGestion(n), n.numeroLibro, n.correlativo, n.texto, n.conserje, n.categoria, n.fecha, n.hora, n.notaInterna, notasTxt].join(' ');
+                var blob = [etiquetaLibroNovedadGestion(n), n.numeroLibro, n.correlativo, n.texto, n.conserje, n.categoria, n.fecha, n.hora, n.notaInterna, notasTxt, (gnDe(n) || {}).obs, (gnDe(n) || {}).label].join(' ');
                 return coincidirFiltroInteligente(blob, q);
             });
-            var filtrado = !!(q || cat || soloDest || conserje || extra);
+            var filtrado = !!(q || cat || soloDest || conserje || estG || extra);
             var res = document.getElementById('consResultado');
             if (res) {
                 res.innerHTML = '<span>' + (filtrado ? 'Mostrando ' + nov.length + ' de ' + todas.length + ' novedades' : todas.length + (todas.length === 1 ? ' novedad' : ' novedades') + ' en el mes') + '</span>' +
@@ -25221,7 +25290,9 @@ window.ARTURO_CARGA_CFG = {
                 var dest = novedadEstaDestacadaGestion(n);
                 var respNi = niRespuestasGestion(n.notas || []);
                 var cor = Number(n.correlativo);
+                var gn = gnDe(n);
                 var acciones = '<div class="cons-acc">' +
+                    gnBotonHtml(n, cor) +
                     '<button type="button" class="cons-star' + (dest ? ' is-on' : '') + '" onclick="destacarNovedadConserjeriaGestion(' + cor + ')" title="' + (dest ? 'Quitar destacado' : 'Destacar') + '" aria-label="' + (dest ? 'Quitar destacado' : 'Destacar') + '" aria-pressed="' + dest + '">' + (dest ? '★' : '☆') + '</button>' +
                     '<button type="button" onclick="abrirNotasNovedadConserjeriaGestion(' + cor + ')" title="Ver o responder la nota interna">Nota interna' + (respNi.length ? ' (' + respNi.length + ')' : '') + '</button>' +
                     '<button type="button" class="cx-citar-ext" data-cx-citar-ext="' + cor + '" title="Citar en el chat interno">Chat</button>' +
@@ -25233,8 +25304,8 @@ window.ARTURO_CARGA_CFG = {
                 return '<tr id="filaNovedadGestion-' + cor + '"' + (dest ? ' class="is-dest"' : '') + '>' +
                     '<td style="border-left:3px solid ' + st.accent + ';font-weight:700;white-space:nowrap;">' + esc(etiquetaLibroNovedadGestion(n)) + '</td>' +
                     '<td class="cons-fecha">' + esc(n.fecha || '—') + '<small>' + esc(n.hora || '') + '</small></td>' +
-                    '<td>' + consBadge(n) + '</td>' +
-                    '<td class="cons-desc">' + esc(n.texto || '') + niResumenGestion(cor, notaIntVis, respNi) + '</td>' +
+                    '<td>' + consBadge(n) + gnEstadoHtml(gn) + '</td>' +
+                    '<td class="cons-desc">' + esc(n.texto || '') + gnObsHtml(gn) + niResumenGestion(cor, notaIntVis, respNi) + '</td>' +
                     '<td>' + esc(n.conserje || '—') + '</td>' +
                     '<td>' + acciones + '</td>' +
                     '</tr>';
@@ -25351,6 +25422,8 @@ window.ARTURO_CARGA_CFG = {
                         notaInternaFecha: d.notaInternaFecha || '',
                         notaInternaHora: d.notaInternaHora || '',
                         esAdmin: !!d.esAdmin,
+                        depto: d.depto || '',
+                        gestionAdmin: d.gestionAdmin || null,
                         notas: notasByCor[String(cor)] || []
                     };
                 }).reverse();
@@ -25458,6 +25531,7 @@ window.ARTURO_CARGA_CFG = {
                     error: ''
                 };
                 niEscucharGestion();
+                gnEscuchar();
                 await cargarAnalisisNovedadesGuardado(mes);
                 pintarTablasModuloConserjeria();
                 if (typeof pcshResumenGestionAsegurarHoy === 'function') pcshResumenGestionAsegurarHoy();
@@ -29810,7 +29884,9 @@ var CHAT_FLUJO_APP = {
     setTimeout(function () { window.enfocarNovedadConserjeriaGestion(cor); }, 280);
   },
   puedeNotaInterna: function () { return typeof usuarioPuedeVerTab !== 'function' || usuarioPuedeVerTab('conserjeria'); },
-  notaInterna: function (cor) { window.abrirNotasNovedadConserjeriaGestion(cor); }
+  notaInterna: function (cor) { window.abrirNotasNovedadConserjeriaGestion(cor); },
+  gestionar: function (cor) { window.gestionarNovedadConserjeriaGestion(cor); },
+  seguimiento: function (n) { return gnDe(n); }
 };
 
 /* Chat interno: consulta de novedades, citas y seguimiento de solicitudes. */
@@ -29979,6 +30055,11 @@ var ChatFlujo = (function (app) {
     if (t.closest('[data-cx-recargar]')) return cargar(true);
     if (t.closest('[data-cx-volver]')) return volver();
     if ((b = t.closest('[data-cx-ir]'))) return irAMensaje(b.getAttribute('data-cx-ir'));
+    if ((b = t.closest('[data-cx-gn]'))) {
+      var corGn = Number(b.getAttribute('data-cx-gn'));
+      setChatOpen(false);
+      return app.gestionar(corGn);
+    }
     if ((b = t.closest('[data-cx-ni]'))) {
       var corNi = Number(b.getAttribute('data-cx-ni'));
       setChatOpen(false);
@@ -30173,11 +30254,13 @@ var ChatFlujo = (function (app) {
       var ni = notaInterna(n.notaInterna);
       html += '<div class="cx-det" style="--cx-c:' + esc(cat.color) + '">' + metaHtml(n, cat) +
         '<p class="cx-det-txt">' + esc(n.texto || '(sin texto)') + '</p>' +
+        (function () { var sg = app.seguimiento && app.seguimiento(n); return sg ? '<div class="cx-nota" style="border-left:3px solid ' + esc(sg.color || '#38bdf8') + '"><small>' + (sg.tipo === 'novedad' ? 'Seguimiento' : 'Administración') + ' · ' + esc(sg.label) + (sg.extra ? ' · ' + esc(sg.extra) : '') + '</small>' + esc(sg.obs || '') + '</div>' : ''; })() +
         (ni ? '<div class="cx-nota"><small>Nota interna · ' + esc(n.notaInternaAutor || n.conserje || '') + '</small>' + esc(ni) + '</div>' : '') + '</div>';
       html += '<div class="cx-acciones">' +
         '<button type="button" class="cx-btn is-primary" data-cx-citar="' + cor + '"><i class="fa-solid fa-quote-left" aria-hidden="true"></i> Citar en el chat</button>' +
         (app.puedeIrAlLibro(cor) ? '<button type="button" class="cx-btn" data-cx-libro="' + cor + '"><i class="fa-solid fa-book-open" aria-hidden="true"></i> ' + esc(app.libroLabel) + '</button>' : '') +
         (app.puedeNotaInterna() ? '<button type="button" class="cx-btn" data-cx-ni="' + cor + '"><i class="fa-solid fa-note-sticky" aria-hidden="true"></i> ' + (ni || app.notas(cor).length ? 'Responder nota interna' : 'Agregar nota interna') + '</button>' : '') +
+        (app.gestionar && app.puedeNotaInterna() ? '<button type="button" class="cx-btn" data-cx-gn="' + cor + '"><i class="fa-solid fa-clipboard-check" aria-hidden="true"></i> Seguimiento</button>' : '') +
         '</div>';
       var clave = function (x) { return fecha(x.fechaCreacion).split('-').reverse().join('') + String(x.horaCreacion || ''); };
       var notas = app.notas(cor).slice().sort(function (a, b) { return clave(a).localeCompare(clave(b)); });
@@ -32728,6 +32811,258 @@ var ChatFlujo = (function (app) {
             } catch (e) {
                 console.warn('[conserjeria-modulo] Nota interna:', e);
                 if (typeof mostrarAlerta === 'function') mostrarAlerta('No se pudo guardar la nota interna.', 'Error');
+            } finally {
+                btn.disabled = false;
+            }
+        }
+
+        /* Seguimiento de novedades generales. Reclamos y multas conservan su propia herramienta. */
+        var GN_ESTADOS = {
+            revisada: { label: 'Revisada', icono: 'fa-eye', color: '#38bdf8', desc: 'Administración ya la vio' },
+            seguimiento: { label: 'En seguimiento', icono: 'fa-person-walking', color: '#a855f7', desc: 'Se está atendiendo' },
+            accion_conserjeria: { label: 'Acción de Conserjería', icono: 'fa-hand-point-right', color: '#f97316', desc: 'El turno debe hacer algo' },
+            atendida: { label: 'Atendida', icono: 'fa-circle-check', color: '#22c55e', desc: 'Quedó solucionada', fin: true },
+            informativa: { label: 'Informativa', icono: 'fa-circle-info', color: '#64748b', desc: 'No requiere acción', fin: true }
+        };
+        var GN_RESP = { administracion: 'Administración', conserjeria: 'Conserjería', proveedor: 'Proveedor o técnico', comite: 'Comité' };
+        var GN_PRIO = { baja: 'Baja', normal: 'Normal', alta: 'Alta' };
+        var GN_COLORES = { pendiente: '#fb923c', pendiente_tratamiento: '#f97316', pendiente_antecedentes: '#eab308', en_revision: '#38bdf8', en_gestion: '#a855f7',
+            resuelto: '#22c55e', gestionada: '#10b981', no_procede: '#64748b', rechazada: '#ef4444', cerrada: '#475569', anulada: '#14b8a6' };
+        function gnTipo(n) {
+            if (multaEsCategoriaNovedadMulta(n.categoria)) return 'multa';
+            if (reclamoEsCategoriaNovedad(n.categoria)) return 'reclamo';
+            return 'novedad';
+        }
+        function gnFecha(ymd) {
+            var p = String(ymd || '').split('-');
+            return p.length === 3 ? p[2] + '-' + p[1] + '-' + p[0] : '';
+        }
+        function gnResumen(g) {
+            var out = [];
+            if (g.responsable && GN_RESP[g.responsable]) out.push('A cargo: ' + GN_RESP[g.responsable]);
+            if (g.prioridad && g.prioridad !== 'normal' && GN_PRIO[g.prioridad]) out.push('Prioridad ' + GN_PRIO[g.prioridad].toLowerCase());
+            if (g.plazo) out.push('Plazo: ' + gnFecha(g.plazo));
+            return out.join(' · ');
+        }
+        function gnDe(n) {
+            if (!n) return null;
+            var cor = Number(n.correlativo);
+            var tipo = gnTipo(n);
+            var colas = window._gnColas || {};
+            if (tipo === 'multa') {
+                var m = (colas.multa || {})[cor];
+                if (!m || !(m.estadoGestion || m.anulada)) return null;
+                var em = m.anulada ? 'anulada' : String(m.estadoGestion);
+                return { tipo: tipo, estado: em, label: (MULTA_ESTADOS_GESTION[em] || {}).label || em, obs: String(m.observacionAdmin || '').trim(), color: GN_COLORES[em] };
+            }
+            if (tipo === 'reclamo') {
+                var r = (colas.reclamo || {})[cor] || reclamoBuscarEnLista(window._reclamosGestion || [], cor);
+                if (!r || !r.estadoGestion) return null;
+                var er = reclamoEstadoRegistro(r);
+                return { tipo: tipo, estado: er, label: RECLAMO_ESTADOS_GESTION[er].label, obs: String(r.observacionAdmin || '').trim(), color: GN_COLORES[er] };
+            }
+            var g = n.gestionAdmin;
+            if (!g || !GN_ESTADOS[g.estado]) return null;
+            var e = GN_ESTADOS[g.estado];
+            return { tipo: tipo, estado: g.estado, label: e.label, obs: String(g.obs || '').trim(), color: e.color, extra: gnResumen(g), fin: !!e.fin };
+        }
+        function gnGrupo(g) {
+            if (!g) return 'sin';
+            if (g.tipo === 'novedad') return g.fin ? 'cerrada' : 'abierta';
+            return /^(resuelto|no_procede|gestionada|rechazada|cerrada|anulada)$/.test(g.estado) ? 'cerrada' : 'abierta';
+        }
+        function gnEstadoHtml(g, enLinea) {
+            if (!g) return '';
+            return '<span class="cons-estado' + (enLinea ? '' : ' gn-estado') + '" style="--cons-c:' + (g.color || '#64748b') + ';" title="Estado de seguimiento">' + escaparHtmlModuloConserjeria(g.label) + '</span>';
+        }
+        function gnObsHtml(g) {
+            if (!g || (!g.obs && !g.extra)) return '';
+            var esc = escaparHtmlModuloConserjeria;
+            return '<div class="gn-obs" style="--gn-c:' + (g.color || '#38bdf8') + ';">' +
+                (g.obs ? '<strong>' + (g.tipo === 'novedad' ? 'Indicaciones:' : 'Administración:') + '</strong> ' + esc(g.obs) : '<strong>Seguimiento</strong>') +
+                (g.extra ? '<small>' + esc(g.extra) + '</small>' : '') + '</div>';
+        }
+        function gnBotonHtml(n, cor) {
+            var tipo = gnTipo(n);
+            var txt = tipo === 'multa' ? 'Multa' : (tipo === 'reclamo' ? 'Reclamo' : 'Seguimiento');
+            var tit = tipo === 'multa' ? 'Abrir la gestión de esta multa' : (tipo === 'reclamo' ? 'Abrir la gestión de este reclamo' : 'Dar seguimiento a esta novedad');
+            return '<button type="button" class="gn-btn" onclick="gestionarNovedadConserjeriaGestion(' + cor + ')" title="' + tit + '">' + txt + '</button>';
+        }
+        async function gnEscuchar() {
+            if (window._gnEscucha) return;
+            window._gnEscucha = true;
+            window._gnColas = { multa: {}, reclamo: {} };
+            try {
+                var sdb = await obtenerDbConserjeriaOperativa();
+                [['multa', 'multas_desde_novedad'], ['reclamo', 'reclamos_desde_novedad']].forEach(function (par) {
+                    sdb.collection(par[1]).onSnapshot(function (snap) {
+                        var map = {};
+                        snap.forEach(function (doc) {
+                            var d = doc.data() || {};
+                            map[Number(d.correlativo != null ? d.correlativo : doc.id)] = d;
+                        });
+                        window._gnColas[par[0]] = map;
+                        gnRefrescar();
+                    }, function (e) { console.warn('[conserjeria-modulo] ' + par[1], e); });
+                });
+            } catch (e) {
+                window._gnEscucha = false;
+            }
+        }
+        function gnRefrescar() {
+            if (!window._moduloConserjeriaCache) return;
+            consPintarNovedades();
+            pintarDestacadasModuloConserjeria();
+        }
+        function gnNotaCuerpo(n) {
+            var esc = reclamoEscHtml;
+            var ni = niVisibleGestion(n.notaInterna);
+            var resp = niRespuestasGestion(niListaGestion(n.correlativo));
+            var html = ni ? '<p>' + esc(ni).replace(/\n/g, '<br>') + '</p>' : '';
+            resp.slice(-3).forEach(function (r) {
+                html += '<p><i class="fa-solid fa-reply" aria-hidden="true"></i> <strong>' + esc(r.autor || r.conserje || '—') + ':</strong> ' + esc(r.texto || '') + '</p>';
+            });
+            if (!ni && !resp.length) html += '<p style="color:var(--gray-500);">Sin nota interna.</p>';
+            return html + '<button type="button" class="btn btn-secondary gn-nota" data-gn-nota="' + Number(n.correlativo) + '">' + (ni || resp.length ? 'Ver y responder nota interna' : 'Agregar nota interna') + '</button>';
+        }
+        function gnNotaHtml(n) {
+            return '<div class="reclamo-detalle-sec"><h4>Nota interna</h4>' + gnNotaCuerpo(n) + '</div>';
+        }
+        function gnBind() {
+            var m = document.getElementById('modalSeguimientoNovedad');
+            if (m._bound) return;
+            m._bound = true;
+            var est = document.getElementById('gnEstados');
+            est.innerHTML = Object.keys(GN_ESTADOS).map(function (k) {
+                var e = GN_ESTADOS[k];
+                return '<button type="button" class="gn-est" role="radio" aria-checked="false" data-gn-est="' + k + '" style="--gn-c:' + e.color + ';"><i class="fa-solid ' + e.icono + '" aria-hidden="true"></i><span><strong>' + e.label + '</strong><small>' + e.desc + '</small></span></button>';
+            }).join('');
+            m.addEventListener('click', function (ev) {
+                if (ev.target === m) return gnCerrar();
+                var b = ev.target.closest('[data-gn-est]');
+                if (b && !b.disabled) {
+                    var k = b.getAttribute('data-gn-est');
+                    gnElegir(k);
+                    if (k === 'accion_conserjeria') document.getElementById('gnResponsable').value = 'conserjeria';
+                    return;
+                }
+                var nb = ev.target.closest('[data-gn-nota]');
+                if (nb) {
+                    ev.stopPropagation();
+                    gnCerrar();
+                    window.abrirNotasNovedadConserjeriaGestion(Number(nb.getAttribute('data-gn-nota')));
+                }
+            });
+            document.getElementById('gnCerrar').addEventListener('click', gnCerrar);
+            document.getElementById('gnGuardar').addEventListener('click', function () { gnGuardar(false); });
+            document.getElementById('gnQuitar').addEventListener('click', async function () {
+                if (await confirmarAccion('¿Quitar el seguimiento de esta novedad?', 'Quitar seguimiento')) gnGuardar(true);
+            });
+        }
+        function gnCerrar() {
+            cerrarOverlayGestion('modalSeguimientoNovedad');
+            window._gnCor = null;
+        }
+        function gnElegir(k) {
+            window._gnEstado = k;
+            document.querySelectorAll('#gnEstados [data-gn-est]').forEach(function (b) { b.setAttribute('aria-checked', String(b.getAttribute('data-gn-est') === k)); });
+        }
+        window.gestionarNovedadConserjeriaGestion = async function (cor) {
+            cor = Number(cor);
+            var n = niNovGestion(cor);
+            var avisar = function (t, h) { if (typeof mostrarAlerta === 'function') mostrarAlerta(t, h || 'Conserjería'); };
+            if (!n) return avisar('No se encontró la novedad.');
+            var tipo = gnTipo(n);
+            if (tipo === 'reclamo') {
+                if (typeof usuarioPuedeVerTab === 'function' && !usuarioPuedeVerTab('dashboard')) return avisar('Su usuario no tiene acceso a la gestión de reclamos.', 'Reclamos');
+                bindUiReclamosGestionEstados();
+                var r = reclamoBuscarEnLista(window._reclamosGestion || [], cor);
+                if (!r) r = reclamoBuscarEnLista(await sincronizarReclamosDesdeConserjeria(), cor);
+                if (r) return abrirDetalleReclamo(r.id);
+                return avisar('Este reclamo aún no está sincronizado. Revíselo en el Panel de Control.', 'Reclamos');
+            }
+            if (tipo === 'multa') {
+                if (typeof usuarioPuedeVerTab === 'function' && !usuarioPuedeVerTab('multas')) return avisar('Su usuario no tiene acceso al módulo Multas.', 'Multas');
+                bindUiMultasGestionEstados();
+                var buscarM = async function () {
+                    var l = typeof obtenerDatosMes === 'function' ? await obtenerDatosMes('multas') : [];
+                    return (l || []).find(function (x) { return x && Number(x.novedadCorrelativo) === cor; });
+                };
+                var mu = await buscarM();
+                if (!mu) {
+                    try { await sincronizarMultasDesdeConserjeria(); } catch (eM) {}
+                    mu = await buscarM();
+                }
+                if (mu) return abrirDetalleMulta(mu.id);
+                return avisar('Esta multa no está en el período actual. Gestione su estado desde el módulo Multas.', 'Multas');
+            }
+            gnBind();
+            window._gnCor = cor;
+            var g = n.gestionAdmin && GN_ESTADOS[n.gestionAdmin.estado] ? n.gestionAdmin : {};
+            var esc = reclamoEscHtml;
+            var clave = n.catClave || categoriaNovedadGestion(n.categoria) || String(n.categoria || '').toLowerCase();
+            var cat = n.esAdmin ? 'Administrativa' : (etiquetaCategoriaNovedadGestion(clave) || n.categoria || 'General');
+            var etq = etiquetaLibroNovedadGestion(n);
+            document.getElementById('gnTitulo').textContent = 'Seguimiento de novedad' + (etq !== '—' ? ' ' + etq : '');
+            var ori = document.getElementById('gnOrigen');
+            ori.style.setProperty('--gn-c', n.esAdmin ? '#d4a017' : estiloBadgeCategoriaNovedad(clave).accent);
+            ori.innerHTML = '<small>' + esc([cat, n.fecha, String(n.hora || '').slice(0, 5), n.conserje, n.depto ? 'Unidad ' + n.depto : ''].filter(Boolean).join(' · ')) + '</small>' + esc(n.texto || 'Sin descripción.');
+            gnElegir(g.estado || 'revisada');
+            document.getElementById('gnPrioridad').value = GN_PRIO[g.prioridad] ? g.prioridad : 'normal';
+            document.getElementById('gnResponsable').value = GN_RESP[g.responsable] ? g.responsable : 'administracion';
+            document.getElementById('gnPlazo').value = g.plazo || '';
+            document.getElementById('gnObs').value = g.obs || '';
+            document.getElementById('gnNota').innerHTML = '<p><strong>Nota interna</strong></p>' + gnNotaCuerpo(n);
+            var hist = Array.isArray(g.historial) ? g.historial : [];
+            var hw = document.getElementById('gnHistorialWrap');
+            hw.hidden = !hist.length;
+            hw.open = false;
+            document.getElementById('gnHistorial').innerHTML = hist.map(function (h) {
+                var e = GN_ESTADOS[h.estado] || { label: h.estado || '' };
+                return '<li>' + esc(new Date(h.at).toLocaleString('es-CL', { dateStyle: 'short', timeStyle: 'short' })) + ' · ' + esc(h.por || 'Gestión') + ' · <strong>' + esc(e.label) + '</strong>' + (h.obs ? ': ' + esc(h.obs) : '') + '</li>';
+            }).join('');
+            var puede = niPuedeGestion();
+            ['gnPrioridad', 'gnResponsable', 'gnPlazo', 'gnObs'].forEach(function (k) { document.getElementById(k).disabled = !puede; });
+            document.querySelectorAll('#gnEstados [data-gn-est]').forEach(function (b) { b.disabled = !puede; });
+            document.getElementById('gnGuardar').hidden = !puede;
+            document.getElementById('gnQuitar').hidden = !puede || !g.estado;
+            abrirOverlayGestion('modalSeguimientoNovedad');
+        };
+        async function gnGuardar(quitar) {
+            var cor = Number(window._gnCor);
+            var n = niNovGestion(cor);
+            var btn = document.getElementById('gnGuardar');
+            if (!n || !niPuedeGestion() || btn.disabled) return;
+            var prev = n.gestionAdmin || {};
+            var nuevo = {
+                estado: window._gnEstado,
+                prioridad: document.getElementById('gnPrioridad').value,
+                responsable: document.getElementById('gnResponsable').value,
+                plazo: document.getElementById('gnPlazo').value || '',
+                obs: String(document.getElementById('gnObs').value || '').trim()
+            };
+            if (!quitar && Object.keys(nuevo).every(function (k) { return String(prev[k] || '') === nuevo[k]; })) return gnCerrar();
+            var gestionAdmin = null;
+            if (!quitar) {
+                var at = new Date().toISOString();
+                var por = niAutorGestion();
+                gestionAdmin = Object.assign(nuevo, { at: at, por: por,
+                    historial: [{ at: at, por: por, estado: nuevo.estado, obs: nuevo.obs }].concat(prev.historial || []).slice(0, 20) });
+            }
+            btn.disabled = true;
+            try {
+                var sdb = await obtenerDbConserjeriaOperativa();
+                await sdb.collection('novedades').doc(String(cor)).update({ gestionAdmin: gestionAdmin });
+                niAplicarNovGestion(cor, { gestionAdmin: gestionAdmin });
+                if (typeof window.registrarMovimiento === 'function') {
+                    window.registrarMovimiento('actualizar', 'conserjeria', 'Seguimiento de novedad ' + etiquetaLibroNovedadGestion(n) + ': ' + (gestionAdmin ? GN_ESTADOS[gestionAdmin.estado].label : 'quitado'));
+                }
+                gnCerrar();
+                gnRefrescar();
+                if (typeof mostrarToast === 'function') mostrarToast(gestionAdmin ? 'Seguimiento guardado. Conserjería recibirá el aviso en su campana.' : 'Seguimiento quitado.', 'success');
+            } catch (e) {
+                console.warn('[conserjeria-modulo] Seguimiento:', e);
+                if (typeof mostrarAlerta === 'function') mostrarAlerta('No se pudo guardar el seguimiento de la novedad.', 'Error');
             } finally {
                 btn.disabled = false;
             }
@@ -44074,7 +44409,7 @@ ${cfgApp('fnGarantiaAseo') ? `      <tr><td style="padding:0 20px 12px;">
                     '<p><strong>Departamento:</strong> ' + reclamoEscHtml(r.depto || '—') + '</p></div>' +
                     '<div class="reclamo-detalle-sec"><h4>Reclamo</h4>' +
                     '<p>' + reclamoEscHtml(texto || 'Sin descripción.').replace(/\n/g, '<br>') + '</p>' +
-                    (r.notaInterna ? '<p><em>Nota interna:</em> ' + reclamoEscHtml(r.notaInterna) + '</p>' : '') + '</div>' +
+                    '</div>' + gnNotaHtml(niNovGestion(r.correlativo) || r) +
                     '<div class="reclamo-detalle-sec"><h4>Gestión administrativa</h4>' +
                     '<p><strong>Estado actual:</strong> ' + reclamoHtmlEstado(r) + '</p>' +
                     '<p><strong>Última revisión:</strong> ' + reclamoEscHtml(r.revisadoAt ? (function () { try { return new Date(r.revisadoAt).toLocaleString('es-CL'); } catch (eR) { return r.revisadoAt; } })() : 'Aún no revisada') + (r.revisadoPor ? ' · ' + reclamoEscHtml(r.revisadoPor) : '') + '</p>' +
@@ -44141,6 +44476,13 @@ ${cfgApp('fnGarantiaAseo') ? `      <tr><td style="padding:0 20px 12px;">
                         sec.hidden = false;
                         if (sec.scrollIntoView) setTimeout(function () { sec.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 80);
                     }
+                    return;
+                }
+                var notaB = t.closest('[data-gn-nota]');
+                if (notaB) {
+                    var corN = Number(notaB.getAttribute('data-gn-nota'));
+                    cerrarDetalleReclamo();
+                    window.abrirNotasNovedadConserjeriaGestion(corN);
                     return;
                 }
                 var rev = t.closest('[data-revisar-reclamo]');
