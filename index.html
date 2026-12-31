@@ -18908,6 +18908,69 @@ window.ARTURO_CARGA_CFG = {
             return cfgApp('correosCopiaBloqueada').some(function (x) { return x.toLowerCase() === e; });
         }
 
+        /**
+         * Ordena el HTML de un correo antes de enviarlo: lo que haya quedado fuera de la plantilla
+         * (antes de <html> o después de </html>) se mueve dentro del cuerpo, y las notas sueltas se
+         * reubican junto al contenido. Así ningún correo muestra bloques fuera del diseño.
+         */
+        function correoPieIndice(html) {
+            var re = /Comunicaci(?:&oacute;|ó)n oficial de administraci(?:&oacute;|ó)n\./g, m, ult = -1;
+            while ((m = re.exec(html))) ult = m.index;
+            if (ult < 0) return -1;
+            var tr = html.lastIndexOf('<tr', ult);
+            return tr >= 0 ? tr : -1;
+        }
+        function correoCierreFila(html, trStart) {
+            var re = /<\/?tr\b[^>]*>/gi, depth = 0, m;
+            re.lastIndex = trStart;
+            while ((m = re.exec(html))) {
+                if (m[0].charAt(1) === '/') {
+                    depth--;
+                    if (depth === 0) return m.index + m[0].length;
+                } else depth++;
+            }
+            return -1;
+        }
+        function correoFinCabecera(html) {
+            var m = /border-bottom:\s*3px solid/i.exec(html);
+            if (!m) return -1;
+            var tr = html.lastIndexOf('<tr', m.index);
+            if (tr < 0) return -1;
+            return correoCierreFila(html, tr);
+        }
+        function correoFilaBloque(bloque) {
+            if (/^\s*<tr[\s>]/i.test(bloque)) return bloque;
+            return '<tr><td style="padding: 8px 28px 12px 28px;">' + bloque + '</td></tr>';
+        }
+        function correoInsertarEnCuerpo(html, bloque, alInicio) {
+            if (!bloque) return html;
+            var fila = correoFilaBloque(bloque);
+            if (alInicio) {
+                var finCab = correoFinCabecera(html);
+                if (finCab > 0) return html.slice(0, finCab) + fila + html.slice(finCab);
+            }
+            var pie = correoPieIndice(html);
+            if (pie >= 0) return html.slice(0, pie) + fila + html.slice(pie);
+            var body = String(html).toLowerCase().lastIndexOf('</body>');
+            if (body >= 0) return html.slice(0, body) + fila + html.slice(body);
+            return alInicio ? bloque + html : html + bloque;
+        }
+        function ordenarHtmlCorreo(html) {
+            if (!html || typeof html !== 'string' || !/<html[\s>]/i.test(html)) return html;
+            var ini = html.search(/<!doctype|<html[\s>]/i);
+            var finTag = html.toLowerCase().lastIndexOf('</html>');
+            if (ini < 0 || finTag < 0) return html;
+            var antes = html.slice(0, ini).trim(), despues = html.slice(finTag + 7).trim();
+            html = html.slice(ini, finTag + 7);
+            /* Nota final agregada justo después del pie: pasa a ir antes del pie. */
+            var nota = /^\s*(<div style="margin: 18px 0 0 0; padding: 12px 14px; background: #fffbeb;[\s\S]*?<\/div>)\s*$/.exec(despues);
+            if (nota) { despues = ''; html = correoInsertarEnCuerpo(html, nota[1], false); }
+            var sobra = (antes + despues).trim();
+            if (sobra) html = correoInsertarEnCuerpo(html, sobra, !!antes && !despues);
+            return html;
+        }
+        window.ordenarHtmlCorreo = ordenarHtmlCorreo;
+
         // Función para enviar correos usando Firebase Extensions (Trigger Email)
         /** Lista única de correos válidos: acepta string, string con comas, o array (para un solo envío a varios). */
         function normalizarListaCorreosDestino(correo) {
@@ -19013,7 +19076,9 @@ window.ARTURO_CARGA_CFG = {
 
                 // Si hay HTML, agregarlo al mensaje
                 if (html) {
+                    html = ordenarHtmlCorreo(html);
                     mailData.message.html = html;
+                    mailData.message.text = htmlATextoPlanoEmail(html);
                 }
 
                 // Si hay adjuntos, procesarlos y agregarlos al correo
@@ -19138,64 +19203,54 @@ window.ARTURO_CARGA_CFG = {
                     
                     // Agregar enlaces de descarga al HTML del correo (si se subieron a Storage)
                     if (linksAdjuntos.length > 0 && html) {
+                        const escLink = (v) => String(v == null ? '' : v).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+                        const listaConMarcador = /<!-- ENLACES_ADJUNTOS_LISTA(?: (#[0-9a-fA-F]{3,8}))? -->/.test(html);
                         let htmlConEnlaces = html;
-                        
-                        // Crear HTML de enlaces con estilo alineado
-                        const enlacesHTML = `
-                  <table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%" style="background-color: #f0f7ff; border-left: 4px solid #1976d2; border-radius: 4px;">
-                    <tr>
-                      <td style="padding: 12px 14px;">
-                        <ul style="margin: 0; padding-left: 20px;">
-                          ${linksAdjuntos.map(link => `
-                            <li style="margin-bottom: 8px;">
-                              <a href="${link.url}" target="_blank" style="color: #1976d2; text-decoration: none; font-weight: 500; font-size: 14px;">
-                                📄 ${link.nombre}
-                              </a>
-                            </li>
-                          `).join('')}
-                        </ul>
-                        <p style="margin: 10px 0 0 0; font-size: 12px; color: #666;">
-                          Puede descargar los reportes haciendo clic en los enlaces arriba.
-                        </p>
-                      </td>
-                    </tr>
-                  </table>
-                        `;
-                        
-                        const marcaLista = htmlConEnlaces.match(/<!-- ENLACES_ADJUNTOS_LISTA(?: (#[0-9a-fA-F]{3,8}))? -->/);
-                        if (marcaLista) {
+                        if (listaConMarcador) {
+                            // Plantillas que muestran la lista de descargas dentro de su propio recuadro.
+                            const marcaLista = html.match(/<!-- ENLACES_ADJUNTOS_LISTA(?: (#[0-9a-fA-F]{3,8}))? -->/);
                             const colorLista = marcaLista[1] || '#1976d2';
                             const lista = linksAdjuntos.map(link =>
-                                `<p style="margin: 8px 0 0 0; font-size: 13px;"><a href="${link.url}" target="_blank" style="color: ${colorLista}; font-weight: 700; text-decoration: underline;">Descargar ${link.nombre}</a></p>`
+                                `<p style="margin: 8px 0 0 0; font-size: 13px;"><a href="${escLink(link.url)}" target="_blank" style="color: ${colorLista}; font-weight: 700; text-decoration: underline;">Descargar ${escLink(link.nombre)}</a></p>`
                             ).join('');
-                            htmlConEnlaces = htmlConEnlaces.replace(marcaLista[0], lista);
-                        } else if (htmlConEnlaces.includes('<!-- ENLACES_ADJUNTOS_AQUI -->')) {
-                            htmlConEnlaces = htmlConEnlaces.replace('<!-- ENLACES_ADJUNTOS_AQUI -->', enlacesHTML);
+                            htmlConEnlaces = html.replace(marcaLista[0], lista);
+                            if (!html.includes('<!-- SIN_ENLACES_ADJUNTOS -->')) mailData.message.html = htmlConEnlaces;
                         } else {
-                            // Fallback: Insertar antes del cierre del body o al final del contenido
-                            if (htmlConEnlaces.includes('</body>')) {
-                                htmlConEnlaces = htmlConEnlaces.replace('</body>', enlacesHTML + '</body>');
-                            } else if (htmlConEnlaces.includes('</html>')) {
-                                htmlConEnlaces = htmlConEnlaces.replace('</html>', enlacesHTML + '</html>');
-                            } else {
-                                // Agregar al final del contenido principal
-                                const cierreDiv = htmlConEnlaces.lastIndexOf('</div>');
-                                if (cierreDiv > -1) {
-                                    htmlConEnlaces = htmlConEnlaces.substring(0, cierreDiv) + enlacesHTML + htmlConEnlaces.substring(cierreDiv);
-                                } else {
-                                    htmlConEnlaces += enlacesHTML;
+                            // Un solo recuadro con los archivos: adjuntos al correo o, si no caben, enlaces de descarga.
+                            const nombresAdjuntos = (mailData.attachments || []).map(a => a && a.filename).filter(Boolean);
+                            const nombresCaja = nombresAdjuntos.length ? nombresAdjuntos : linksAdjuntos.map(l => l.nombre);
+                            const plural = nombresCaja.length > 1;
+                            const listaHtml = (conLinks) => {
+                                const items = conLinks ? linksAdjuntos : nombresCaja.map(n => ({ nombre: n }));
+                                return '<ul style="margin: 6px 0 0 0; padding-left: 20px;">' + items.map(l =>
+                                    '<li style="margin-bottom: 4px; font-size: 13px; color: #333333;">' + (conLinks
+                                        ? `<a href="${escLink(l.url)}" target="_blank" style="color: #1565c0; font-weight: 600; text-decoration: underline;">${escLink(l.nombre)}</a>`
+                                        : escLink(l.nombre)) + '</li>').join('') + '</ul>';
+                            };
+                            const caja = (titulo, texto, conLinks) => '<table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%" style="background-color: #f0f7ff; border-radius: 8px; border: 1px solid #bbdefb;"><tr><td style="padding: 12px 14px;">' +
+                                `<p style="margin: 0 0 4px 0; font-size: 13px; color: #1565c0; font-weight: 700;">${titulo}</p>` +
+                                `<p style="margin: 0; font-size: 13px; color: #333333; line-height: 1.5;">${texto}</p>` + listaHtml(conLinks) + '</td></tr></table>';
+                            const cajaAdjunta = caja(plural ? 'Archivos adjuntos' : 'Archivo adjunto', plural ? 'Estos archivos se envían adjuntos a este correo.' : 'Este archivo se envía adjunto a este correo.', false);
+                            const pluralEnlaces = linksAdjuntos.length > 1;
+                            const cajaEnlaces = caja(pluralEnlaces ? 'Archivos para descargar' : 'Archivo para descargar', 'Por su tamaño, ' + (pluralEnlaces ? 'los archivos se descargan' : 'el archivo se descarga') + ' desde estos enlaces:', true);
+                            const marca = '<!-- ENLACES_ADJUNTOS_AQUI -->';
+                            const conCajaPrevia = /Documento adjunto/.test(html) && html.includes(marca);
+                            const poner = (base, bloque) => {
+                                if (conCajaPrevia) {
+                                    const k = base.indexOf(marca);
+                                    const a = base.lastIndexOf('<table', k), b = base.indexOf('</table>', k);
+                                    if (a >= 0 && b > k) return base.slice(0, a) + bloque + base.slice(b + 8);
                                 }
-                            }
+                                if (base.includes(marca)) return base.replace(marca, bloque);
+                                return correoInsertarEnCuerpo(base, bloque, false);
+                            };
+                            htmlConEnlaces = poner(html, cajaEnlaces);
+                            if (!html.includes('<!-- SIN_ENLACES_ADJUNTOS -->')) mailData.message.html = poner(html, cajaAdjunta);
                         }
-                        
-                        if (html.includes('<!-- SIN_ENLACES_ADJUNTOS -->')) {
-                            htmlEnlacesSoloSiSinAdjuntos = htmlConEnlaces;
-                        } else {
-                            mailData.message.html = htmlConEnlaces;
-                            console.log('✅ Enlaces de adjuntos agregados al HTML del correo');
-                        }
+                        htmlEnlacesSoloSiSinAdjuntos = htmlConEnlaces;
+                        if (mailData.message.html) mailData.message.text = htmlATextoPlanoEmail(mailData.message.html);
                     }
-                    
+
                     enlacesStorageAdjuntos = linksAdjuntos.length;
                     console.log('📎 Resumen de adjuntos procesados:', {
                         adjuntosDirectos: mailData.attachments.length,
@@ -19367,6 +19422,7 @@ window.ARTURO_CARGA_CFG = {
                     console.warn('⚠️ Correo demasiado grande para Firestore. Se envía con enlaces de Storage y sin adjuntos embebidos.');
                     delete mailData.message.attachments;
                     if (htmlEnlacesSoloSiSinAdjuntos) mailData.message.html = htmlEnlacesSoloSiSinAdjuntos;
+                    mailData.message.text = htmlATextoPlanoEmail(mailData.message.html || '');
                 }
                 if (bytesDocCorreo() > LIMITE_DOC_CORREO) {
                     return { exito: false, error: 'El contenido del correo supera el tamaño máximo permitido (~1 MB). El correo no se envió.' };
@@ -20320,9 +20376,20 @@ window.ARTURO_CARGA_CFG = {
         }
         window.enviarCorreoPostventaPendientesSeleccion = enviarCorreoPostventaPendientesSeleccion;
         
+        function ordenarLecturasAguaCreciente(lecturas) {
+            return (Array.isArray(lecturas) ? lecturas.slice() : []).sort(function (a, b) {
+                const ua = String((a && a.unidad) || '').trim();
+                const ub = String((b && b.unidad) || '').trim();
+                const cmpUnidad = ua.localeCompare(ub, 'es', { numeric: true, sensitivity: 'base' });
+                if (cmpUnidad !== 0) return cmpUnidad;
+                return String((a && a.mes) || '').localeCompare(String((b && b.mes) || ''));
+            });
+        }
+
         // Función auxiliar para generar el Excel de lecturas de agua exactamente como lo hace el módulo
         async function generarExcelLecturasAguaComoAdjunto(lecturas, mes, nombreMes) {
             try {
+                lecturas = ordenarLecturasAguaCreciente(lecturas);
                 const nombreComunidad = await obtenerNombreComunidad();
                 const nombreArchivo = `Lecturas_Agua_Caliente_${(nombreComunidad || 'Comunidad').replace(/\s+/g, '_')}_${mes}.xls`;
                 
@@ -20512,19 +20579,19 @@ window.ARTURO_CARGA_CFG = {
                 }
                 
                 // Generar HTML del correo
-                let html = await generarCorreoNotificacionLecturasAgua(nombreComunidad, nombreMes, '');
                 const adjuntosReporte = [adjunto];
+                let fotosMed = null;
                 if (window.AguaMedidores) {
                     try {
                         mostrarProgreso('Preparando fotos de medidores adicionales...');
-                        const fotosMed = await window.AguaMedidores.paraCorreo(mesReporte);
+                        fotosMed = await window.AguaMedidores.paraCorreo(mesReporte);
                         adjuntosReporte.push.apply(adjuntosReporte, fotosMed.adjuntos);
-                        if (fotosMed.html) html += fotosMed.html;
                     } catch (eFotos) {
                         console.warn('No se pudieron preparar las fotos de medidores:', eFotos);
                     }
                     ocultarProgreso();
                 }
+                const html = await generarCorreoNotificacionLecturasAgua(nombreComunidad, nombreMes, '', fotosMed);
                 const asunto = `Reporte de Lecturas de Agua - ${nombreComunidad} - ${nombreMes}`;
                 const mapPlant = await obtenerPlantillasCorreoModulosMap();
                 const bloqueTpl = obtenerBloquePlantillaModulo(mapPlant, 'reporteLecturasAgua');
@@ -20601,14 +20668,14 @@ window.ARTURO_CARGA_CFG = {
             if (tIni) {
                 const bloqueIni = '<div style="margin: 0 0 18px 0; padding: 12px 14px; background: #f8fafc; border-left: 4px solid #75BB21; border-radius: 4px; font-size: 14px; color: #1f2937; line-height: 1.55;">' +
                     escaparHtmlEmailUsuario(tIni).split(/\r?\n/).join('<br>') + '</div>';
-                html = bloqueIni + html;
+                html = /<html[\s>]/i.test(html) && typeof correoInsertarEnCuerpo === 'function' ? correoInsertarEnCuerpo(html, bloqueIni, true) : bloqueIni + html;
                 textoPlano = tIni + '\n\n' + textoPlano;
             }
             if (tFin) {
                 const bloqueFin = '<div style="margin: 18px 0 0 0; padding: 12px 14px; background: #fffbeb; border-left: 4px solid #f59e0b; border-radius: 4px; font-size: 14px; color: #1f2937; line-height: 1.55;">' +
                     '<span style="display:block;margin-bottom:6px;font-weight:700;color:#b45309;font-size:12px;text-transform:uppercase;letter-spacing:0.04em;">Notas</span>' +
                     escaparHtmlEmailUsuario(tFin).split(/\r?\n/).join('<br>') + '</div>';
-                html = html + bloqueFin;
+                html = /<html[\s>]/i.test(html) && typeof correoInsertarEnCuerpo === 'function' ? correoInsertarEnCuerpo(html, bloqueFin, false) : html + bloqueFin;
                 textoPlano = textoPlano + '\n\n' + tFin;
             }
             return { html, textoPlano };
@@ -52482,7 +52549,7 @@ ${cfgApp('fnGarantiaAseo') ? `      <tr><td style="padding:0 20px 12px;">
         }
         window.generarPlantillaCorreoNotificacion = generarPlantillaCorreoNotificacion;
 
-        async function generarCorreoNotificacionLecturasAgua(nombreComunidad, nombreMes, mensajeAdicional) {
+        async function generarCorreoNotificacionLecturasAgua(nombreComunidad, nombreMes, mensajeAdicional, fotosMedidores) {
             var linkEsc = function (v) {
                 return String(v || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
             };
@@ -52501,6 +52568,15 @@ ${cfgApp('fnGarantiaAseo') ? `      <tr><td style="padding:0 20px 12px;">
                         </tr>
                     </table>
                 `;
+            }
+            if (fotosMedidores && fotosMedidores.total) {
+                var uno = fotosMedidores.total === 1;
+                contenido += '<p style="margin: 10px 0 0 0; font-size: 14px; color: #333333; line-height: 1.55;">También se ' + (uno ? 'adjunta la foto' : 'adjuntan las fotos') + ' de ' + (uno ? 'un medidor adicional' : fotosMedidores.total + ' medidores adicionales') + ': <strong>' + (fotosMedidores.titulos || []).map(linkEsc).join(', ') + '</strong>.</p>';
+                if (fotosMedidores.enlaces && fotosMedidores.enlaces.length) {
+                    contenido += '<p style="margin: 6px 0 0 0; font-size: 13px; color: #333333; line-height: 1.5;">Fotos disponibles por enlace: ' + fotosMedidores.enlaces.map(function (f) {
+                        return '<a href="' + linkEsc(f.url) + '" target="_blank" style="color: #1565c0; font-weight: 600;">' + linkEsc(f.titulo) + '</a>';
+                    }).join(' · ') + '</p>';
+                }
             }
             return generarPlantillaCorreoNotificacion('Lecturas de Agua Caliente', nombreComunidad, nombreMes, contenido, true);
         }
@@ -53650,7 +53726,7 @@ ${cfgApp('fnGarantiaAseo') ? `      <tr><td style="padding:0 20px 12px;">
         };
 
         async function exportarLecturasAguaExcel() {
-            const lecturas = await obtenerDatosMes('lecturasAguaCaliente');
+            const lecturas = ordenarLecturasAguaCreciente(await obtenerDatosMes('lecturasAguaCaliente'));
             if (!lecturas || lecturas.length === 0) {
                 mostrarAlerta('No hay lecturas de agua caliente para exportar en este mes.', 'Sin Datos');
                 return;
@@ -85247,16 +85323,7 @@ ${cfgApp('fnGarantiaAseo') ? `      <tr><td style="padding:0 20px 12px;">
                     enlaces.push(f);
                 }
             }
-            var html = '';
-            if (fotos.length) {
-                html = '<table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%" style="margin-top:14px;background-color:#f0f9ff;border-left:4px solid #0e7490;border-radius:4px;"><tr><td style="padding:12px 14px;">' +
-                    '<p style="margin:0 0 6px 0;font-size:13px;font-weight:700;color:#0e7490;">Fotos de medidores adicionales</p><ul style="margin:0;padding-left:18px;">' +
-                    fotos.map(function (f) {
-                        return '<li style="margin-bottom:4px;font-size:13px;color:#333;">' + esc(f.titulo) + (enlaces.indexOf(f) >= 0 ? ' · <a href="' + esc(f.url) + '" target="_blank" style="color:#0e7490;">Ver foto</a>' : '') + '</li>';
-                    }).join('') + '</ul><p style="margin:8px 0 0 0;font-size:12px;color:#666;">' +
-                    (adjuntos.length ? 'Las fotos van adjuntas a este correo.' : '') + (enlaces.length ? ' Las fotos marcadas con «Ver foto» se abren desde el enlace.' : '') + '</p></td></tr></table>';
-            }
-            return { total: fotos.length, adjuntos: adjuntos, html: html };
+            return { total: fotos.length, adjuntos: adjuntos, titulos: fotos.map(function (f) { return f.titulo; }), enlaces: enlaces.map(function (f) { return { titulo: f.titulo, url: f.url }; }) };
         }
 
         function iniciar() {
