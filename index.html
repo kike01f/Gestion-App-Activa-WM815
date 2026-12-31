@@ -19285,18 +19285,27 @@ window.ARTURO_CARGA_CFG = {
                             // Un solo recuadro con los archivos: adjuntos al correo o, si no caben, enlaces de descarga.
                             const nombresAdjuntos = (mailData.attachments || []).map(a => a && a.filename).filter(Boolean);
                             const nombresCaja = nombresAdjuntos.length ? nombresAdjuntos : linksAdjuntos.map(l => l.nombre);
+                            const urlPorNombre = {};
+                            linksAdjuntos.forEach(function (l) {
+                                if (l && l.nombre && l.url) urlPorNombre[String(l.nombre)] = String(l.url);
+                            });
                             const plural = nombresCaja.length > 1;
-                            const listaHtml = (conLinks) => {
-                                const items = conLinks ? linksAdjuntos : nombresCaja.map(n => ({ nombre: n }));
-                                return '<ul style="margin: 6px 0 0 0; padding-left: 20px;">' + items.map(l =>
-                                    '<li style="margin-bottom: 4px; font-size: 13px; color: #333333;">' + (conLinks
-                                        ? `<a href="${escLink(l.url)}" target="_blank" style="color: #1565c0; font-weight: 600; text-decoration: underline;">${escLink(l.nombre)}</a>`
-                                        : escLink(l.nombre)) + '</li>').join('') + '</ul>';
+                            const listaHtml = (soloEnlaces) => {
+                                const items = soloEnlaces
+                                    ? linksAdjuntos
+                                    : nombresCaja.map(function (n) { return { nombre: n, url: urlPorNombre[String(n)] || '' }; });
+                                return '<ul style="margin: 6px 0 0 0; padding-left: 20px;">' + items.map(function (l) {
+                                    const nombre = escLink(l.nombre);
+                                    const cuerpo = l.url
+                                        ? `<a href="${escLink(l.url)}" target="_blank" rel="noopener noreferrer" style="color: #1565c0; font-weight: 600; text-decoration: underline;">${nombre}</a>`
+                                        : nombre;
+                                    return '<li style="margin-bottom: 4px; font-size: 13px; color: #333333;">' + cuerpo + '</li>';
+                                }).join('') + '</ul>';
                             };
-                            const caja = (titulo, texto, conLinks) => '<table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%" style="background-color: #f0f7ff; border-radius: 8px; border: 1px solid #bbdefb;"><tr><td style="padding: 12px 14px;">' +
+                            const caja = (titulo, texto, soloEnlaces) => '<table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%" style="background-color: #f0f7ff; border-radius: 8px; border: 1px solid #bbdefb;"><tr><td style="padding: 12px 14px;">' +
                                 `<p style="margin: 0 0 4px 0; font-size: 13px; color: #1565c0; font-weight: 700;">${titulo}</p>` +
-                                `<p style="margin: 0; font-size: 13px; color: #333333; line-height: 1.5;">${texto}</p>` + listaHtml(conLinks) + '</td></tr></table>';
-                            const cajaAdjunta = caja(plural ? 'Archivos adjuntos' : 'Archivo adjunto', plural ? 'Estos archivos se envían adjuntos a este correo.' : 'Este archivo se envía adjunto a este correo.', false);
+                                `<p style="margin: 0; font-size: 13px; color: #333333; line-height: 1.5;">${texto}</p>` + listaHtml(soloEnlaces) + '</td></tr></table>';
+                            const cajaAdjunta = caja(plural ? 'Archivos adjuntos' : 'Archivo adjunto', plural ? 'Estos archivos se envían adjuntos a este correo. Pulse cada nombre para abrirlo.' : 'Este archivo se envía adjunto a este correo. Pulse el nombre para abrirlo.', false);
                             const pluralEnlaces = linksAdjuntos.length > 1;
                             const cajaEnlaces = caja(pluralEnlaces ? 'Archivos para descargar' : 'Archivo para descargar', 'Por su tamaño, ' + (pluralEnlaces ? 'los archivos se descargan' : 'el archivo se descarga') + ' desde estos enlaces:', true);
                             const marca = '<!-- ENLACES_ADJUNTOS_AQUI -->';
@@ -67554,7 +67563,7 @@ ${cfgApp('fnGarantiaAseo') ? `      <tr><td style="padding:0 20px 12px;">
                         <tr><td style="padding: 12px 14px;"><p style="margin: 0; font-size: 14px; color: #333333; line-height: 1.5;">${linkEsc(mensajeAdicional)}</p></td></tr>
                     </table>`;
                 }
-                return generarPlantillaCorreoNotificacion('Comité — Mejoras cerradas', nombreComunidad, nombreMes, contenidoCerradas + '<!-- SIN_ENLACES_ADJUNTOS -->', true, true, 960);
+                return generarPlantillaCorreoNotificacion('Comité — Mejoras cerradas', nombreComunidad, nombreMes, contenidoCerradas, true, true, 960);
             }
 
             if (opciones.soloSeleccion) {
@@ -67595,7 +67604,7 @@ ${cfgApp('fnGarantiaAseo') ? `      <tr><td style="padding:0 20px 12px;">
                 <p style="margin: 14px 0 0 0; font-size: 13px; color: #555; line-height: 1.5;">
                     El Excel adjunto contiene el mismo detalle.
                 </p>`;
-                return generarPlantillaCorreoNotificacion('Comité — Propuestas', nombreComunidad, nombreMes, contenidoSel + '<!-- SIN_ENLACES_ADJUNTOS -->', true, true, 960);
+                return generarPlantillaCorreoNotificacion('Comité — Propuestas', nombreComunidad, nombreMes, contenidoSel, true, true, 960);
             }
 
             let contenido = `
@@ -67643,7 +67652,7 @@ ${cfgApp('fnGarantiaAseo') ? `      <tr><td style="padding:0 20px 12px;">
                         <tr><td style="padding: 12px 14px;"><p style="margin: 0; font-size: 14px; color: #333333; line-height: 1.5;">${linkEsc(mensajeAdicional)}</p></td></tr>
                     </table>`;
             }
-            return generarPlantillaCorreoNotificacion('Comité — Propuestas', nombreComunidad, nombreMes, contenido + '<!-- SIN_ENLACES_ADJUNTOS -->', true, true, 960);
+            return generarPlantillaCorreoNotificacion('Comité — Propuestas', nombreComunidad, nombreMes, contenido, true, true, 960);
         }
         window.generarCorreoNotificacionComite = generarCorreoNotificacionComite;
 
