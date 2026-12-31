@@ -85072,10 +85072,20 @@ ${cfgApp('fnGarantiaAseo') ? `      <tr><td style="padding:0 20px 12px;">
         #aguaMovil .am-msg.ok { --am-c: var(--am-ok); }
         #aguaMovil .am-msg > div { flex: 1; min-width: 0; }
         #aguaMovil .am-link { color: var(--am-ac2); font-weight: 700; text-decoration: underline; padding: 6px 0; font-size: 14px; display: inline-block; }
+        #aguaMovil .am-form { padding-top: 4px; }
+        #aguaMovil .am-form label { text-align: center; color: var(--am-mut); font-size: 15px; margin-bottom: 8px; }
+        #aguaMovil .am-form input.am-big { min-height: 84px; font-size: 40px; }
+        #aguaMovil .am-form input.am-big::placeholder { color: var(--am-mut); opacity: 0.35; }
+        #aguaMovil .am-res { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; min-height: 44px; padding: 10px 4px 8px; font-size: 15px; color: var(--am-mut); font-variant-numeric: tabular-nums; }
+        #aguaMovil .am-res b { color: var(--am-tx); font-size: 18px; }
+        #aguaMovil .am-res .ok b { color: var(--am-ok); }
+        #aguaMovil .am-res .warn b { color: var(--am-warn); }
+        #aguaMovil .am-res .err b { color: var(--am-err); }
+        #aguaMovil .am-acc { display: flex; gap: 8px; margin-top: 6px; }
+        #aguaMovil .am-mas { display: flex; justify-content: center; flex-wrap: wrap; gap: 4px 24px; margin-top: 10px; }
+        #aguaMovil .am-mas button { min-height: 44px; padding: 8px 4px; font-size: 15px; font-weight: 600; color: var(--am-mut); }
         #aguaMovil .am-rapidas { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
         #aguaMovil .am-rapidas .am-chip { font-size: 13px; min-height: 34px; padding: 4px 11px; }
-        #aguaMovil .am-rev { text-align: center; padding: 18px 12px; }
-        #aguaMovil .am-rev b { display: block; font-size: 42px; line-height: 1.2; font-variant-numeric: tabular-nums; letter-spacing: 0.03em; overflow-wrap: anywhere; }
         #aguaMovil .am-toast { position: absolute; left: 12px; right: 12px; bottom: calc(86px + env(safe-area-inset-bottom, 0px)); z-index: 2; padding: 12px 14px; border-radius: 12px; background: #065f46; color: #fff; font-size: 14px; font-weight: 600; display: flex; gap: 10px; align-items: center; box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3); pointer-events: none; }
         #aguaMovil .am-toast.err { background: #991b1b; }
         body.agua-movil-on { overflow: hidden !important; }
@@ -85090,11 +85100,11 @@ ${cfgApp('fnGarantiaAseo') ? `      <tr><td style="padding:0 20px 12px;">
     (function () {
         'use strict';
         var KEY = 'lecturasAguaCaliente';
-        var RAPIDAS = ['Sin consumo', 'Departamento desocupado', 'Medidor ilegible', 'Sin acceso al medidor', 'Posible filtración'];
+        var RAPIDAS = ['Sin consumo', 'Departamento desocupado', 'Sin acceso al medidor', 'Posible filtración'];
         var st = {
             abierto: false, mes: '', vista: 'pisos', piso: '', unidad: '', volver: 'piso',
             datos: [], hist: [], unidades: [], porK: {}, pisos: [], mediana: 0,
-            filtro: 'todas', filtroRev: 'todas', q: '', desc: false, todas: false, extras: [],
+            filtro: 'todas', filtroRev: 'todas', q: '', desc: true, todas: false, extras: [],
             ed: null, bloqueo: '', cargando: false, error: '', aviso: '',
             cola: [], enviando: false, falla: '', reintento: 0, intentos: 0,
             unsub: null, unsubL: null, escuchaMes: '', firma: '', tTabla: 0, hechas: 0, origen: ''
@@ -85216,7 +85226,11 @@ ${cfgApp('fnGarantiaAseo') ? `      <tr><td style="padding:0 20px 12px;">
                 u.cons = u.ant != null && u.actual != null ? r3(u.actual - u.ant) : null;
                 st.porK[k] = u;
                 return u;
-            }).sort(function (a, b) { return cmp(a.u, b.u); });
+            }).sort(function (a, b) {
+                var oa = a.piso === 'otros', ob = b.piso === 'otros';
+                if (oa !== ob) return oa ? 1 : -1;
+                return st.desc ? cmp(b.k, a.k) : cmp(a.k, b.k);
+            });
             todos.sort(function (a, b) { return a - b; });
             st.mediana = todos.length >= 5 ? todos[Math.floor(todos.length / 2)] : 0;
             if (!st.mediana) {
@@ -85264,7 +85278,7 @@ ${cfgApp('fnGarantiaAseo') ? `      <tr><td style="padding:0 20px 12px;">
             var limite = base > 0 ? Math.max(base * 2.5, base + piso) : 30;
             if (med) limite = Math.max(limite, Math.min(med * 1.5, base * 4 || med * 1.5));
             if (c < 0) {
-                r.err = 'La lectura es menor que la anterior (' + fmt(ant) + '). Revise el medidor. Si se cambió el medidor, deje una observación y corríjalo desde la tabla mensual.';
+                r.err = 'Es menor que la lectura anterior. Si cambiaron el medidor, borre el número y deje una observación.';
                 return r;
             }
             if (c > limite) {
@@ -85516,7 +85530,7 @@ ${cfgApp('fnGarantiaAseo') ? `      <tr><td style="padding:0 20px 12px;">
                 if (e.key === 'Escape') { atras(); return; }
                 if (e.key === 'Enter' && e.target.tagName === 'INPUT') {
                     e.preventDefault();
-                    if (st.vista === 'unidad') aRevision();
+                    if (st.vista === 'unidad') { if (!e.repeat) guardar(); }
                     else if (e.target.id === 'amQ') { var b = el.querySelector('#amRes [data-u]'); if (b) b.click(); }
                 }
             });
@@ -85542,7 +85556,7 @@ ${cfgApp('fnGarantiaAseo') ? `      <tr><td style="padding:0 20px 12px;">
         function pintarTop() {
             var tot = st.unidades.length, n = cuenta(st.unidades), t = 'Lecturas de agua', s = st.mes ? obtenerNombreMes(st.mes) : 'Cargando…';
             if (st.vista === 'piso') { t = nombrePiso(st.piso); var l = delPiso(st.piso); s = cuenta(l) + ' de ' + l.length + ' registradas'; }
-            if (st.vista === 'unidad') { var u = st.porK[st.unidad]; t = u ? (u.piso === 'otros' ? '' : 'Depto. ') + u.u : ''; s = (u ? nombrePiso(u.piso) + ' · ' : '') + obtenerNombreMes(st.mes); }
+            if (st.vista === 'unidad') { var u = st.porK[st.unidad]; t = u ? (u.piso === 'otros' ? '' : 'Depto. ') + u.u : ''; s = u ? nombrePiso(u.piso) + ' · ' + cuenta(delPiso(u.piso)) + ' de ' + delPiso(u.piso).length + ' registradas' : ''; }
             if (st.vista === 'resumen') t = 'Revisión del mes';
             var pct = tot ? Math.round(n / tot * 100) : 0;
             $('amTop').innerHTML = '<div class="am-top-row">' +
@@ -85571,7 +85585,8 @@ ${cfgApp('fnGarantiaAseo') ? `      <tr><td style="padding:0 20px 12px;">
         function resultados() {
             var q = st.q.trim().toLowerCase();
             if (q) {
-                var l = st.unidades.filter(function (u) { return u.u.toLowerCase().indexOf(q) >= 0; }).slice(0, 30);
+                var kq = clave(q), rango = function (u) { return u.k === kq ? 0 : u.k.indexOf(kq) === 0 ? 1 : 2; };
+                var l = st.unidades.filter(function (u) { return u.u.toLowerCase().indexOf(q) >= 0; }).sort(function (a, b) { return rango(a) - rango(b); }).slice(0, 30);
                 var h = '<div class="am-list">' + l.map(filaU).join('') + '</div>';
                 if (!l.length) h = '<p class="am-vacio">No hay unidades que coincidan con «' + esc(st.q) + '».</p>';
                 if (!st.porK[clave(q)] && !st.bloqueo) h += '<div style="margin-top:12px">' + btn('agregar', 'Agregar unidad ' + st.q.trim(), 'plus', 'sec full') + '</div>';
@@ -85598,7 +85613,7 @@ ${cfgApp('fnGarantiaAseo') ? `      <tr><td style="padding:0 20px 12px;">
             else if (st.vista === 'pisos') {
                 if (st.bloqueo) h += msg('warn', st.bloqueo);
                 if (st.aviso) h += msg('', st.aviso);
-                if (!st.hist.length && !st.bloqueo) h += msg('', 'No hay lecturas de meses anteriores. En cada unidad podrá indicar la lectura anterior o registrar esta como lectura inicial.');
+                if (!st.hist.length && !st.bloqueo) h += msg('', 'No hay lecturas de meses anteriores. Cada registro quedará como lectura inicial.');
                 h += '<div class="am-tools"><input type="search" id="amQ" inputmode="search" autocomplete="off" placeholder="Buscar departamento" aria-label="Buscar departamento" value="' + esc(st.q) + '">' +
                     '<button type="button" class="am-btn sec auto" data-a="orden" title="Cambiar el orden del recorrido">' + ico(st.desc ? 'arrow-down-wide-short' : 'arrow-up-short-wide') + '<span>' + (st.desc ? 'Bajando' : 'Subiendo') + '</span></button></div><div id="amRes">' + resultados() + '</div>';
                 var n = cuenta(st.unidades), sig = siguiente(leerLS('ultima_' + st.mes, ''));
@@ -85629,96 +85644,92 @@ ${cfgApp('fnGarantiaAseo') ? `      <tr><td style="padding:0 20px 12px;">
             }
             body.innerHTML = h; foot.innerHTML = f;
             body.scrollTop = mantener ? top : 0;
-            if (st.vista === 'unidad' && st.ed && !st.ed.rev) vivo();
+            if (st.vista === 'unidad' && st.ed) vivo();
         }
 
         function antEd(u) {
-            if (!st.ed.manual) return u.ant;
+            if (!st.ed.manual) return st.ed.ini ? null : u.ant;
             var p = parsear(st.ed.ant);
             return p.v != null ? p.v : null;
         }
         function vistaUnidad() {
-            var u = st.porK[st.unidad], e = st.ed, h = '', f = '';
+            var u = st.porK[st.unidad], e = st.ed, h = '';
             if (st.bloqueo) {
-                return { h: msg('warn', st.bloqueo) + kpis(u.ant, u.actual, u.cons, '') + (u.obs ? '<div class="am-card">' + esc(u.obs) + '</div>' : ''), f: '' };
-            }
-            var ant = antEd(u);
-            if (e.rev) {
-                var r = e.res;
-                h = '<div class="am-card am-rev"><p class="am-mut">Lectura actual · ' + esc((u.piso === 'otros' ? '' : 'Depto. ') + u.u) + '</p><b>' + (e.v == null ? 'Sin lectura' : fmt(e.v)) + '</b></div>' +
-                    kpis(ant, e.v, r.cons, r.avisos.length ? 'warn' : '') +
-                    (u.prom != null ? '<p class="am-mut" style="text-align:center;margin:-4px 0 12px">Consumo habitual de esta unidad: ' + fmtC(u.prom) + '</p>' : '') +
-                    r.avisos.map(function (a) { return msg('warn', a); }).join('') +
-                    (r.sug != null ? '<div class="am-campo">' + btn('sug', 'Usar ' + fmt(r.sug), 'wand-magic-sparkles', 'sec full') + '</div>' : '') +
-                    (ant == null && e.v != null ? msg('', 'Se guardará como lectura inicial, sin consumo este mes.') : '') +
-                    (hecha(u) && u.actual !== e.v ? msg('', 'Reemplazará la lectura ' + fmt(u.actual) + ' registrada antes.') : '') +
-                    (e.obs ? '<div class="am-card"><span class="am-mut">Observación</span><p>' + esc(e.obs) + '</p></div>' : '');
-                f = btn('corregir', 'Corregir', 'pen', 'sec auto') + btn('confirmar', r.avisos.length ? 'Es correcta, guardar' : 'Confirmar y guardar', 'check', r.avisos.length ? 'warn' : 'ok');
-                return { h: h, f: f };
+                return { h: msg('warn', st.bloqueo) + '<div class="am-kpis"><div class="am-kpi"><b>' + fmt(u.ant) + '</b><small>Anterior</small></div><div class="am-kpi"><b>' + fmt(u.actual) + '</b><small>Actual</small></div><div class="am-kpi hl"><b>' + fmtC(u.cons) + '</b><small>Consumo</small></div></div>' + (u.obs ? '<div class="am-card">' + esc(u.obs) + '</div>' : ''), f: '' };
             }
             if (u.conflicto) h += msg('err', u.conflicto, '<br><button type="button" class="am-link" data-a="mantener">Mantener la otra lectura</button>');
-            else if (hecha(u)) h += msg('ok', 'Ya registrada' + (u.por ? ' por ' + u.por : '') + '. Puede corregirla aquí.');
-            if (e.manual) h += '<div class="am-campo"><label for="amAnt">Lectura anterior</label><input type="text" id="amAnt" inputmode="decimal" autocomplete="off" placeholder="Déjela vacía si es la primera lectura" value="' + esc(e.ant) + '"></div>';
-            else h += '<div class="am-kpis" style="grid-template-columns:1fr 1fr"><div class="am-kpi"><b>' + fmt(ant) + '</b><small>' + (u.refMes ? 'Lectura final de ' + mesCorto(u.refMes) : 'Lectura anterior') + '</small></div><div class="am-kpi"><b>' + fmtC(u.prom) + '</b><small>Consumo habitual</small></div></div>' +
-                (u.alt != null ? msg('warn', 'En la tabla de este mes figura ' + fmt(u.alt) + ' como lectura anterior.', '<br><button type="button" class="am-link" data-a="alt">Usar ' + fmt(u.alt) + '</button>') : '');
-            h += '<div class="am-campo"><label for="amVal">Lectura actual del medidor</label><input type="text" class="am-big" id="amVal" inputmode="decimal" enterkeyhint="done" autocomplete="off" placeholder="0" value="' + esc(e.txt) + '"></div>' +
+            if (u.alt != null && !e.manual) h += msg('warn', 'En la tabla de este mes figura ' + fmt(u.alt) + ' como lectura anterior.', '<br><button type="button" class="am-link" data-a="alt">Usar ' + fmt(u.alt) + '</button>');
+            h += '<div class="am-form"><label for="amVal">' + (hecha(u) ? 'Corregir lectura' : 'Lectura del medidor') + '</label>' +
+                '<input type="text" class="am-big" id="amVal" inputmode="decimal" enterkeyhint="done" autocomplete="off" placeholder="0" value="' + esc(e.txt) + '">' +
                 '<div id="amVivo" aria-live="polite"></div>' +
-                '<div class="am-campo"><label for="amObs">Observación (opcional)</label><input type="text" id="amObs" maxlength="160" autocomplete="off" value="' + esc(e.obs) + '"><div class="am-rapidas">' +
-                RAPIDAS.map(function (o) { return '<button type="button" class="am-chip" data-a="obs" data-v="' + esc(o) + '">' + esc(o) + '</button>'; }).join('') + '</div></div>';
-            f = btn('saltar', 'Saltar', 'forward', 'sec auto') + btn('revisar', 'Revisar', 'arrow-right');
-            return { h: h, f: f };
-        }
-        function kpis(a, b, c, cls) {
-            return '<div class="am-kpis"><div class="am-kpi"><b>' + fmt(a) + '</b><small>Anterior</small></div><div class="am-kpi"><b>' + fmt(b) + '</b><small>Actual</small></div><div class="am-kpi hl ' + cls + '"><b>' + fmtC(c) + '</b><small>Consumo</small></div></div>';
+                (e.manual ? '<div class="am-campo"><label for="amAnt">Lectura anterior</label><input type="text" id="amAnt" inputmode="decimal" autocomplete="off" placeholder="Opcional" value="' + esc(e.ant) + '"></div>' : '') +
+                (e.verObs ? '<div class="am-campo"><input type="text" id="amObs" maxlength="160" autocomplete="off" placeholder="Observación" aria-label="Observación" value="' + esc(e.obs) + '"><div class="am-rapidas">' +
+                    RAPIDAS.map(function (o) { return '<button type="button" class="am-chip" data-a="obs" data-v="' + esc(o) + '">' + esc(o) + '</button>'; }).join('') + '</div></div>' : '') +
+                '<div class="am-acc" id="amAcc">' + btn('saltar', 'Saltar', '', 'sec auto') + btn('guardar', 'Guardar', 'check', 'ok') + '</div>' +
+                '<div class="am-mas">' +
+                (e.verObs ? '' : '<button type="button" data-a="verObs">' + ico('plus') + ' Observación</button>') +
+                (e.manual || antEd(u) != null ? '' : '<button type="button" data-a="verAnt">' + ico('plus') + ' Lectura anterior</button>') +
+                '</div></div>';
+            return { h: h, f: '' };
         }
         function vivo() {
             var box = $('amVivo'), inp = $('amVal'); if (!box || !inp) return;
-            var u = st.porK[st.unidad], e = st.ed, p = parsear(e.txt), ant = antEd(u), h = '', cls = '';
+            var u = st.porK[st.unidad], e = st.ed, p = parsear(e.txt), ant = antEd(u), h = '', cls = '', cons = '—';
             var pa = e.manual ? parsear(e.ant) : {};
-            var b = $('amFoot').querySelector('[data-a="revisar"]');
+            var b = $('amAcc').querySelector('[data-a="guardar"]');
             if (pa.error) h = msg('err', 'Lectura anterior: ' + pa.error);
             else if (p.error) { h = msg('err', p.error); cls = 'err'; }
-            else if (p.vacio) {
-                if (ant != null) h = '<div style="text-align:center;margin:-6px 0 8px"><button type="button" class="am-link" data-a="igual">Sin consumo (misma lectura)</button></div>';
-            } else if (ant != null) {
+            else if (!p.vacio && ant != null) {
                 var r = evaluar(u, ant, p.v);
                 /* Mientras se escribe, una lectura corta todavía no es un error. */
                 var corta = r.err && !e.intento && String(Math.floor(p.v)).length < String(Math.floor(ant)).length;
-                cls = r.err ? (corta ? '' : 'err') : r.avisos.length ? 'warn' : '';
                 if (!corta) {
-                    h = '<div class="am-kpis" style="grid-template-columns:1fr"><div class="am-kpi hl ' + cls + '"><b>' + (r.cons > 0 ? '+' : '') + fmtC(r.cons) + '</b><small>Consumo del mes</small></div></div>';
+                    cls = r.err ? 'err' : r.avisos.length ? 'warn' : 'ok';
+                    cons = (r.cons > 0 ? '+' : '') + fmtC(r.cons);
                     if (r.err) h += msg('err', r.err);
                     r.avisos.forEach(function (a) { h += msg('warn', a, r.sug != null ? '<br><button type="button" class="am-link" data-a="sug">¿Quiso decir ' + fmt(r.sug) + '?</button>' : ''); });
                 }
             }
-            box.innerHTML = h;
-            inp.className = 'am-big ' + cls;
-            if (b) b.disabled = !!(p.error || pa.error || (p.vacio && !e.obs.trim()));
+            box.innerHTML = (ant != null
+                ? '<div class="am-res"><span>Anterior <b>' + fmt(ant) + '</b></span><span class="' + cls + '">Consumo <b>' + cons + '</b></span></div>'
+                : '<div class="am-res" style="justify-content:center"><span>Lectura inicial, sin consumo este mes</span></div>') + h;
+            inp.className = 'am-big ' + (cls === 'ok' ? '' : cls);
+            b.disabled = !!(p.error || pa.error || (p.vacio && !e.obs.trim()));
+            b.className = 'am-btn ' + (e.conf ? 'warn' : 'ok');
+            b.querySelector('span').textContent = e.conf ? 'Confirmar' : 'Guardar';
         }
-        function enfocar() {
-            var i = $(st.ed && st.ed.manual && !st.ed.ant ? 'amAnt' : 'amVal');
+        function enfocar(id) {
+            var i = $(id || 'amVal');
             if (i) { try { i.focus({ preventScroll: true }); } catch (e) { i.focus(); } }
         }
         function abrirU(k, volver) {
             var u = st.porK[k]; if (!u) return;
             st.unidad = k; st.piso = u.piso; st.volver = volver || 'piso';
             var ini = !u.refMes && u.obs === 'Lectura inicial' && u.ant === u.actual;
-            st.ed = { txt: u.actual != null ? fmt(u.actual) : '', obs: ini ? '' : u.obs, manual: u.ant == null || ini, ant: '', rev: false, intento: false };
+            var obs = ini ? '' : u.obs;
+            st.ed = { txt: u.actual != null ? fmt(u.actual) : '', obs: obs, verObs: !!obs, manual: false, ini: ini, ant: '', conf: false, intento: false };
             st.vista = 'unidad';
             pintar();
             if (!hecha(u) && !st.bloqueo) enfocar();
         }
-        function aRevision() {
+        /* Guarda en un paso; solo las lecturas con alerta piden un segundo toque. */
+        function guardar() {
             var u = st.porK[st.unidad], e = st.ed;
-            if (!e || e.rev || st.bloqueo) return;
-            var p = parsear(e.txt), pa = e.manual ? parsear(e.ant) : {};
+            if (!e || st.bloqueo || Date.now() - (st.tGuardado || 0) < 600) return;
+            var p = parsear(e.txt), pa = e.manual ? parsear(e.ant) : {}, obs = e.obs.trim();
             e.intento = true;
-            if (p.error || pa.error || (p.vacio && !e.obs.trim())) { vivo(); if (p.vacio) toast('Ingrese la lectura o una observación.', true); return; }
+            if (p.error || pa.error || (p.vacio && !obs)) { vivo(); if (p.vacio) toast('Ingrese la lectura o una observación.', true); return; }
             var ant = antEd(u);
             var r = p.vacio ? { err: '', avisos: [], sug: null, cons: null } : evaluar(u, ant, p.v);
             if (r.err) { vivo(); enfocar(); return; }
-            e.v = p.vacio ? null : p.v; e.res = r; e.obs = e.obs.trim(); e.rev = true;
-            pintar();
+            if (r.avisos.length && !e.conf) { e.conf = true; st.tGuardado = Date.now(); vivo(); return; }
+            st.tGuardado = Date.now();
+            encolar(u, ant, p.vacio ? null : p.v, obs, r.avisos.join(' '));
+            guardarLS('ultima_' + st.mes, u.k);
+            st.salto = '';
+            try { if (navigator.vibrate) navigator.vibrate(40); } catch (x) {}
+            toast(u.u + ' guardado' + (r.cons != null ? ' · consumo ' + fmtC(r.cons) : ''));
+            avanzar();
         }
         function avanzar() {
             var u = st.porK[st.unidad];
@@ -85733,7 +85744,6 @@ ${cfgApp('fnGarantiaAseo') ? `      <tr><td style="padding:0 20px 12px;">
         function ir(v) { st.vista = v; if (v !== 'unidad') st.ed = null; pintar(); }
         function atras() {
             if (st.vista === 'unidad') {
-                if (st.ed && st.ed.rev) { st.ed.rev = false; pintar(); enfocar(); return; }
                 ir(st.volver);
             } else if (st.vista !== 'pisos') ir('pisos');
             else cerrar();
@@ -85742,8 +85752,8 @@ ${cfgApp('fnGarantiaAseo') ? `      <tr><td style="padding:0 20px 12px;">
             var t = ev.target;
             if (t.id === 'amQ') { st.q = t.value; $('amRes').innerHTML = resultados(); return; }
             if (!st.ed) return;
-            if (t.id === 'amVal') { st.ed.txt = t.value; st.ed.intento = false; }
-            if (t.id === 'amAnt') st.ed.ant = t.value;
+            if (t.id === 'amVal') { st.ed.txt = t.value; st.ed.intento = false; st.ed.conf = false; }
+            if (t.id === 'amAnt') { st.ed.ant = t.value; st.ed.conf = false; }
             if (t.id === 'amObs') st.ed.obs = t.value;
             vivo();
         }
@@ -85759,7 +85769,7 @@ ${cfgApp('fnGarantiaAseo') ? `      <tr><td style="padding:0 20px 12px;">
                 case 'reintentar': st.intentos = 0; enviar(); break;
                 case 'descartar': confirmarAccion('¿Descartar las lecturas que no se pudieron enviar?', 'Descartar lecturas').then(function (ok) { if (!ok) return; st.cola = st.cola.filter(function (c) { return c.conflicto; }); guardarCola(); st.falla = ''; armar(); pintar(true); }); break;
                 case 'conflictos': st.filtroRev = 'rev'; ir('resumen'); break;
-                case 'orden': st.desc = !st.desc; guardarLS('desc', st.desc); armar(); pintar(true); break;
+                case 'orden': st.desc = !st.desc; guardarLS('desc2', st.desc); armar(); pintar(true); break;
                 case 'todas': st.todas = !st.todas; guardarLS('todas', st.todas); armar(); pintar(true); break;
                 case 'agregar': st.extras.push(st.q.trim().slice(0, 30)); guardarLS('extras_' + st.mes, st.extras); s = clave(st.extras[st.extras.length - 1]); st.q = ''; armar(); abrirU(s, 'pisos'); break;
                 case 'resumen': st.filtroRev = st.unidades.some(revisar) ? 'rev' : 'todas'; ir('resumen'); break;
@@ -85768,29 +85778,17 @@ ${cfgApp('fnGarantiaAseo') ? `      <tr><td style="padding:0 20px 12px;">
                 case 'otroPiso': st.piso = st.pisos[st.pisos.indexOf(st.piso) + 1]; st.filtro = 'todas'; ir('piso'); break;
                 case 'filtro': st.filtro = v; pintar(true); break;
                 case 'filtroRev': st.filtroRev = v; pintar(true); break;
-                case 'igual': e.txt = fmt(antEd(u)); $('amVal').value = e.txt; vivo(); break;
-                case 'alt': e.manual = true; e.ant = fmt(u.alt); pintar(); break;
+                case 'alt': e.manual = true; e.ant = fmt(u.alt); e.conf = false; pintar(); break;
+                case 'verAnt': e.manual = true; pintar(); enfocar('amAnt'); break;
+                case 'verObs': e.verObs = true; pintar(); enfocar('amObs'); break;
                 case 'obs': e.obs = v; $('amObs').value = v; if (v === 'Sin consumo' && !e.txt && antEd(u) != null) { e.txt = fmt(antEd(u)); $('amVal').value = e.txt; } vivo(); break;
                 case 'sug':
-                    s = e.rev ? e.res.sug : evaluar(u, antEd(u), parsear(e.txt).v).sug;
-                    e.txt = fmt(s);
-                    if (e.rev) { e.rev = false; aRevision(); } else { $('amVal').value = e.txt; vivo(); }
+                    e.txt = fmt(evaluar(u, antEd(u), parsear(e.txt).v).sug); e.conf = false;
+                    $('amVal').value = e.txt; vivo();
                     break;
                 case 'mantener': st.cola = st.cola.filter(function (c) { return !(c.mes === st.mes && c.k === u.k); }); guardarCola(); armar(); ir(st.volver); break;
                 case 'saltar': if (!st.salto) st.salto = u.k; avanzar(); break;
-                case 'revisar': aRevision(); break;
-                case 'corregir': atras(); break;
-                case 'confirmar':
-                    if (!e || !e.rev || st.bloqueo) return;
-                    b.disabled = true;
-                    var ant = antEd(u);
-                                        encolar(u, ant, e.v, e.obs, e.res.avisos.join(' '));
-                    guardarLS('ultima_' + st.mes, u.k);
-                    st.salto = '';
-                    try { if (navigator.vibrate) navigator.vibrate(40); } catch (x) {}
-                    toast('Lectura de ' + u.u + ' guardada' + (e.res.cons != null ? ' · consumo ' + fmtC(e.res.cons) : ''));
-                    avanzar();
-                    break;
+                case 'guardar': guardar(); break;
             }
         }
 
@@ -85798,7 +85796,7 @@ ${cfgApp('fnGarantiaAseo') ? `      <tr><td style="padding:0 20px 12px;">
             if (!puede()) { mostrarAlerta('No está autorizado para registrar lecturas de agua.', 'Permisos'); return; }
             montar();
             st.abierto = true; st.vista = 'pisos'; st.q = ''; st.ed = null; st.hechas = 0; st.unidades = []; st.mes = '';
-            st.desc = !!leerLS('desc', false); st.todas = !!leerLS('todas', false);
+            st.desc = leerLS('desc2', true) !== false; st.todas = !!leerLS('todas', false);
             $('aguaMovil').hidden = false;
             document.body.classList.add('agua-movil-on');
             cargar();
