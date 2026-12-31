@@ -12035,6 +12035,16 @@ body.carga-bloqueada { overflow: hidden; }
                         <!-- Se llena dinámicamente -->
                     </tbody>
                 </table>
+                <div id="aguaMedidores">
+                    <div class="amd-head"><h3><i class="fa-solid fa-camera" aria-hidden="true"></i> Fotos de medidores adicionales</h3><span class="amd-cuenta" id="aguaMedCuenta"></span></div>
+                    <p class="amd-desc">Medidores que no corresponden a un departamento (general, calderas, etc.). Cada foto lleva un título y se adjunta al correo con el reporte de lecturas.</p>
+                    <div class="amd-form amd-editar" id="aguaMedForm">
+                        <label class="btn btn-primary amd-btn"><i class="fa-solid fa-camera" aria-hidden="true"></i> Tomar foto<input type="file" id="aguaMedFotoCam" accept="image/*" capture="environment" hidden></label>
+                        <label class="btn btn-secondary amd-btn"><i class="fa-solid fa-image" aria-hidden="true"></i> Elegir imagen<input type="file" id="aguaMedFoto" accept="image/*" hidden></label>
+                    </div>
+                    <div class="amd-pend amd-editar" id="aguaMedPend" hidden></div>
+                    <div class="amd-grid" id="aguaMedLista"></div>
+                </div>
             </div>
         </div>
 
@@ -20502,7 +20512,19 @@ window.ARTURO_CARGA_CFG = {
                 }
                 
                 // Generar HTML del correo
-                const html = await generarCorreoNotificacionLecturasAgua(nombreComunidad, nombreMes, '');
+                let html = await generarCorreoNotificacionLecturasAgua(nombreComunidad, nombreMes, '');
+                const adjuntosReporte = [adjunto];
+                if (window.AguaMedidores) {
+                    try {
+                        mostrarProgreso('Preparando fotos de medidores adicionales...');
+                        const fotosMed = await window.AguaMedidores.paraCorreo(mesReporte);
+                        adjuntosReporte.push.apply(adjuntosReporte, fotosMed.adjuntos);
+                        if (fotosMed.html) html += fotosMed.html;
+                    } catch (eFotos) {
+                        console.warn('No se pudieron preparar las fotos de medidores:', eFotos);
+                    }
+                    ocultarProgreso();
+                }
                 const asunto = `Reporte de Lecturas de Agua - ${nombreComunidad} - ${nombreMes}`;
                 const mapPlant = await obtenerPlantillasCorreoModulosMap();
                 const bloqueTpl = obtenerBloquePlantillaModulo(mapPlant, 'reporteLecturasAgua');
@@ -20513,7 +20535,7 @@ window.ARTURO_CARGA_CFG = {
                 ocultarProgreso();
                 
                 // Mostrar modal para seleccionar destinatarios
-                await mostrarModalSeleccionDestinatarios(asuntoEnv, html, [adjunto], { mensajeInicialPrefill: cuerpoIni, ccoModulo: 'reporteLecturasAgua' });
+                await mostrarModalSeleccionDestinatarios(asuntoEnv, html, adjuntosReporte, { mensajeInicialPrefill: cuerpoIni, ccoModulo: 'reporteLecturasAgua' });
                 
             } catch (error) {
                 console.error('Error al enviar correo con reporte de lecturas de agua:', error);
@@ -52968,6 +52990,7 @@ ${cfgApp('fnGarantiaAseo') ? `      <tr><td style="padding:0 20px 12px;">
             const mesDestino = (window.mesReabierto && window.mesEnConsulta) ? window.mesEnConsulta : mesActual;
             const lecturasListas = await verificarLecturasAguaListas(mesDestino);
             if (window.AguaMovil) window.AguaMovil.alCargar(lecturas, lecturasListas);
+            if (window.AguaMedidores) window.AguaMedidores.refrescar();
             
             // Actualizar botones y estado
             const btnMarcarListas = document.getElementById('btnMarcarLecturasListas');
@@ -84974,6 +84997,295 @@ ${cfgApp('fnGarantiaAseo') ? `      <tr><td style="padding:0 20px 12px;">
         if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', arrancar); else arrancar();
     })();
     </script>
+    <style id="aguaMedidoresCss">
+        #aguaMedidores { margin-top: 1.25rem; padding-top: 1rem; border-top: 1px solid var(--border-color); }
+        #aguaMedidores .amd-head { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; }
+        #aguaMedidores h3 { margin: 0; font-size: 1rem; font-weight: 700; }
+        #aguaMedidores .amd-cuenta { font-size: 0.8rem; color: var(--gray-600); }
+        #aguaMedidores .amd-desc { margin: 0.35rem 0 0.75rem; font-size: 0.8rem; color: var(--gray-600); }
+        #aguaMedidores .amd-form { display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center; margin-bottom: 0.5rem; }
+        #aguaMedidores .amd-titulo { flex: 1 1 220px; min-width: 0; padding: 0.5rem; font-size: 0.875rem; }
+        #aguaMedidores .amd-btn { display: inline-flex; align-items: center; gap: 0.4rem; margin: 0; padding: 0.5rem 0.85rem; font-size: 0.8125rem; cursor: pointer; }
+        #aguaMedidores .amd-pend { display: flex; flex-wrap: wrap; gap: 0.75rem; align-items: center; margin: 0.5rem 0 0.75rem; padding: 0.6rem; border: 1px dashed var(--border-color); border-radius: 10px; }
+        #aguaMedidores .amd-pend img { width: 120px; height: 90px; object-fit: cover; border-radius: 8px; background: #000; }
+        #aguaMedidores .amd-pend .amd-campo { flex: 1 1 220px; display: flex; flex-direction: column; gap: 0.25rem; font-size: 0.8rem; font-weight: 600; }
+        #aguaMedidores .amd-pend .amd-acc { display: flex; gap: 0.4rem; }
+        #aguaMedidores .amd-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 0.75rem; }
+        #aguaMedidores .amd-card { margin: 0; border: 1px solid var(--border-color); border-radius: 10px; overflow: hidden; background: var(--bg-primary); }
+        #aguaMedidores .amd-ver { display: block; width: 100%; padding: 0; border: 0; background: #0f172a; cursor: zoom-in; }
+        #aguaMedidores .amd-card img { display: block; width: 100%; height: 120px; object-fit: cover; }
+        #aguaMedidores .amd-card figcaption { display: flex; align-items: center; gap: 0.35rem; padding: 0.45rem 0.55rem; font-size: 0.8125rem; font-weight: 600; }
+        #aguaMedidores .amd-card figcaption span { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+        #aguaMedidores .amd-ico { flex: none; width: 30px; height: 30px; border: 0; border-radius: 8px; background: transparent; color: var(--gray-600); cursor: pointer; }
+        #aguaMedidores .amd-ico:hover { background: var(--bg-secondary); }
+        #aguaMedidores [hidden] { display: none !important; }
+        #aguaMedidores .amd-vacio { margin: 0; font-size: 0.8125rem; color: var(--gray-600); }
+        #lecturasAgua.permisos-modulo-solo-lectura #aguaMedidores .amd-editar { display: none !important; }
+        #aguaMedVisor { position: fixed; inset: 0; z-index: 12000; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; padding: 48px 12px 24px; background: rgba(0, 0, 0, 0.88); }
+        #aguaMedVisor[hidden] { display: none; }
+        #aguaMedVisor img { max-width: 100%; max-height: 80vh; border-radius: 8px; }
+        #aguaMedVisor p { margin: 0; color: #fff; font-weight: 600; text-align: center; }
+        #aguaMedVisor button { position: absolute; top: 12px; right: 12px; width: 44px; height: 44px; border: 0; border-radius: 12px; background: rgba(255, 255, 255, 0.15); color: #fff; font-size: 20px; cursor: pointer; }
+        #aguaMovil .am-fotos { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+        #aguaMovil .am-foto { position: relative; margin: 0; border-radius: 14px; overflow: hidden; background: var(--am-card); border: 1.5px solid var(--am-line); }
+        #aguaMovil .am-foto .am-ver { display: block; width: 100%; padding: 0; }
+        #aguaMovil .am-foto img { display: block; width: 100%; height: 130px; object-fit: cover; background: #0f172a; }
+        #aguaMovil .am-foto figcaption { padding: 8px 40px 8px 10px; font-size: 14px; font-weight: 600; min-height: 40px; overflow-wrap: anywhere; }
+        #aguaMovil .am-foto .am-borrar { position: absolute; right: 6px; bottom: 6px; width: 34px; height: 34px; border-radius: 10px; background: var(--am-bg); color: var(--am-err); }
+        #aguaMovil .am-fprev { display: block; width: 100%; max-height: 46vh; object-fit: contain; border-radius: 14px; background: #0f172a; margin-bottom: 12px; }
+        #aguaMovil .am-ftit { width: 100%; margin: 0; min-height: 52px; padding: 10px 14px; font: inherit; font-size: 17px; color: var(--am-tx); background: var(--am-card); border: 1.5px solid var(--am-line); border-radius: 12px; }
+    </style>
+    <script id="aguaMedidoresJs">
+    /* ---------- Lecturas de agua: fotos de medidores adicionales (se adjuntan al correo del reporte) ---------- */
+    (function () {
+        'use strict';
+        var KEY = 'lecturasAguaMedidores', MAX = 20;
+        var cache = {}, pend = { d: null, m: null }, tCarga = 0;
+
+        function $(id) { return document.getElementById(id); }
+        function esc(v) { return String(v == null ? '' : v).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;'); }
+        function mesVista() { return typeof obtenerMesPeriodoVista === 'function' ? obtenerMesPeriodoVista() : obtenerMesActual(); }
+        function puede() { return typeof usuarioPuedeEditar !== 'function' || usuarioPuedeEditar('lecturasAgua'); }
+        function bloqueo(mes) {
+            if (!puede()) return 'Su cuenta no tiene permiso para modificar las fotos.';
+            if (mes === mesVista() && window.mesEnConsulta && !window.mesReabierto) return 'Este mes está archivado.';
+            return '';
+        }
+        async function bloqueoTotal(mes) {
+            var b = bloqueo(mes);
+            if (!b && typeof verificarLecturasAguaListas === 'function' && await verificarLecturasAguaListas(mes)) b = 'Las lecturas de este mes están marcadas como listas. Reábralas para modificar las fotos.';
+            return b;
+        }
+        function quien() {
+            try { var u = typeof pcshChatUsuarioGestion === 'function' && pcshChatUsuarioGestion(); if (u && u.nombre) return u.nombre; } catch (e) {}
+            try { return (auth && auth.currentUser && auth.currentUser.email) || ''; } catch (e) { return ''; }
+        }
+        function aviso(t, tit) { if (typeof mostrarAlerta === 'function') mostrarAlerta(t, tit || 'Fotos de medidores'); }
+        function fotosDe(mes) { return cache[mes] || []; }
+
+        async function cargar(mes) {
+            mes = mes || mesVista();
+            if (!firebaseInitialized || !db) return fotosDe(mes);
+            try {
+                var r = await nubeLeer(KEY + '_' + mes);
+                if (r.existe || !cache[mes]) cache[mes] = (r.datos || []).filter(function (f) { return f && f.url && f.titulo; });
+            } catch (e) { console.warn('[medidores] carga', e); }
+            return fotosDe(mes);
+        }
+        async function guardarLista(mes, lista) {
+            await nubeEscribir(KEY + '_' + mes, lista, { modulo: KEY });
+            cache[mes] = lista;
+        }
+        /** Reduce la foto para que se lea el medidor sin pesar demasiado en el correo. */
+        function comprimir(file) {
+            return new Promise(function (ok) {
+                var img = new Image(), url = URL.createObjectURL(file);
+                img.onload = function () {
+                    var max = 1100, e = Math.min(1, max / Math.max(img.width || 1, img.height || 1));
+                    var c = document.createElement('canvas');
+                    c.width = Math.max(1, Math.round((img.width || 1) * e)); c.height = Math.max(1, Math.round((img.height || 1) * e));
+                    var ctx = c.getContext('2d');
+                    URL.revokeObjectURL(url);
+                    if (!ctx) { ok(null); return; }
+                    ctx.drawImage(img, 0, 0, c.width, c.height);
+                    var hecho = false, fin = function (b) { if (!hecho) { hecho = true; ok(b); } };
+                    c.toBlob(function (b1) {
+                        if (b1 && b1.size <= 150000) { fin(b1); return; }
+                        c.toBlob(function (b2) { fin(b2 || b1 || null); }, 'image/jpeg', 0.55);
+                    }, 'image/jpeg', 0.72);
+                    setTimeout(function () { fin(null); }, 15000);
+                };
+                img.onerror = function () { URL.revokeObjectURL(url); ok(null); };
+                img.src = url;
+            });
+        }
+        async function agregar(mes, titulo, file) {
+            titulo = String(titulo || '').trim().replace(/\s+/g, ' ').slice(0, 80);
+            if (!titulo) throw new Error('Escriba un título para la foto.');
+            if (!file || !/^image\//.test(file.type || '')) throw new Error('Elija una foto.');
+            if (file.size > 25 * 1024 * 1024) throw new Error('La foto supera 25 MB.');
+            var b = await bloqueoTotal(mes);
+            if (b) throw new Error(b);
+            if (!storage) throw new Error('El almacenamiento de fotos no está disponible.');
+            await cargar(mes);
+            if (fotosDe(mes).length >= MAX) throw new Error('Puede guardar hasta ' + MAX + ' fotos por mes.');
+            var blob = await comprimir(file);
+            if (!blob) throw new Error('No se pudo leer la foto. Intente con otra.');
+            var id = generarId(), ruta = 'lecturas-agua-medidores/' + mes + '/' + id + '.jpg';
+            var snap = await storage.ref().child(ruta).put(blob, { contentType: 'image/jpeg' });
+            var url = await snap.ref.getDownloadURL();
+            var foto = { id: id, titulo: titulo, url: url, ruta: ruta, bytes: blob.size, fecha: new Date().toISOString(), por: quien() };
+            try {
+                await guardarLista(mes, fotosDe(mes).concat([foto]));
+            } catch (e) {
+                try { await storage.ref().child(ruta).delete(); } catch (e2) {}
+                throw e;
+            }
+            try { if (typeof registrarMovimiento === 'function') registrarMovimiento('crear', 'lecturasAguaCaliente', 'Foto de medidor adicional: ' + titulo); } catch (e3) {}
+            return foto;
+        }
+        async function renombrar(mes, id) {
+            var f = fotosDe(mes).filter(function (x) { return x.id === id; })[0];
+            if (!f) return;
+            var b = await bloqueoTotal(mes); if (b) { aviso(b); return; }
+            var nuevo = window.prompt('Nuevo título de la foto:', f.titulo);
+            if (nuevo == null) return;
+            nuevo = String(nuevo).trim().replace(/\s+/g, ' ').slice(0, 80);
+            if (!nuevo || nuevo === f.titulo) return;
+            await cargar(mes);
+            await guardarLista(mes, fotosDe(mes).map(function (x) { return x.id === id ? Object.assign({}, x, { titulo: nuevo }) : x; }));
+        }
+        async function eliminar(mes, id) {
+            var f = fotosDe(mes).filter(function (x) { return x.id === id; })[0];
+            if (!f) return false;
+            var b = await bloqueoTotal(mes); if (b) { aviso(b); return false; }
+            if (!(await confirmarAccion('¿Eliminar la foto «' + f.titulo + '»?', 'Eliminar foto'))) return false;
+            await cargar(mes);
+            await guardarLista(mes, fotosDe(mes).filter(function (x) { return x.id !== id; }));
+            if (f.ruta && storage) { try { await storage.ref().child(f.ruta).delete(); } catch (e) {} }
+            try { if (typeof registrarMovimiento === 'function') registrarMovimiento('eliminar', 'lecturasAguaCaliente', 'Foto de medidor adicional eliminada: ' + f.titulo); } catch (e2) {}
+            return true;
+        }
+        function limpiar(p) {
+            if (pend[p] && pend[p].url) URL.revokeObjectURL(pend[p].url);
+            pend[p] = null;
+        }
+        function preparar(p, file) {
+            if (!file) return false;
+            if (!/^image\//.test(file.type || '')) { aviso('El archivo elegido no es una foto.'); return false; }
+            limpiar(p);
+            pend[p] = { file: file, url: URL.createObjectURL(file) };
+            return true;
+        }
+
+        /* ---------- Panel del módulo ---------- */
+        function soloLectura() { return !!bloqueo(mesVista()); }
+        function pintarPanel() {
+            var lista = $('aguaMedLista'); if (!lista) return;
+            var mes = mesVista(), fotos = fotosDe(mes), ro = soloLectura();
+            $('aguaMedCuenta').textContent = fotos.length ? fotos.length + (fotos.length === 1 ? ' foto' : ' fotos') + ' · ' + obtenerNombreMes(mes) : obtenerNombreMes(mes);
+            $('aguaMedForm').hidden = ro;
+            if (ro) { limpiar('d'); }
+            var p = pend.d, box = $('aguaMedPend');
+            box.hidden = !p || ro;
+            if (p && !ro) {
+                box.innerHTML = '<img src="' + esc(p.url) + '" alt="Vista previa"><label class="amd-campo">Título de la foto<input type="text" id="aguaMedTitulo" class="amd-titulo" maxlength="80" placeholder="Ej: Medidor general sala de calderas"></label>' +
+                    '<div class="amd-acc"><button type="button" class="btn btn-primary amd-btn" data-amd="guardar">Guardar foto</button><button type="button" class="btn btn-secondary amd-btn" data-amd="descartar">Descartar</button></div>';
+                $('aguaMedTitulo').focus();
+            } else box.innerHTML = '';
+            lista.innerHTML = fotos.length ? fotos.map(function (f) {
+                return '<figure class="amd-card"><button type="button" class="amd-ver" data-amd="ver" data-id="' + esc(f.id) + '" aria-label="Ver ' + esc(f.titulo) + '"><img src="' + esc(f.url) + '" alt="' + esc(f.titulo) + '" loading="lazy"></button>' +
+                    '<figcaption><span>' + esc(f.titulo) + '</span>' + (ro ? '' : '<button type="button" class="amd-ico amd-editar" data-amd="renombrar" data-id="' + esc(f.id) + '" aria-label="Cambiar título"><i class="fa-solid fa-pen" aria-hidden="true"></i></button>' +
+                    '<button type="button" class="amd-ico amd-editar" data-amd="eliminar" data-id="' + esc(f.id) + '" aria-label="Eliminar foto"><i class="fa-solid fa-trash" aria-hidden="true"></i></button>') + '</figcaption></figure>';
+            }).join('') : '<p class="amd-vacio">Aún no hay fotos de medidores adicionales en este mes.</p>';
+        }
+        function ver(mes, id) {
+            var f = fotosDe(mes).filter(function (x) { return x.id === id; })[0]; if (!f) return;
+            var v = $('aguaMedVisor');
+            if (!v) {
+                v = document.createElement('div'); v.id = 'aguaMedVisor'; v.hidden = true;
+                v.innerHTML = '<button type="button" aria-label="Cerrar foto">×</button><img alt=""><p></p>';
+                v.addEventListener('click', function (e) { if (e.target === v || e.target.closest('button')) v.hidden = true; });
+                document.body.appendChild(v);
+            }
+            v.querySelector('img').src = f.url; v.querySelector('img').alt = f.titulo; v.querySelector('p').textContent = f.titulo;
+            v.hidden = false;
+        }
+        async function refrescar() {
+            if (!$('aguaMedidores')) return;
+            var mes = mesVista();
+            await cargar(mes);
+            if (mes === mesVista()) pintarPanel();
+        }
+        function programarRefresco() { clearTimeout(tCarga); tCarga = setTimeout(refrescar, 300); }
+        async function alClicPanel(ev) {
+            var b = ev.target.closest('[data-amd]'); if (!b || b.disabled) return;
+            var a = b.getAttribute('data-amd'), mes = mesVista(), id = b.getAttribute('data-id');
+            try {
+                if (a === 'ver') ver(mes, id);
+                else if (a === 'descartar') { limpiar('d'); pintarPanel(); }
+                else if (a === 'renombrar') { await renombrar(mes, id); pintarPanel(); }
+                else if (a === 'eliminar') { if (await eliminar(mes, id)) pintarPanel(); }
+                else if (a === 'guardar') {
+                    if (!pend.d) return;
+                    b.disabled = true; b.textContent = 'Guardando…';
+                    await agregar(mes, ($('aguaMedTitulo') || {}).value, pend.d.file);
+                    limpiar('d'); pintarPanel();
+                    if (typeof mostrarToast === 'function') mostrarToast('Foto guardada');
+                }
+            } catch (e) {
+                console.warn('[medidores]', e);
+                aviso(e && e.message ? e.message : 'No se pudo completar la acción. Revise su conexión.');
+                pintarPanel();
+            }
+        }
+
+        /* ---------- Correo ---------- */
+        function b64(buf) {
+            var u = new Uint8Array(buf), s = '';
+            for (var i = 0; i < u.length; i += 0x8000) s += String.fromCharCode.apply(null, u.subarray(i, i + 0x8000));
+            return btoa(s);
+        }
+        function nombreArchivo(f, i) {
+            var t = String(f.titulo || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^A-Za-z0-9 _-]+/g, '').trim().replace(/\s+/g, '_').slice(0, 50);
+            return 'Medidor_' + (i + 1) + (t ? '_' + t : '') + '.jpg';
+        }
+        /** Adjuntos y bloque HTML con las fotos del mes para el correo del reporte. */
+        async function paraCorreo(mes) {
+            var fotos = await cargar(mes), adjuntos = [], enlaces = [], total = 0;
+            for (var i = 0; i < fotos.length; i++) {
+                var f = fotos[i];
+                try {
+                    var r = await fetch(f.url);
+                    if (!r.ok) throw new Error('HTTP ' + r.status);
+                    var buf = await r.arrayBuffer();
+                    if (total + buf.byteLength > 1500000) throw new Error('tamaño');
+                    total += buf.byteLength;
+                    adjuntos.push({ filename: nombreArchivo(f, i), content: b64(buf), contentType: 'image/jpeg', encoding: 'base64' });
+                } catch (e) {
+                    console.warn('[medidores] foto sin adjuntar', f.titulo, e);
+                    enlaces.push(f);
+                }
+            }
+            var html = '';
+            if (fotos.length) {
+                html = '<table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%" style="margin-top:14px;background-color:#f0f9ff;border-left:4px solid #0e7490;border-radius:4px;"><tr><td style="padding:12px 14px;">' +
+                    '<p style="margin:0 0 6px 0;font-size:13px;font-weight:700;color:#0e7490;">Fotos de medidores adicionales</p><ul style="margin:0;padding-left:18px;">' +
+                    fotos.map(function (f) {
+                        return '<li style="margin-bottom:4px;font-size:13px;color:#333;">' + esc(f.titulo) + (enlaces.indexOf(f) >= 0 ? ' · <a href="' + esc(f.url) + '" target="_blank" style="color:#0e7490;">Ver foto</a>' : '') + '</li>';
+                    }).join('') + '</ul><p style="margin:8px 0 0 0;font-size:12px;color:#666;">' +
+                    (adjuntos.length ? 'Las fotos van adjuntas a este correo.' : '') + (enlaces.length ? ' Las fotos marcadas con «Ver foto» se abren desde el enlace.' : '') + '</p></td></tr></table>';
+            }
+            return { total: fotos.length, adjuntos: adjuntos, html: html };
+        }
+
+        function iniciar() {
+            var box = $('aguaMedidores'); if (!box) return;
+            box.addEventListener('click', alClicPanel);
+            box.addEventListener('change', function (e) {
+                if (e.target.id !== 'aguaMedFoto' && e.target.id !== 'aguaMedFotoCam') return;
+                var f = e.target.files && e.target.files[0];
+                e.target.value = '';
+                if (preparar('d', f)) pintarPanel();
+            });
+            box.addEventListener('keydown', function (e) {
+                if (e.target.id === 'aguaMedTitulo' && e.key === 'Enter') { e.preventDefault(); var g = box.querySelector('[data-amd="guardar"]'); if (g) g.click(); }
+            });
+            var tab = $('lecturasAgua');
+            if (tab) new MutationObserver(programarRefresco).observe(tab, { attributes: true, attributeFilter: ['class'] });
+            programarRefresco();
+        }
+
+        window.AguaMedidores = {
+            cargar: cargar, fotos: fotosDe, agregar: agregar, renombrar: renombrar, eliminar: eliminar, bloqueo: bloqueoTotal,
+            preparar: function (file) { return preparar('m', file); },
+            pendiente: function () { return pend.m; },
+            limpiar: function () { limpiar('m'); },
+            ver: ver, paraCorreo: paraCorreo, refrescar: refrescar
+        };
+        if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', iniciar); else iniciar();
+    })();
+    </script>
     <style id="aguaMovilCss">
         #aguaMovil {
             --am-ac: #0e7490; --am-ac2: #0891b2; --am-ok: #059669; --am-warn: #d97706; --am-err: #dc2626;
@@ -85326,6 +85638,7 @@ ${cfgApp('fnGarantiaAseo') ? `      <tr><td style="padding:0 20px 12px;">
                 if (!firebaseInitialized || !db) throw new Error('sin conexión');
                 var p = await conTiempo(periodo(), 15000);
                 st.mes = p.mes; st.bloqueo = p.bloqueo || ''; st.aviso = p.aviso || '';
+                if (window.AguaMedidores) AguaMedidores.cargar(st.mes).then(function () { if (st.abierto && st.vista === 'pisos' && !st.cargando) pintar(true); }).catch(function () {});
                 var meses = [], m = st.mes;
                 for (var i = 0; i < 4; i++) { m = obtenerMesAnterior(m); meses.push(m); }
                 var res = await conTiempo(Promise.all([
@@ -85525,12 +85838,14 @@ ${cfgApp('fnGarantiaAseo') ? `      <tr><td style="padding:0 20px 12px;">
             document.body.appendChild(el);
             el.addEventListener('click', alClic);
             el.addEventListener('input', alEscribir);
+            el.addEventListener('change', alElegirFoto);
             el.addEventListener('keydown', function (e) {
                 e.stopPropagation();
                 if (e.key === 'Escape') { atras(); return; }
                 if (e.key === 'Enter' && e.target.tagName === 'INPUT') {
                     e.preventDefault();
                     if (st.vista === 'unidad') { if (!e.repeat) guardar(); }
+                else if (st.vista === 'medidores' && e.target.id === 'amFotoTit' && !e.repeat) guardarFotoMedidor();
                     else if (e.target.id === 'amQ') { var b = el.querySelector('#amRes [data-u]'); if (b) b.click(); }
                 }
             });
@@ -85558,6 +85873,7 @@ ${cfgApp('fnGarantiaAseo') ? `      <tr><td style="padding:0 20px 12px;">
             if (st.vista === 'piso') { t = nombrePiso(st.piso); var l = delPiso(st.piso); s = cuenta(l) + ' de ' + l.length + ' registradas'; }
             if (st.vista === 'unidad') { var u = st.porK[st.unidad]; t = u ? (u.piso === 'otros' ? '' : 'Depto. ') + u.u : ''; s = u ? nombrePiso(u.piso) + ' · ' + cuenta(delPiso(u.piso)) + ' de ' + delPiso(u.piso).length + ' registradas' : ''; }
             if (st.vista === 'resumen') t = 'Revisión del mes';
+            if (st.vista === 'medidores') { t = 'Medidores adicionales'; s = obtenerNombreMes(st.mes); }
             var pct = tot ? Math.round(n / tot * 100) : 0;
             $('amTop').innerHTML = '<div class="am-top-row">' +
                 (st.vista !== 'pisos' ? '<button type="button" class="am-ico" data-a="atras" aria-label="Volver">' + ico('arrow-left') + '</button>' : '') +
@@ -85598,7 +85914,9 @@ ${cfgApp('fnGarantiaAseo') ? `      <tr><td style="padding:0 20px 12px;">
                     (p === 'otros' ? '<b style="font-size:17px">Otras unidades</b>' : '<small>Piso</small><b>' + esc(p) + '</b>') +
                     '<span>' + (d ? ico('check') + ' ' : '') + n + '/' + l.length + '</span><i class="am-fill" style="width:' + Math.round(n / l.length * 100) + '%"></i></button>';
             }).join('');
+            var nf = window.AguaMedidores ? AguaMedidores.fotos(st.mes).length : 0;
             return '<div class="am-pisos">' + g + '</div>' +
+                (window.AguaMedidores ? '<div style="margin-top:12px"><button type="button" class="am-u" data-a="medidores"><span class="am-u-val" style="font-size:20px;color:var(--am-ac2)">' + ico('camera') + '</span><span class="am-u-mid"><strong>Medidores adicionales</strong><small>' + (nf ? plural(nf, 'foto guardada', 'fotos guardadas') : 'Fotos con título para el reporte') + '</small></span><span class="am-u-val">' + ico('chevron-right') + '</span></button></div>' : '') +
                 (st.hayMas && !st.todas ? '<div style="text-align:center;margin-top:14px"><button type="button" class="am-link" data-a="todas">Mostrar también las unidades sin historial</button></div>' : '') +
                 (st.todas ? '<div style="text-align:center;margin-top:14px"><button type="button" class="am-link" data-a="todas">Mostrar solo las unidades habituales</button></div>' : '');
         }
@@ -85641,10 +85959,58 @@ ${cfgApp('fnGarantiaAseo') ? `      <tr><td style="padding:0 20px 12px;">
                 f = btn('cerrar', 'Terminar y ver la tabla', 'table', 'ok');
             } else if (st.vista === 'unidad') {
                 var r = vistaUnidad(); h = r.h; f = r.f;
+            } else if (st.vista === 'medidores' && window.AguaMedidores) {
+                var rm = vistaMedidores(); h = rm.h; f = rm.f;
             }
             body.innerHTML = h; foot.innerHTML = f;
             body.scrollTop = mantener ? top : 0;
             if (st.vista === 'unidad' && st.ed) vivo();
+            if (st.vista === 'medidores' && AguaMedidores.pendiente()) { var ti = $('amFotoTit'); if (ti) ti.focus(); }
+        }
+        function vistaMedidores() {
+            var M = AguaMedidores, p = M.pendiente(), fotos = M.fotos(st.mes);
+            var puedeFotos = !st.bloqueo && puede();
+            if (p) {
+                return { h: '<img class="am-fprev" src="' + esc(p.url) + '" alt="Vista previa"><div class="am-campo"><label for="amFotoTit">Título de la foto</label>' +
+                    '<input type="text" class="am-ftit" id="amFotoTit" maxlength="80" autocomplete="off" placeholder="Ej: Medidor general calderas"></div>',
+                    f: btn('fotoDescartar', 'Descartar', 'xmark', 'sec auto') + btn('fotoGuardar', 'Guardar foto', 'check', 'ok') };
+            }
+            var h = fotos.length ? '<div class="am-fotos">' + fotos.map(function (x) {
+                return '<figure class="am-foto"><button type="button" class="am-ver" data-a="fotoVer" data-v="' + esc(x.id) + '"><img src="' + esc(x.url) + '" alt="' + esc(x.titulo) + '" loading="lazy"></button><figcaption>' + esc(x.titulo) + '</figcaption>' +
+                    (puedeFotos ? '<button type="button" class="am-borrar" data-a="fotoBorrar" data-v="' + esc(x.id) + '" aria-label="Eliminar ' + esc(x.titulo) + '">' + ico('trash') + '</button>' : '') + '</figure>';
+            }).join('') + '</div>' : '<p class="am-vacio">' + ico('camera') + 'Aún no hay fotos de medidores adicionales este mes.</p>';
+            if (st.medCargando) h = '<div class="am-vacio">' + ico('spinner fa-spin') + '<p>Cargando fotos…</p></div>' + h;
+            return { h: '<p class="am-mut" style="margin:0 0 12px">Fotos de medidores que no son de un departamento. Se adjuntan al correo con el reporte de lecturas.</p>' + h,
+                f: puedeFotos ? '<label class="am-btn ok" style="cursor:pointer">' + ico('camera') + '<span>Tomar foto</span><input type="file" accept="image/*" capture="environment" data-foto hidden></label>' +
+                    '<label class="am-btn sec auto" style="cursor:pointer" aria-label="Elegir imagen">' + ico('image') + '<input type="file" accept="image/*" data-foto hidden></label>' : '' };
+        }
+        async function abrirMedidores() {
+            st.vista = 'medidores'; st.medCargando = true; pintar();
+            try { await AguaMedidores.cargar(st.mes); } catch (e) {}
+            st.medCargando = false;
+            if (st.abierto && st.vista === 'medidores') pintar(true);
+        }
+        async function guardarFotoMedidor() {
+            var M = AguaMedidores, t = $('amFotoTit'), b = $('amFoot').querySelector('[data-a="fotoGuardar"]');
+            var titulo = t ? t.value.trim() : '';
+            if (!titulo) { toast('Escriba un título para la foto.', true); if (t) t.focus(); return; }
+            if (!M.pendiente() || (b && b.disabled)) return;
+            if (b) { b.disabled = true; b.querySelector('span').textContent = 'Guardando…'; }
+            try {
+                await M.agregar(st.mes, titulo, M.pendiente().file);
+                M.limpiar(); toast('Foto guardada');
+            } catch (e) {
+                console.warn('[agua móvil] foto', e);
+                toast(e && e.message ? e.message : 'No se pudo guardar la foto. Revise su conexión.', true);
+            }
+            if (st.vista === 'medidores') pintar();
+        }
+        async function alElegirFoto(ev) {
+            var inp = ev.target;
+            if (!inp.matches || !inp.matches('input[data-foto]')) return;
+            var file = inp.files && inp.files[0];
+            inp.value = '';
+            if (file && AguaMedidores.preparar(file)) pintar();
         }
 
         function antEd(u) {
@@ -85745,7 +86111,8 @@ ${cfgApp('fnGarantiaAseo') ? `      <tr><td style="padding:0 20px 12px;">
         function atras() {
             if (st.vista === 'unidad') {
                 ir(st.volver);
-            } else if (st.vista !== 'pisos') ir('pisos');
+            } else if (st.vista === 'medidores' && AguaMedidores.pendiente()) { AguaMedidores.limpiar(); pintar(); }
+            else if (st.vista !== 'pisos') ir('pisos');
             else cerrar();
         }
         function alEscribir(ev) {
@@ -85789,6 +86156,11 @@ ${cfgApp('fnGarantiaAseo') ? `      <tr><td style="padding:0 20px 12px;">
                 case 'mantener': st.cola = st.cola.filter(function (c) { return !(c.mes === st.mes && c.k === u.k); }); guardarCola(); armar(); ir(st.volver); break;
                 case 'saltar': if (!st.salto) st.salto = u.k; avanzar(); break;
                 case 'guardar': guardar(); break;
+                case 'medidores': abrirMedidores(); break;
+                case 'fotoGuardar': guardarFotoMedidor(); break;
+                case 'fotoDescartar': AguaMedidores.limpiar(); pintar(); break;
+                case 'fotoVer': AguaMedidores.ver(st.mes, v); break;
+                case 'fotoBorrar': AguaMedidores.eliminar(st.mes, v).then(function (ok) { if (ok && st.vista === 'medidores') pintar(true); }).catch(function () { toast('No se pudo eliminar la foto.', true); }); break;
             }
         }
 
@@ -85804,6 +86176,7 @@ ${cfgApp('fnGarantiaAseo') ? `      <tr><td style="padding:0 20px 12px;">
         function cerrar() {
             if (!st.abierto) return;
             st.abierto = false;
+            if (window.AguaMedidores) AguaMedidores.limpiar();
             $('aguaMovil').hidden = true;
             document.body.classList.remove('agua-movil-on');
             if (st.hechas && typeof window.registrarMovimiento === 'function') {
