@@ -84478,14 +84478,14 @@ ${cfgApp('fnGarantiaAseo') ? `      <tr><td style="padding:0 20px 12px;">
                     { k: 'falta', t: 'Sin lectura actual', c: C.am, fn: faltaA },
                     { k: 'neg', t: 'Consumo negativo', c: C.ro, fn: negA },
                     { k: 'alto', t: 'Consumo alto', c: C.mo, fn: altoA }] },
-                montar: function () {
+                montar: function (m) {
                     var lista = sec('tbodyLecturasAgua');
                     var exp = impA.querySelector('[onclick="exportarLecturasAguaExcel()"]');
                     var del = impA.querySelector('[onclick="eliminarTodasLecturasAgua()"]');
                     var estado = $('btnMarcarLecturasListas').parentElement;
                     var bar = mover([exp, 'btnEnviarCorreoLecturasAgua', del], lista);
                     var bm = $('btnAguaMovil');
-                    if (bm && m.acc) m.acc.insertBefore(bm, m.acc.firstChild);
+                    if (bm && m && m.acc) m.acc.insertBefore(bm, m.acc.firstChild);
                     estado.removeAttribute('style'); estado.className = 'mx-barra';
                     bar.insertAdjacentElement('afterend', estado);
                     guia(sec('formLecturaAgua'), 'Puede registrar varias lecturas seguidas. El consumo se calcula solo.');
