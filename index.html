@@ -11257,7 +11257,7 @@ body.carga-bloqueada { overflow: hidden; }
                     <div class="form-row" style="gap: 0.5rem; margin-bottom: 0.5rem;">
                         <div class="form-group form-group-residente" style="margin-bottom: 0.5rem;">
                             <label style="margin-bottom: 0.25rem; font-size: 0.875rem;">Número de Unidad / Departamento *</label>
-                            <input type="text" id="mudanzaDepto" required placeholder="Ej: 101" data-nombre-id="mudanzaNombre" data-tipo-id="mudanzaTipo" class="input-unidad-residente" style="padding: 0.5rem; font-size: 0.875rem;">
+                            <input type="text" id="mudanzaDepto" required placeholder="Ej: 101 o Inmobiliaria" data-nombre-id="mudanzaNombre" data-tipo-id="mudanzaTipo" autocomplete="off" class="input-unidad-residente" style="padding: 0.5rem; font-size: 0.875rem;">
                             <div class="residente-autocomplete-list" id="mudanzaDepto-list" role="listbox"></div>
                         </div>
                         <div class="form-group" style="margin-bottom: 0.5rem;">
@@ -11275,6 +11275,7 @@ body.carga-bloqueada { overflow: hidden; }
                                 <option value="">Seleccione...</option>
                                 <option value="propietario">Propietario</option>
                                 <option value="arrendatario">Arrendatario</option>
+                                <option value="inmobiliaria" hidden>Inmobiliaria</option>
                             </select>
                         </div>
                         <div class="form-group" style="margin-bottom: 0.5rem;">
@@ -11325,6 +11326,7 @@ body.carga-bloqueada { overflow: hidden; }
                             <option value="">Seleccione...</option>
                             <option value="propietario">Propietario</option>
                             <option value="arrendatario">Arrendatario</option>
+                            <option value="inmobiliaria">Inmobiliaria</option>
                         </select>
                         <div id="camposSalidaRequisitos" class="form-row" style="gap: 0.5rem; margin-bottom: 0.5rem;">
                             <div class="form-group" style="margin-bottom: 0.5rem;">
@@ -11439,7 +11441,7 @@ body.carga-bloqueada { overflow: hidden; }
                     <div class="form-row" style="gap: 0.5rem; margin-bottom: 0.5rem;">
                         <div class="form-group form-group-residente" style="margin-bottom: 0.5rem;">
                             <label style="margin-bottom: 0.25rem; font-size: 0.875rem;">Número de Unidad / Departamento *</label>
-                            <input type="text" id="aperturaDepto" required placeholder="Ej: 101" data-nombre-id="aperturaNombre" data-tipo-id="" class="input-unidad-residente" style="padding: 0.5rem; font-size: 0.875rem;">
+                            <input type="text" id="aperturaDepto" required placeholder="Ej: 101 o Inmobiliaria" data-nombre-id="aperturaNombre" data-tipo-id="" autocomplete="off" class="input-unidad-residente" style="padding: 0.5rem; font-size: 0.875rem;">
                             <div class="residente-autocomplete-list" id="aperturaDepto-list" role="listbox"></div>
                         </div>
                         <div class="form-group" style="margin-bottom: 0.5rem;">
@@ -11530,7 +11532,7 @@ body.carga-bloqueada { overflow: hidden; }
                     <div class="form-row" style="gap: 0.5rem; margin-bottom: 0.5rem;">
                         <div class="form-group form-group-residente" style="margin-bottom: 0.5rem;">
                             <label style="margin-bottom: 0.25rem; font-size: 0.875rem;">Número de Unidad / Departamento *</label>
-                            <input type="text" id="tarjetaDepto" required placeholder="Ej: 101" data-nombre-id="tarjetaNombre" data-tipo-id="tarjetaTipo" class="input-unidad-residente" style="padding: 0.5rem; font-size: 0.875rem;">
+                            <input type="text" id="tarjetaDepto" required placeholder="Ej: 101 o Inmobiliaria" data-nombre-id="tarjetaNombre" data-tipo-id="tarjetaTipo" autocomplete="off" class="input-unidad-residente" style="padding: 0.5rem; font-size: 0.875rem;">
                             <div class="residente-autocomplete-list" id="tarjetaDepto-list" role="listbox"></div>
                         </div>
                         <div class="form-group" style="margin-bottom: 0.5rem;">
@@ -11616,7 +11618,7 @@ body.carga-bloqueada { overflow: hidden; }
                     <div class="form-row" style="gap: 0.5rem; margin-bottom: 0.5rem;">
                         <div class="form-group form-group-residente" style="margin-bottom: 0.5rem;">
                             <label style="margin-bottom: 0.25rem; font-size: 0.875rem;">Número de Unidad / Departamento *</label>
-                            <input type="text" id="espacioDepto" required placeholder="Ej: 101" data-nombre-id="espacioNombre" data-tipo-id="" class="input-unidad-residente" style="padding: 0.5rem; font-size: 0.875rem;">
+                            <input type="text" id="espacioDepto" required placeholder="Ej: 101 o Inmobiliaria" data-nombre-id="espacioNombre" data-tipo-id="" autocomplete="off" class="input-unidad-residente" style="padding: 0.5rem; font-size: 0.875rem;">
                             <div class="residente-autocomplete-list" id="espacioDepto-list" role="listbox"></div>
                         </div>
                         <div class="form-group" style="margin-bottom: 0.5rem;">
@@ -11762,7 +11764,7 @@ body.carga-bloqueada { overflow: hidden; }
                     <div class="form-row" style="gap: 0.5rem; margin-bottom: 0.5rem;">
                         <div class="form-group form-group-residente" style="margin-bottom: 0.5rem;">
                             <label style="margin-bottom: 0.25rem; font-size: 0.875rem;">Número de Unidad / Departamento *</label>
-                            <input type="text" id="multaDepto" required placeholder="Ej: 101" data-nombre-id="multaNombre" data-tipo-id="" class="input-unidad-residente" style="padding: 0.5rem; font-size: 0.875rem;">
+                            <input type="text" id="multaDepto" required placeholder="Ej: 101 o Inmobiliaria" data-nombre-id="multaNombre" data-tipo-id="" autocomplete="off" class="input-unidad-residente" style="padding: 0.5rem; font-size: 0.875rem;">
                             <div class="residente-autocomplete-list" id="multaDepto-list" role="listbox"></div>
                         </div>
                         <div class="form-group" style="margin-bottom: 0.5rem;">
@@ -11871,9 +11873,10 @@ body.carga-bloqueada { overflow: hidden; }
                 <h3 style="margin: 0 0 0.75rem 0; font-size: 1rem; font-weight: 700;">Registro de Morosos</h3>
                 <form id="formMoroso">
                     <div class="form-row" style="gap: 0.5rem; margin-bottom: 0.5rem;">
-                        <div class="form-group" style="margin-bottom: 0.5rem;">
+                        <div class="form-group form-group-residente" style="margin-bottom: 0.5rem;">
                             <label style="margin-bottom: 0.25rem; font-size: 0.875rem;">Número de Unidad / Departamento *</label>
-                            <input type="text" id="morosoDepto" required placeholder="Ej: 101" style="padding: 0.5rem; font-size: 0.875rem;">
+                            <input type="text" id="morosoDepto" required placeholder="Ej: 101 o Inmobiliaria" autocomplete="off" class="input-unidad-inmobiliaria" style="padding: 0.5rem; font-size: 0.875rem;">
+                            <div class="residente-autocomplete-list" id="morosoDepto-list" role="listbox"></div>
                         </div>
                         <div class="form-group" style="margin-bottom: 0.5rem;">
                             <label style="margin-bottom: 0.25rem; font-size: 0.875rem;">Fecha *</label>
@@ -11942,6 +11945,7 @@ body.carga-bloqueada { overflow: hidden; }
                     <span style="display: inline-flex; align-items: center; width: 1.75rem; height: 1.75rem;"></span> Lecturas Agua Caliente
                 </h2>
                 <p style="color: var(--gray-600); font-size: 0.875rem; margin: 0.5rem 0 0 0;">Registro mensual de lecturas de agua caliente por unidad</p>
+                <button type="button" id="btnAguaMovil" class="btn btn-primary" onclick="window.AguaMovil && AguaMovil.abrir()"><i class="fa-solid fa-mobile-screen-button" aria-hidden="true"></i><span>Registrar por piso</span></button>
             </div>
 
             <div class="form-section" style="margin-bottom: 1rem;">
@@ -14117,9 +14121,10 @@ body.carga-bloqueada { overflow: hidden; }
                             <select id="bitacoraCasoTipo" required></select>
                         </div>
                     </div>
-                    <div class="form-group" style="margin:0;">
+                    <div class="form-group form-group-residente" style="margin:0;">
                         <label for="bitacoraCasoUnidad">Unidad o lugar</label>
-                        <input type="text" id="bitacoraCasoUnidad" maxlength="60" placeholder="402, hall, estacionamiento…">
+                        <input type="text" id="bitacoraCasoUnidad" maxlength="60" placeholder="402, hall, Inmobiliaria…" autocomplete="off" class="input-unidad-inmobiliaria">
+                        <div class="residente-autocomplete-list" id="bitacoraCasoUnidad-list" role="listbox"></div>
                     </div>
                     <div class="form-group" style="margin:0;">
                         <label for="bitacoraCasoPrioridad">Prioridad</label>
@@ -15592,7 +15597,7 @@ body.carga-bloqueada { overflow: hidden; }
 <script>
 window.ARTURO_CARGA_CFG = {
   fondo: ["registrarMovimiento", "actualizarBadgeNotif", "latidoPresenciaUsuario", "marcarPresenciaOffline", "iniciarPresenciaUsuario", "pintarAvatarMenu", "continuarTrasLoginAutorizado", "publicarAgendaConserjeria", "cargarEstadisticasDashboard", "mostrarTendenciasMensuales", "cargarMensajesArturito", "iniciarEscuchaDashboardTiempoReal", "renderPanelControl2", "pcshResumenGestionAsegurarHoy", "sincronizarMultasDesdeConserjeria", "sincronizarReclamosDesdeConserjeria", "multaEscucharColaConserjeria", "reclamosEscucharColaConserjeria", "sincronizarEstadoBienvenidaHaciaConserjeria", "procesarColaBienvenidaConserjeria", "iniciarEscuchaColaBienvenidaConserjeria", "iniciarEscuchaHuellasBienvenidaPuente", "iniciarEscuchaHuellasBienvenida", "iniciarMotorBienvenidaEnNube", "refrescarEstadoBienvenidaUnidades", "procesarCorreosBienvenidaResidentesNuevos", "autocompletarFormularioPorDepto", "loginMostrarAvatarCorreo", "bienvenidaUsuarioRefrescarNombre", "bienvenidaUsuarioIniciar", "sincronizarRegistroOcupacionDesdeVinculacion", "cargarHistorialMultasUnidades"],
-  excluir: '#chatDock, #chatBtn, #bienvenidaUsuario',
+  excluir: '#chatDock, #chatBtn, #bienvenidaUsuario, #aguaMovil',
   suprimir: function () { var c = document.body && document.body.classList; return !!c && (c.contains('permisos-cargando') || c.contains('bienvenida-usuario-on')); },
   error: function (m) { if (typeof mostrarToast === 'function') mostrarToast(m, 'error', 'Aviso', 6000); }
 };
@@ -26961,9 +26966,7 @@ window.ARTURO_CARGA_CFG = {
             function esCargoConserje(cargo) { return /conserje/i.test(String(cargo || '')); }
             async function guardarRrhh(lista) {
                 var ref = st.db.collection('pcsh_settings').doc('global');
-                var snap = await ref.get();
-                var mirror = Object.assign({}, snap && snap.exists && snap.data() && snap.data().mirror ? snap.data().mirror : {});
-                mirror.pcsh_demo_v1_staff_birthdays = JSON.stringify(lista);
+                var mirror = { pcsh_demo_v1_staff_birthdays: JSON.stringify(lista) };
                 await ref.set({ mirror: mirror, updatedAt: firebase.firestore.FieldValue.serverTimestamp() }, { merge: true });
                 st.rrhh = lista;
             }
@@ -36078,6 +36081,7 @@ var ChatFlujo = (function (app) {
 
         // Función auxiliar para obtener correo del residente por departamento
         async function obtenerCorreoResidente(departamento, nombreResidente = null) {
+            if (esUnidadInmobiliaria(departamento)) return null;
             try {
                 if (nombreResidente) {
                     var nombreInputs = document.querySelectorAll('.input-nombre-residente');
@@ -36187,7 +36191,7 @@ var ChatFlujo = (function (app) {
 
         /** Lista todos los correos de residentes de una unidad (propietario, arrendatario, etc.). */
         async function obtenerCorreosResidentesUnidad(departamento) {
-            if (!departamento) return [];
+            if (!departamento || esUnidadInmobiliaria(departamento)) return [];
             const deptoNorm = departamento.toString().trim().toLowerCase();
             const seen = new Set();
             const out = [];
@@ -39427,7 +39431,7 @@ var ChatFlujo = (function (app) {
             var hora = String((document.getElementById('bitacoraCasoHora') || {}).value || '').trim();
             if (!fecha) fecha = typeof obtenerFechaHoy === 'function' ? obtenerFechaHoy() : '';
             if (!hora) hora = typeof obtenerHoraHoyInput === 'function' ? obtenerHoraHoyInput() : '';
-            var unidad = String((document.getElementById('bitacoraCasoUnidad') || {}).value || '').trim();
+            var unidad = normalizarUnidadRegistro(String((document.getElementById('bitacoraCasoUnidad') || {}).value || '').trim());
             var prio = String((document.getElementById('bitacoraCasoPrioridad') || {}).value || 'normal');
             var id = Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
             var btn = document.getElementById('bitacoraCasoGuardar');
@@ -41000,6 +41004,7 @@ var ChatFlujo = (function (app) {
             document.getElementById('mudanzaFecha').value = mudanza.fecha || '';
             document.getElementById('mudanzaDepto').value = mudanza.departamento || '';
             document.getElementById('mudanzaTipo').value = mudanza.tipo || '';
+            sincronizarTipoMudanzaInmobiliaria();
             document.getElementById('mudanzaMovimiento').value = mudanza.movimiento || '';
             document.getElementById('mudanzaCobro').value = mudanza.aplicaCobro || 'no';
             document.getElementById('mudanzaAutorizada').value = mudanzaValorAutorizadaForm(mudanza);
@@ -41116,7 +41121,7 @@ var ChatFlujo = (function (app) {
             const mudanzaData = {
                 nombre: document.getElementById('mudanzaNombre').value,
                 fecha: fechaSeleccionada,
-                departamento: document.getElementById('mudanzaDepto').value,
+                departamento: normalizarUnidadRegistro(document.getElementById('mudanzaDepto').value),
                 tipo: document.getElementById('mudanzaTipo').value,
                 movimiento: movimiento,
                 aplicaCobro: document.getElementById('mudanzaCobro').value,
@@ -41292,7 +41297,7 @@ var ChatFlujo = (function (app) {
             mudanzasFiltradas.sort((a, b) => compararRegistrosMasRecientePrimero(a, b));
 
             tbody.innerHTML = mudanzasFiltradas.map(m => {
-                const tipoTexto = m.tipo === 'propietario' ? 'Propietario' : m.tipo === 'arrendatario' ? 'Arrendatario' : '-';
+                const tipoTexto = m.tipo === 'propietario' ? 'Propietario' : m.tipo === 'arrendatario' ? 'Arrendatario' : m.tipo === 'inmobiliaria' ? 'Inmobiliaria' : '-';
                 const movimientoTexto = m.movimiento === 'ingreso' ? 'Ingreso' : m.movimiento === 'salida' ? 'Salida' : '-';
                 const cancelada = mudanzaEstaCancelada(m);
                 const pendiente = mudanzaEstaEnEspera(m);
@@ -41393,7 +41398,7 @@ var ChatFlujo = (function (app) {
             const esIngreso = mudanza.movimiento === 'ingreso';
             const esSalida = mudanza.movimiento === 'salida';
             const movimientoTexto = esIngreso ? 'Ingreso' : esSalida ? 'Salida' : (mudanza.movimiento || 'Mudanza');
-            const tipoTexto = mudanza.tipo === 'propietario' ? 'Propietario' : mudanza.tipo === 'arrendatario' ? 'Arrendatario' : '-';
+            const tipoTexto = mudanza.tipo === 'propietario' ? 'Propietario' : mudanza.tipo === 'arrendatario' ? 'Arrendatario' : mudanza.tipo === 'inmobiliaria' ? 'Inmobiliaria' : '-';
             const autorizada = mudanzaEstaAutorizada(mudanza);
             const enEspera = typeof mudanzaEstaEnEspera === 'function' && mudanzaEstaEnEspera(mudanza);
             const servicio = valorServicioMudanza(mudanza);
@@ -42063,7 +42068,7 @@ var ChatFlujo = (function (app) {
                 nombre: document.getElementById('aperturaNombre').value,
                 fecha: fechaSeleccionada,
                 hora: horaApertura,
-                departamento: document.getElementById('aperturaDepto').value,
+                departamento: normalizarUnidadRegistro(document.getElementById('aperturaDepto').value),
                 aplicaCobro: document.getElementById('aperturaCobro').value,
                 monto: document.getElementById('aperturaCobro').value === 'si' ? montoApertura : 0,
                 link: normalizarLinkRegistro(document.getElementById('aperturaLink').value || ''),
@@ -43663,7 +43668,7 @@ ${cfgApp('fnGarantiaAseo') ? `      <tr><td style="padding:0 20px 12px;">
             
             const nombre = document.getElementById('tarjetaNombre').value.trim();
             const fechaSeleccionada = document.getElementById('tarjetaFecha').value;
-            const departamento = document.getElementById('tarjetaDepto').value.trim();
+            const departamento = normalizarUnidadRegistro(document.getElementById('tarjetaDepto').value.trim());
             if (!nombre || !fechaSeleccionada || !departamento) {
                 mostrarAlerta('Complete Departamento, Nombre y Fecha.', 'Faltan datos');
                 return;
@@ -43889,7 +43894,7 @@ ${cfgApp('fnGarantiaAseo') ? `      <tr><td style="padding:0 20px 12px;">
             const espacioData = {
                 nombre: document.getElementById('espacioNombre').value,
                 fecha: fechaSeleccionada,
-                departamento: document.getElementById('espacioDepto').value,
+                departamento: normalizarUnidadRegistro(document.getElementById('espacioDepto').value),
                 espacio: document.getElementById('espacioTipo').value,
                 aplicaAseo: aplicaAseo,
                 monto: aplicaAseo === 'si' ? cfgMontoAseoForm() : 0,
@@ -44841,6 +44846,7 @@ ${cfgApp('fnGarantiaAseo') ? `      <tr><td style="padding:0 20px 12px;">
             return comoLibro.test(t);
         }
         function deptoCoincideNumeroLibro(depto, meta) {
+            if (esUnidadInmobiliaria(depto)) return false;
             var d = String(depto || '').replace(/\D/g, '');
             if (!d) return true;
             meta = meta || {};
@@ -45246,7 +45252,7 @@ ${cfgApp('fnGarantiaAseo') ? `      <tr><td style="padding:0 20px 12px;">
             var inferido = multaInferirDeptoTexto(texto, metaDepto);
             var deptoRaw = String(n.depto || n.departamento || '').trim();
             if (deptoCoincideNumeroLibro(deptoRaw, metaDepto) || deptoSoloApareceComoNovedad(deptoRaw, texto)) deptoRaw = '';
-            if (inferido && deptoRaw && String(deptoRaw).replace(/\D/g, '') !== String(inferido).replace(/\D/g, '')) deptoRaw = '';
+            if (inferido && deptoRaw && !esUnidadInmobiliaria(deptoRaw) && String(deptoRaw).replace(/\D/g, '') !== String(inferido).replace(/\D/g, '')) deptoRaw = '';
             var depto = String(deptoRaw || inferido || '').trim();
             var nombre = String(n.nombre || multaResidenteDesdeDepto(depto) || '').trim() || 'Por confirmar';
             var ymd = multaYmdIso(n.fecha);
@@ -45397,7 +45403,7 @@ ${cfgApp('fnGarantiaAseo') ? `      <tr><td style="padding:0 20px 12px;">
                             }
                             var deptoN = multaInferirDeptoTexto(n.texto || '', n);
                             if (deptoN && (!exist.departamento || exist.departamento === '—' || deptoCoincideNumeroLibro(exist.departamento, { numeroLibro: libro, correlativo: n.correlativo, novedadLibro: exist.novedadLibro }))) exist.departamento = deptoN;
-                            if ((!exist.nombre || exist.nombre === 'Por confirmar') && deptoN) {
+                            if ((!exist.nombre || exist.nombre === 'Por confirmar') && deptoN && !esUnidadInmobiliaria(exist.departamento)) {
                                 var nom = multaResidenteDesdeDepto(deptoN);
                                 if (nom) exist.nombre = nom;
                             }
@@ -45860,7 +45866,7 @@ ${cfgApp('fnGarantiaAseo') ? `      <tr><td style="padding:0 20px 12px;">
             var inferido = reclamoInferirDepto(texto, metaDepto);
             var deptoRaw = String(n.depto || n.departamento || '').trim();
             if (deptoCoincideNumeroLibro(deptoRaw, metaDepto) || deptoSoloApareceComoNovedad(deptoRaw, texto)) deptoRaw = '';
-            if (inferido && deptoRaw && String(deptoRaw).replace(/\D/g, '') !== String(inferido).replace(/\D/g, '')) deptoRaw = '';
+            if (inferido && deptoRaw && !esUnidadInmobiliaria(deptoRaw) && String(deptoRaw).replace(/\D/g, '') !== String(inferido).replace(/\D/g, '')) deptoRaw = '';
             var depto = String(deptoRaw || inferido || '').trim();
             var num = libroNum != null ? libroNum : (n.numeroLibro != null ? n.numeroLibro : cor);
             return {
@@ -46413,7 +46419,7 @@ ${cfgApp('fnGarantiaAseo') ? `      <tr><td style="padding:0 20px 12px;">
                 id: registroId,
                 nombre: document.getElementById('multaNombre').value,
                 fecha: fechaSeleccionada,
-                departamento: document.getElementById('multaDepto').value,
+                departamento: normalizarUnidadRegistro(document.getElementById('multaDepto').value),
                 motivo: document.getElementById('multaMotivo').value,
                 contenido: contenidoTexto,
                 contenidoHtml: contenidoHtml,
@@ -48194,7 +48200,7 @@ ${cfgApp('fnGarantiaAseo') ? `      <tr><td style="padding:0 20px 12px;">
             const periodosVencidos = inputPeriodos && inputPeriodos.value.trim() !== '' ? (parseInt(inputPeriodos.value, 10) || '') : '';
             const morosoData = {
                 fecha: fechaSeleccionada,
-                departamento: document.getElementById('morosoDepto').value,
+                departamento: normalizarUnidadRegistro(document.getElementById('morosoDepto').value),
                 estado: document.getElementById('morosoEstado').value,
                 monto: monto,
                 periodosVencidos: periodosVencidos,
@@ -52961,6 +52967,7 @@ ${cfgApp('fnGarantiaAseo') ? `      <tr><td style="padding:0 20px 12px;">
             const mesActual = obtenerMesActual();
             const mesDestino = (window.mesReabierto && window.mesEnConsulta) ? window.mesEnConsulta : mesActual;
             const lecturasListas = await verificarLecturasAguaListas(mesDestino);
+            if (window.AguaMovil) window.AguaMovil.alCargar(lecturas, lecturasListas);
             
             // Actualizar botones y estado
             const btnMarcarListas = document.getElementById('btnMarcarLecturasListas');
@@ -53056,7 +53063,7 @@ ${cfgApp('fnGarantiaAseo') ? `      <tr><td style="padding:0 20px 12px;">
                     : '';
                 
                 return `
-                <tr data-id="${l.id}" data-unidad="${(l.unidad || '').replace(/"/g, '&quot;')}">
+                <tr data-id="${l.id}" data-unidad="${(l.unidad || '').replace(/"/g, '&quot;')}"${l.origen === 'movil' ? ` title="${escaparHtmlContenidoMulta('Registrada en terreno' + (l.registradoPor ? ' por ' + l.registradoPor : '') + (l.alerta ? '. ' + l.alerta : ''))}"` : ''}>
                     <td>
                         <input type="text" value="${(l.unidad || '').replace(/"/g, '&quot;')}" ${unidadDisabled}
                             style="width: 100%; padding: 0.25rem 0.4rem; font-size: 0.8rem;"
@@ -53145,6 +53152,7 @@ ${cfgApp('fnGarantiaAseo') ? `      <tr><td style="padding:0 20px 12px;">
                     ? parseFloat(lectura.lecturaActual) 
                     : 0;
                 lectura.consumo = actual - anterior; // Permitir valores negativos para detectarlos
+                if (lectura.alerta && campo !== 'unidad') lectura.alerta = '';
                 lecturas[index] = lectura;
                 await guardarDatosMes('lecturasAguaCaliente', lecturas);
                 
@@ -61838,7 +61846,7 @@ ${cfgApp('fnGarantiaAseo') ? `      <tr><td style="padding:0 20px 12px;">
             const jefeEdificio = personalizacion.jefeEdificio || 'Angel Avendaño';
             const numeroDeptos = personalizacion.deptos || '259';
             
-            const tipoCheckTexto = (mudanza.tipoCheck || mudanza.tipo) === 'propietario' ? 'Propietario' : 'Arrendatario';
+            const tipoCheckTexto = (mudanza.tipoCheck || mudanza.tipo) === 'propietario' ? 'Propietario' : (mudanza.tipoCheck || mudanza.tipo) === 'inmobiliaria' ? 'Inmobiliaria' : 'Arrendatario';
             const tieneGastosComunesTexto = mudanza.tieneGastosComunes === 'si' ? 'Sí' : 'No';
             const gastosComunesMonto = mudanza.gastosComunes || 0;
             const salvoconductoTexto = mudanza.salvoconducto ? 'SÍ' : 'NO';
@@ -67899,8 +67907,66 @@ ${cfgApp('fnGarantiaAseo') ? `      <tr><td style="padding:0 20px 12px;">
         }
         window.sincronizarRegistroOcupacionDesdeVinculacion = sincronizarRegistroOcupacionDesdeVinculacion;
 
+        /**
+         * Unidad «Inmobiliaria»: se usa como un departamento en los registros, pero vive fuera de
+         * vinculacionUnits y del plano del edificio, por lo que no altera la ocupación.
+         */
+        function claveTextoUnidadRegistro(valor) {
+            return String(valor == null ? '' : valor).normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+                .toLowerCase().trim().replace(/^(depto|dpto|departamento|unidad)\.?\s+/, '').replace(/[\s.]+/g, '');
+        }
+        function esUnidadInmobiliaria(valor) {
+            return /^(?:in|im|inm|imm)obili?aria$/.test(claveTextoUnidadRegistro(valor));
+        }
+        function normalizarUnidadRegistro(valor) {
+            return esUnidadInmobiliaria(valor) ? 'Inmobiliaria' : valor;
+        }
+        function coincideBusquedaInmobiliaria(texto) {
+            var k = claveTextoUnidadRegistro(texto);
+            if (!k) return true;
+            return 'inmobiliaria'.indexOf(k) === 0 || 'imobiliaria'.indexOf(k) === 0 || esUnidadInmobiliaria(texto)
+                || (k.length >= 4 && 'inmobiliaria'.indexOf(k) !== -1);
+        }
+        function opcionUnidadInmobiliaria() {
+            return { unitNumber: 'Inmobiliaria', name: 'Inmobiliaria', tipo: 'inmobiliaria', email: '', virtual: true, detalle: 'Fuera de la ocupación' };
+        }
+        function sincronizarTipoMudanzaInmobiliaria(autocompletar) {
+            var sel = document.getElementById('mudanzaTipo');
+            var depto = document.getElementById('mudanzaDepto');
+            if (!sel || !depto) return;
+            var opt = sel.querySelector('option[value="inmobiliaria"]');
+            if (!opt) return;
+            var es = esUnidadInmobiliaria(depto.value);
+            var antes = sel.value;
+            if (es && autocompletar) sel.value = 'inmobiliaria';
+            if (!es && sel.value === 'inmobiliaria') sel.value = '';
+            opt.hidden = !es;
+            if (sel.value !== antes) sel.dispatchEvent(new Event('change', { bubbles: true }));
+        }
+        /** Conserva el nombre de un contacto escrito a mano; reemplaza el de un residente anterior. */
+        function aplicarUnidadInmobiliariaEnForm(deptoEl, nombreEl) {
+            if (deptoEl) {
+                deptoEl.value = 'Inmobiliaria';
+                deptoEl.removeAttribute('data-residente-email');
+            }
+            if (nombreEl) {
+                nombreEl.removeAttribute('data-residente-email');
+                var actual = String(nombreEl.value || '').trim();
+                var esResidente = actual && obtenerListaResidentesParaAutocomplete().some(function (o) {
+                    return o.name.toLowerCase() === actual.toLowerCase();
+                });
+                if (!actual || esResidente || esUnidadInmobiliaria(actual)) nombreEl.value = 'Inmobiliaria';
+                if (deptoEl && deptoEl.id === 'mudanzaDepto') {
+                    var selTipo = document.getElementById('mudanzaTipo');
+                    sincronizarTipoMudanzaInmobiliaria(!actual || esResidente || !!(selTipo && !selTipo.value));
+                }
+            }
+        }
+        window.esUnidadInmobiliaria = esUnidadInmobiliaria;
+
         /** Obtiene nombre y tipo (propietario/arrendatario) del residente principal de una unidad desde Vinculación. */
         function obtenerResidentePorNumeroDepto(numeroDepto) {
+            if (esUnidadInmobiliaria(numeroDepto)) return { nombre: 'Inmobiliaria', tipo: 'inmobiliaria' };
             var num = String(numeroDepto || '').trim().replace(/\s+/g, '');
             if (!num) return null;
             var units = window.vinculacionUnits || [];
@@ -67921,6 +67987,7 @@ ${cfgApp('fnGarantiaAseo') ? `      <tr><td style="padding:0 20px 12px;">
         function nombrePerteneceAUnidad(numeroDepto, nombre) {
             var n = String(nombre || '').trim();
             if (!n) return false;
+            if (esUnidadInmobiliaria(numeroDepto)) return true;
             var num = String(numeroDepto || '').trim().replace(/\s+/g, '');
             var units = window.vinculacionUnits || [];
             var unit = units.find(function(u) {
@@ -67957,6 +68024,8 @@ ${cfgApp('fnGarantiaAseo') ? `      <tr><td style="padding:0 20px 12px;">
             if (!listEl) return function() {};
             var texto = (filtroTexto || '').toLowerCase().trim();
             var filtradas = opciones;
+            var hayVirtual = opciones.some(function(o) { return o.virtual; });
+            if (hayVirtual) opciones = filtradas = opciones.filter(function(o) { return !o.virtual; });
             if (texto) {
                 if (esPorUnidad) {
                     filtradas = opciones.filter(function(o) {
@@ -67967,6 +68036,9 @@ ${cfgApp('fnGarantiaAseo') ? `      <tr><td style="padding:0 20px 12px;">
                         return coincidirFiltroInteligente((o.name || '') + ' ' + (o.unitNumber || ''), texto);
                     });
                 }
+            }
+            if (hayVirtual && (esPorUnidad || texto.length >= 2) && coincideBusquedaInmobiliaria(texto)) {
+                filtradas = [opcionUnidadInmobiliaria()].concat(filtradas);
             }
             listEl.innerHTML = '';
             if (filtradas.length === 0) {
@@ -67981,7 +68053,7 @@ ${cfgApp('fnGarantiaAseo') ? `      <tr><td style="padding:0 20px 12px;">
                 opt.setAttribute('data-name', o.name);
                 opt.setAttribute('data-tipo', o.tipo || '');
                 opt.setAttribute('data-email', o.email || '');
-                opt.innerHTML = '<span class="opt-unidad">' + (o.unitNumber || '') + '</span><span class="opt-nombre">' + (o.name || '') + '</span>';
+                opt.innerHTML = '<span class="opt-unidad">' + (o.unitNumber || '') + '</span><span class="opt-nombre">' + (o.detalle || o.name || '') + '</span>';
                 listEl.appendChild(opt);
             });
             listEl.classList.add('visible');
@@ -67999,31 +68071,52 @@ ${cfgApp('fnGarantiaAseo') ? `      <tr><td style="padding:0 20px 12px;">
 
         /** Inicializa autocompletado con lista seleccionable (elegir residente) en campos unidad y nombre. */
         function inicializarAutocompletadoResidenteSeleccionable() {
-            document.querySelectorAll('.input-unidad-residente, .input-nombre-residente').forEach(function(input) {
+            document.querySelectorAll('.input-unidad-residente, .input-nombre-residente, .input-unidad-inmobiliaria').forEach(function(input) {
                 var listId = input.id + '-list';
                 var listEl = document.getElementById(listId);
                 if (!listEl) return;
-                var esUnidad = input.classList.contains('input-unidad-residente');
+                var soloVirtual = input.classList.contains('input-unidad-inmobiliaria');
+                var esUnidad = soloVirtual || input.classList.contains('input-unidad-residente');
                 var deptoId = esUnidad ? input.id : (input.getAttribute('data-depto-id') || '');
                 var nombreId = esUnidad ? (input.getAttribute('data-nombre-id') || '') : input.id;
                 var tipoId = input.getAttribute('data-tipo-id') || '';
 
                 function abrirLista() {
+                    if (soloVirtual) {
+                        renderizarListaResidente(listEl, [opcionUnidadInmobiliaria()], input.value.trim(), true);
+                        return;
+                    }
+                    var deptoActual = document.getElementById(deptoId);
+                    if (!esUnidad && deptoActual && esUnidadInmobiliaria(deptoActual.value)) {
+                        listEl.classList.remove('visible');
+                        return;
+                    }
                     if (!window.vinculacionUnits || window.vinculacionUnits.length === 0) {
+                        renderizarListaResidente(listEl, [opcionUnidadInmobiliaria()], input.value.trim(), esUnidad);
                         obtenerMetricasVinculacion().then(function() {
-                            var opciones = obtenerListaResidentesParaAutocomplete();
+                            if (document.activeElement !== input) return;
+                            var opciones = [opcionUnidadInmobiliaria()].concat(obtenerListaResidentesParaAutocomplete());
                             var filtro = input.value.trim();
                             renderizarListaResidente(listEl, opciones, filtro, esUnidad);
                         }).catch(function() {});
                         return;
                     }
-                    var opciones = obtenerListaResidentesParaAutocomplete();
+                    var opciones = [opcionUnidadInmobiliaria()].concat(obtenerListaResidentesParaAutocomplete());
                     var filtro = input.value.trim();
                     renderizarListaResidente(listEl, opciones, filtro, esUnidad);
                 }
 
                 input.addEventListener('focus', function() { abrirLista(); });
-                input.addEventListener('input', function() { abrirLista(); });
+                input.addEventListener('input', function() {
+                    if (input.id === 'mudanzaDepto') sincronizarTipoMudanzaInmobiliaria(false);
+                    abrirLista();
+                });
+                if (soloVirtual) {
+                    input.addEventListener('blur', function() { input.value = normalizarUnidadRegistro(input.value); });
+                }
+                if (input.id === 'mudanzaDepto' && input.form) {
+                    input.form.addEventListener('reset', function() { setTimeout(function() { sincronizarTipoMudanzaInmobiliaria(false); }, 0); });
+                }
 
                 listEl.addEventListener('mousedown', function(ev) {
                     var opt = ev.target.closest('.opt');
@@ -68032,6 +68125,13 @@ ${cfgApp('fnGarantiaAseo') ? `      <tr><td style="padding:0 20px 12px;">
                     var deptoEl = document.getElementById(deptoId);
                     var nombreEl = document.getElementById(nombreId);
                     if (deptoEl) deptoEl._skipBlurAutocomplete = true;
+                    if (esUnidadInmobiliaria(opt.getAttribute('data-unit'))) {
+                        if (!esUnidad && nombreEl) nombreEl.value = '';
+                        aplicarUnidadInmobiliariaEnForm(deptoEl, nombreEl);
+                        cerrarTodasListasResidente();
+                        setTimeout(function() { if (deptoEl) deptoEl._skipBlurAutocomplete = false; }, 100);
+                        return;
+                    }
                     if (deptoEl) {
                         deptoEl.value = opt.getAttribute('data-unit') || '';
                         deptoEl.setAttribute('data-residente-email', opt.getAttribute('data-email') || '');
@@ -68043,6 +68143,7 @@ ${cfgApp('fnGarantiaAseo') ? `      <tr><td style="padding:0 20px 12px;">
                     if (tipoId) {
                         var tipoEl = document.getElementById(tipoId);
                         if (tipoEl && tipoEl.tagName === 'SELECT') tipoEl.value = opt.getAttribute('data-tipo') || '';
+                        if (tipoId === 'mudanzaTipo') sincronizarTipoMudanzaInmobiliaria(false);
                     }
                     cerrarTodasListasResidente();
                     setTimeout(function() { if (deptoEl) deptoEl._skipBlurAutocomplete = false; }, 100);
@@ -68063,6 +68164,11 @@ ${cfgApp('fnGarantiaAseo') ? `      <tr><td style="padding:0 20px 12px;">
             if (!deptoEl || !nombreEl) return;
             var num = (deptoEl.value || '').trim();
             if (!num) return;
+            if (esUnidadInmobiliaria(num)) {
+                aplicarUnidadInmobiliariaEnForm(deptoEl, nombreEl);
+                return;
+            }
+            if (esUnidadInmobiliaria(nombreEl.value)) nombreEl.value = '';
             if (!window.vinculacionUnits || window.vinculacionUnits.length === 0) {
                 try {
                     await obtenerMetricasVinculacion();
@@ -69192,7 +69298,7 @@ ${cfgApp('fnGarantiaAseo') ? `      <tr><td style="padding:0 20px 12px;">
                             return fechaA - fechaB;
                         }).forEach((m, idx) => {
                             if (!m || mudanzaEstaCancelada(m)) return;
-                            const tipoTexto = m.tipo === 'propietario' ? 'Propietario' : m.tipo === 'arrendatario' ? 'Arrendatario' : '-';
+                            const tipoTexto = m.tipo === 'propietario' ? 'Propietario' : m.tipo === 'arrendatario' ? 'Arrendatario' : m.tipo === 'inmobiliaria' ? 'Inmobiliaria' : '-';
                             const movimientoTexto = m.movimiento === 'ingreso' ? 'Ingreso' : m.movimiento === 'salida' ? 'Salida' : '-';
                             // Colores diferenciados: Propietario (verde), Arrendatario (naranja)
                             let badgeTipo = '';
@@ -69264,7 +69370,7 @@ ${cfgApp('fnGarantiaAseo') ? `      <tr><td style="padding:0 20px 12px;">
                         html += 'return new Intl.NumberFormat("es-CL", { style: "currency", currency: "CLP" }).format(monto);';
                         html += '}';
                         html += 'function generarComprobanteHTML(mudanza) {';
-                        html += 'var tipoCheckTexto = mudanza.tipoCheck === "propietario" ? "Propietario" : "Arrendatario";';
+                        html += 'var tipoCheckTexto = mudanza.tipoCheck === "propietario" ? "Propietario" : mudanza.tipoCheck === "inmobiliaria" ? "Inmobiliaria" : "Arrendatario";';
                         html += 'var tieneGastosComunesTexto = mudanza.tieneGastosComunes === "si" ? "Sí" : "No";';
                         html += 'var gastosComunesMonto = mudanza.gastosComunes || 0;';
                         html += 'var salvoconductoTexto = mudanza.salvoconducto ? "SÍ" : "NO";';
@@ -70850,7 +70956,7 @@ ${cfgApp('fnGarantiaAseo') ? `      <tr><td style="padding:0 20px 12px;">
             // Filas de datos
             mudanzasOrdenadas.forEach((m) => {
                 if (!m) return;
-                const tipoTexto = m.tipo === 'propietario' ? 'Propietario' : m.tipo === 'arrendatario' ? 'Arrendatario' : '-';
+                const tipoTexto = m.tipo === 'propietario' ? 'Propietario' : m.tipo === 'arrendatario' ? 'Arrendatario' : m.tipo === 'inmobiliaria' ? 'Inmobiliaria' : '-';
                 const movimientoTexto = m.movimiento === 'ingreso' ? 'Ingreso' : m.movimiento === 'salida' ? 'Salida' : '-';
                 const cancelada = typeof mudanzaEstaCancelada === 'function' && mudanzaEstaCancelada(m);
                 const estadoAut = cancelada
@@ -84279,6 +84385,8 @@ ${cfgApp('fnGarantiaAseo') ? `      <tr><td style="padding:0 20px 12px;">
                     var del = impA.querySelector('[onclick="eliminarTodasLecturasAgua()"]');
                     var estado = $('btnMarcarLecturasListas').parentElement;
                     var bar = mover([exp, 'btnEnviarCorreoLecturasAgua', del], lista);
+                    var bm = $('btnAguaMovil');
+                    if (bm && m.acc) m.acc.insertBefore(bm, m.acc.firstChild);
                     estado.removeAttribute('style'); estado.className = 'mx-barra';
                     bar.insertAdjacentElement('afterend', estado);
                     guia(sec('formLecturaAgua'), 'Puede registrar varias lecturas seguidas. El consumo se calcula solo.');
@@ -84296,9 +84404,10 @@ ${cfgApp('fnGarantiaAseo') ? `      <tr><td style="padding:0 20px 12px;">
                         K('Consumo total', fmtN(tot), 'droplet', C.ci, 'Promedio ' + fmtN(prom) + ' por unidad'),
                         K('Sin lectura actual', f, 'pen', f ? C.am : C.ok, f ? 'Falta completar' : 'Todas completas', { v: 'lista', f: 'falta' }),
                         K('Por revisar', ng + al, 'magnifying-glass-chart', ng ? C.ro : al ? C.mo : C.ok, plural(ng, 'negativa', 'negativas') + ' · ' + plural(al, 'alta', 'altas'), { v: 'lista', f: ng ? 'neg' : 'alto' })] };
-                    if (!l.length) { r.f = 'Aún no hay lecturas en este mes. Impórtelas desde Excel o regístrelas una a una.'; r.i = 'circle-info'; r.c = C.az; r.a = [A('Importar', { v: 'imp' }, 'file-import'), A('Nueva lectura', { v: 'form' }, 'plus')]; return r; }
+                    var movil = !listas && !(window.mesEnConsulta && !window.mesReabierto) && (typeof usuarioPuedeEditar !== 'function' || usuarioPuedeEditar('lecturasAgua')) ? [A('Registrar por piso', function () { if (window.AguaMovil) AguaMovil.abrir(); }, 'mobile-screen-button')] : [];
+                    if (!l.length) { r.f = 'Aún no hay lecturas en este mes. Regístrelas piso por piso, impórtelas desde Excel o ingréselas una a una.'; r.i = 'circle-info'; r.c = C.az; r.a = movil.concat([A('Importar', { v: 'imp' }, 'file-import'), A('Nueva lectura', { v: 'form' }, 'plus')]); return r; }
                     r.a = [];
-                    if (f) { r.f = (f === 1 ? 'Falta ' : 'Faltan ') + B(plural(f, 'lectura', 'lecturas')) + ' por completar de ' + l.length + ' unidades.'; r.c = C.am; r.i = 'pen'; r.a.push(A('Ver faltantes', { v: 'lista', f: 'falta' })); }
+                    if (f) { r.f = (f === 1 ? 'Falta ' : 'Faltan ') + B(plural(f, 'lectura', 'lecturas')) + ' por completar de ' + l.length + ' unidades.'; r.c = C.am; r.i = 'pen'; r.a = r.a.concat(movil); r.a.push(A('Ver faltantes', { v: 'lista', f: 'falta' })); }
                     else { r.f = 'Las ' + B(l.length) + ' unidades tienen lectura. Consumo total: ' + B(fmtN(tot)) + '.'; r.c = C.ok; r.i = 'circle-check'; }
                     if (ng) { r.f += ' ' + B(plural(ng, 'unidad tiene', 'unidades tienen')) + ' consumo negativo.'; r.c = C.ro; r.i = 'triangle-exclamation'; r.a.push(A('Ver negativas', { v: 'lista', f: 'neg' })); }
                     else if (al) { r.f += ' ' + plural(al, 'unidad consume', 'unidades consumen') + ' bastante más que el promedio.'; r.a.push(A('Ver consumo alto', { v: 'lista', f: 'alto' })); }
@@ -84863,6 +84972,886 @@ ${cfgApp('fnGarantiaAseo') ? `      <tr><td style="padding:0 20px 12px;">
             try { iniciar(); } catch (e) { console.error('Módulos inteligentes', e); }
         }
         if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', arrancar); else arrancar();
+    })();
+    </script>
+    <style id="aguaMovilCss">
+        #aguaMovil {
+            --am-ac: #0e7490; --am-ac2: #0891b2; --am-ok: #059669; --am-warn: #d97706; --am-err: #dc2626;
+            --am-bg: var(--bg-secondary, #f3f4f6); --am-card: var(--bg-primary, #fff); --am-tx: var(--text-primary, #111827);
+            --am-mut: var(--text-tertiary, #6b7280); --am-line: var(--border-color, #e5e7eb);
+            position: fixed; inset: 0; z-index: 11000; display: flex; justify-content: center; background: rgba(15, 23, 42, 0.6);
+            color: var(--am-tx); font-size: 16px; line-height: 1.35; -webkit-tap-highlight-color: transparent;
+        }
+        #aguaMovil[hidden], #aguaMovil [hidden] { display: none !important; }
+        #aguaMovil *, #aguaMovil *::before, #aguaMovil *::after { box-sizing: border-box; }
+        #aguaMovil .am-app { position: relative; width: 100%; max-width: 560px; height: 100%; display: flex; flex-direction: column; background: var(--am-bg); overflow: hidden; }
+        #aguaMovil button { appearance: none; -webkit-appearance: none; font: inherit; color: inherit; margin: 0; cursor: pointer; border: 0; background: none; box-shadow: none; text-transform: none; letter-spacing: normal; min-width: 0; width: auto; height: auto; transform: none; }
+        #aguaMovil button:disabled { opacity: 0.45; cursor: not-allowed; }
+        #aguaMovil button:focus-visible, #aguaMovil input:focus-visible { outline: 3px solid color-mix(in srgb, var(--am-ac2) 55%, transparent); outline-offset: 1px; }
+        #aguaMovil h2, #aguaMovil h3, #aguaMovil p { margin: 0; color: inherit; font-family: inherit; }
+        #aguaMovil input[type=text], #aguaMovil input[type=search] { width: 100%; margin: 0; min-height: 48px; padding: 10px 14px; font: inherit; font-size: 16px; color: var(--am-tx); background: var(--am-card); border: 1.5px solid var(--am-line); border-radius: 12px; box-shadow: none; }
+        #aguaMovil label { display: block; margin: 0 0 6px; font-size: 14px; font-weight: 600; color: var(--am-tx); }
+
+        #aguaMovil .am-top { flex: none; background: linear-gradient(135deg, #0e7490, #155e75); color: #fff; padding: calc(10px + env(safe-area-inset-top, 0px)) 12px 12px; }
+        #aguaMovil .am-top-row { display: flex; align-items: center; gap: 8px; }
+        #aguaMovil .am-ico { flex: none; width: 44px; height: 44px; border-radius: 12px; display: inline-flex; align-items: center; justify-content: center; font-size: 18px; background: rgba(255, 255, 255, 0.14); color: #fff; }
+        #aguaMovil .am-tit { flex: 1; min-width: 0; }
+        #aguaMovil .am-tit h2 { font-size: 19px; font-weight: 700; color: #fff; }
+        #aguaMovil .am-tit p { font-size: 13px; opacity: 0.9; color: #fff; }
+        #aguaMovil .am-prog { margin-top: 10px; display: flex; align-items: center; gap: 10px; font-size: 13px; font-weight: 600; }
+        #aguaMovil .am-bar { flex: 1; height: 8px; border-radius: 99px; background: rgba(255, 255, 255, 0.25); overflow: hidden; }
+        #aguaMovil .am-bar i { display: block; height: 100%; background: #a3e635; border-radius: 99px; transition: width 0.3s; }
+        #aguaMovil .am-sync { flex: none; padding: 8px 14px; font-size: 13px; font-weight: 600; display: flex; gap: 8px; align-items: center; background: color-mix(in srgb, var(--am-warn) 18%, var(--am-card)); }
+        #aguaMovil .am-sync.err { background: color-mix(in srgb, var(--am-err) 16%, var(--am-card)); }
+        #aguaMovil .am-sync span { flex: 1; }
+        #aguaMovil .am-sync button { text-decoration: underline; font-weight: 700; padding: 4px; }
+
+        #aguaMovil .am-body { flex: 1; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; padding: 14px 12px 20px; }
+        #aguaMovil .am-foot { flex: none; display: flex; gap: 8px; padding: 10px 12px calc(10px + env(safe-area-inset-bottom, 0px)); background: var(--am-card); border-top: 1px solid var(--am-line); }
+        #aguaMovil .am-foot:empty { display: none; }
+        #aguaMovil .am-btn { flex: 1; min-height: 52px; padding: 10px 14px; border-radius: 14px; font-weight: 700; font-size: 16px; display: inline-flex; align-items: center; justify-content: center; gap: 8px; background: var(--am-ac); color: #fff; text-align: center; }
+        #aguaMovil .am-btn.sec { background: transparent; color: var(--am-tx); border: 1.5px solid var(--am-line); }
+        #aguaMovil .am-btn.warn { background: #b45309; }
+        #aguaMovil .am-btn.ok { background: #047857; }
+        #aguaMovil .am-btn.auto { flex: none; }
+        #aguaMovil .am-btn.full { width: 100%; }
+
+        #aguaMovil .am-tools { display: flex; gap: 8px; margin-bottom: 12px; }
+        #aguaMovil .am-tools .am-btn { min-height: 48px; font-size: 14px; border-radius: 12px; }
+        #aguaMovil .am-pisos { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+        #aguaMovil .am-piso { position: relative; padding: 12px 8px 14px; border-radius: 14px; background: var(--am-card); border: 1.5px solid var(--am-line); text-align: center; overflow: hidden; }
+        #aguaMovil .am-piso small { display: block; font-size: 12px; color: var(--am-mut); }
+        #aguaMovil .am-piso b { display: block; font-size: 24px; line-height: 1.2; }
+        #aguaMovil .am-piso span { font-size: 13px; font-weight: 600; color: var(--am-mut); }
+        #aguaMovil .am-piso i.am-fill { position: absolute; left: 0; bottom: 0; height: 5px; background: var(--am-ac2); }
+        #aguaMovil .am-piso.done { border-color: var(--am-ok); background: color-mix(in srgb, var(--am-ok) 12%, var(--am-card)); }
+        #aguaMovil .am-piso.done span { color: var(--am-ok); }
+        #aguaMovil .am-piso.done i.am-fill { background: var(--am-ok); }
+        #aguaMovil .am-piso.wide { grid-column: 1 / -1; }
+
+        #aguaMovil .am-chips { display: flex; gap: 6px; margin-bottom: 12px; overflow-x: auto; }
+        #aguaMovil .am-chip { flex: none; min-height: 38px; padding: 6px 14px; border-radius: 99px; border: 1.5px solid var(--am-line); background: var(--am-card); font-size: 14px; font-weight: 600; }
+        #aguaMovil .am-chip.on { background: var(--am-ac); border-color: var(--am-ac); color: #fff; }
+
+        #aguaMovil .am-list { display: flex; flex-direction: column; gap: 8px; }
+        #aguaMovil .am-u { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 64px; padding: 10px 12px; text-align: left; border-radius: 14px; background: var(--am-card); border: 1.5px solid var(--am-line); border-left: 6px solid var(--am-line); }
+        #aguaMovil .am-u.ok { border-left-color: var(--am-ok); }
+        #aguaMovil .am-u.warn { border-left-color: var(--am-warn); }
+        #aguaMovil .am-u.err { border-left-color: var(--am-err); }
+        #aguaMovil .am-u.pend { border-left-color: var(--am-ac2); }
+        #aguaMovil .am-u > b { flex: none; min-width: 58px; font-size: 20px; }
+        #aguaMovil .am-u-mid { flex: 1; min-width: 0; font-size: 14px; }
+        #aguaMovil .am-u-mid small { display: block; color: var(--am-mut); font-size: 13px; overflow-wrap: anywhere; }
+        #aguaMovil .am-u-val { flex: none; text-align: right; font-weight: 700; font-size: 17px; font-variant-numeric: tabular-nums; }
+        #aguaMovil .am-u-val small { display: block; font-size: 11px; font-weight: 500; color: var(--am-mut); }
+        #aguaMovil .am-u.ok .am-u-val { color: var(--am-ok); }
+        #aguaMovil .am-u.warn .am-u-val { color: var(--am-warn); }
+
+        #aguaMovil .am-card { background: var(--am-card); border: 1.5px solid var(--am-line); border-radius: 16px; padding: 14px; margin-bottom: 12px; }
+        #aguaMovil .am-kpis { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 12px; }
+        #aguaMovil .am-kpi { background: var(--am-card); border: 1.5px solid var(--am-line); border-radius: 14px; padding: 10px 6px; text-align: center; }
+        #aguaMovil .am-kpi b { display: block; font-size: 20px; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+        #aguaMovil .am-kpi small { font-size: 12px; color: var(--am-mut); }
+        #aguaMovil .am-kpi.hl { border-color: var(--am-ac2); background: color-mix(in srgb, var(--am-ac2) 12%, var(--am-card)); }
+        #aguaMovil .am-kpi.hl.warn { border-color: var(--am-warn); background: color-mix(in srgb, var(--am-warn) 14%, var(--am-card)); }
+        #aguaMovil .am-kpi.hl.err { border-color: var(--am-err); background: color-mix(in srgb, var(--am-err) 12%, var(--am-card)); }
+        #aguaMovil .am-sec { font-size: 14px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; color: var(--am-mut); margin: 18px 2px 8px; }
+        #aguaMovil .am-mut { color: var(--am-mut); font-size: 14px; }
+        #aguaMovil .am-vacio { text-align: center; padding: 36px 16px; color: var(--am-mut); }
+        #aguaMovil .am-vacio > i { font-size: 34px; margin-bottom: 12px; display: block; color: var(--am-ac2); }
+        #aguaMovil .am-vacio .am-btn { margin-top: 16px; }
+
+        #aguaMovil .am-campo { margin-bottom: 14px; }
+        #aguaMovil input.am-big { min-height: 72px; font-size: 34px; font-weight: 700; text-align: center; letter-spacing: 0.04em; font-variant-numeric: tabular-nums; border: 2px solid var(--am-ac2); border-radius: 16px; }
+        #aguaMovil input.am-big.err { border-color: var(--am-err); }
+        #aguaMovil input.am-big.warn { border-color: var(--am-warn); }
+        #aguaMovil .am-msg { display: flex; gap: 10px; align-items: flex-start; padding: 12px; border-radius: 12px; margin-bottom: 10px; font-size: 14px; background: color-mix(in srgb, var(--am-c, var(--am-ac2)) 13%, var(--am-card)); border: 1px solid color-mix(in srgb, var(--am-c, var(--am-ac2)) 45%, transparent); }
+        #aguaMovil .am-msg > i { color: var(--am-c, var(--am-ac2)); margin-top: 2px; }
+        #aguaMovil .am-msg.err { --am-c: var(--am-err); }
+        #aguaMovil .am-msg.warn { --am-c: var(--am-warn); }
+        #aguaMovil .am-msg.ok { --am-c: var(--am-ok); }
+        #aguaMovil .am-msg > div { flex: 1; min-width: 0; }
+        #aguaMovil .am-link { color: var(--am-ac2); font-weight: 700; text-decoration: underline; padding: 6px 0; font-size: 14px; display: inline-block; }
+        #aguaMovil .am-rapidas { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+        #aguaMovil .am-rapidas .am-chip { font-size: 13px; min-height: 34px; padding: 4px 11px; }
+        #aguaMovil .am-rev { text-align: center; padding: 18px 12px; }
+        #aguaMovil .am-rev b { display: block; font-size: 42px; line-height: 1.2; font-variant-numeric: tabular-nums; letter-spacing: 0.03em; overflow-wrap: anywhere; }
+        #aguaMovil .am-toast { position: absolute; left: 12px; right: 12px; bottom: calc(86px + env(safe-area-inset-bottom, 0px)); z-index: 2; padding: 12px 14px; border-radius: 12px; background: #065f46; color: #fff; font-size: 14px; font-weight: 600; display: flex; gap: 10px; align-items: center; box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3); pointer-events: none; }
+        #aguaMovil .am-toast.err { background: #991b1b; }
+        body.agua-movil-on { overflow: hidden !important; }
+        .mx .mx-head-acc #btnAguaMovil { display: inline-flex; align-items: center; gap: 0.45rem; background: #0e7490; border-color: #0e7490; color: #fff; }
+        #lecturasAgua #btnAguaMovil[hidden], #lecturasAgua.permisos-modulo-solo-lectura #btnAguaMovil { display: none !important; }
+        @media (max-width: 640px) { .mx .mx-head-acc #btnAguaMovil { width: 100%; justify-content: center; min-height: 48px; font-size: 1rem; order: -1; } }
+        #tbodyLecturasAgua tr.am-flash td { animation: am-flash 2.4s ease-out; }
+        @keyframes am-flash { from { background: rgba(6, 182, 212, 0.35); } to { background: transparent; } }
+    </style>
+    <script id="aguaMovilJs">
+    /* ---------- Lecturas de agua: registro en terreno desde el teléfono ---------- */
+    (function () {
+        'use strict';
+        var KEY = 'lecturasAguaCaliente';
+        var RAPIDAS = ['Sin consumo', 'Departamento desocupado', 'Medidor ilegible', 'Sin acceso al medidor', 'Posible filtración'];
+        var st = {
+            abierto: false, mes: '', vista: 'pisos', piso: '', unidad: '', volver: 'piso',
+            datos: [], hist: [], unidades: [], porK: {}, pisos: [], mediana: 0,
+            filtro: 'todas', filtroRev: 'todas', q: '', desc: false, todas: false, extras: [],
+            ed: null, bloqueo: '', cargando: false, error: '', aviso: '',
+            cola: [], enviando: false, falla: '', reintento: 0, intentos: 0,
+            unsub: null, unsubL: null, escuchaMes: '', firma: '', tTabla: 0, hechas: 0, origen: ''
+        };
+
+        function $(id) { return document.getElementById(id); }
+        function esc(v) { return String(v == null ? '' : v).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;'); }
+        function ico(n) { return '<i class="fa-solid fa-' + n + '" aria-hidden="true"></i>'; }
+        function fondo(fn) { return window.ArturoCarga && ArturoCarga.enFondo ? ArturoCarga.enFondo(fn) : fn; }
+        function r3(n) { return Math.round(n * 1000) / 1000; }
+        function num(v) {
+            if (v === null || v === undefined || String(v).trim() === '') return null;
+            var n = typeof v === 'number' ? v : parseFloat(String(v).replace(',', '.'));
+            return isFinite(n) ? n : null;
+        }
+        function fmt(n) { return n == null ? '—' : String(r3(n)).replace('.', ','); }
+        function fmtC(n) { return n == null ? '—' : String(Math.round(n * 100) / 100).replace('.', ','); }
+        function plural(n, a, b) { return n + ' ' + (n === 1 ? a : b); }
+        function mesCorto(m) { return m ? obtenerNombreMes(m).split(' ')[0].toLowerCase() : ''; }
+        function leerLS(k, d) { try { var v = JSON.parse(localStorage.getItem(lsKey('aguaMovil_' + k)) || 'null'); return v == null ? d : v; } catch (e) { return d; } }
+        function guardarLS(k, v) { try { localStorage.setItem(lsKey('aguaMovil_' + k), JSON.stringify(v)); } catch (e) {} }
+        function puede() { return typeof usuarioPuedeEditar !== 'function' || usuarioPuedeEditar('lecturasAgua'); }
+        function quien() {
+            try { var u = typeof pcshChatUsuarioGestion === 'function' && pcshChatUsuarioGestion(); if (u && u.nombre) return u.nombre; } catch (e) {}
+            try { return (auth && auth.currentUser && auth.currentUser.email) || ''; } catch (e) { return ''; }
+        }
+        function clave(u) {
+            var s = String(u == null ? '' : u).trim().toLowerCase();
+            var m = /^(?:depto\.?|dpto\.?|departamento|unidad|n[°º]?)?\s*(\d+)$/.exec(s);
+            return m ? String(parseInt(m[1], 10)) : s;
+        }
+        function cmp(a, b) { return String(a).localeCompare(String(b), 'es', { numeric: true, sensitivity: 'base' }); }
+        function conTiempo(p, ms) {
+            return Promise.race([p, new Promise(function (_, no) { setTimeout(function () { var e = new Error('tiempo agotado'); e.code = 'unavailable'; no(e); }, ms); })]);
+        }
+
+        /* ---------- Modelo ---------- */
+        var plano = null;
+        function mapaPlano() {
+            if (plano) return plano;
+            plano = {};
+            var b = typeof BUILDING_STRUCTURE_OCUPACION !== 'undefined' ? BUILDING_STRUCTURE_OCUPACION : {};
+            Object.keys(b).forEach(function (p) { b[p].forEach(function (u) { plano[clave(u)] = p; }); });
+            return plano;
+        }
+        function pisoDe(k) {
+            var pl = mapaPlano();
+            if (pl[k]) return pl[k];
+            if (/^\d{3,4}$/.test(k)) return String(Math.floor(parseInt(k, 10) / 100));
+            return 'otros';
+        }
+        function nombrePiso(p) { return p === 'otros' ? 'Otras unidades' : 'Piso ' + p; }
+        function consumoDe(l) {
+            var a = num(l.lecturaAnterior), b = num(l.lecturaActual);
+            if (a != null && b != null) return b >= a ? r3(b - a) : null;
+            var c = num(l.consumo);
+            return b != null && c != null && c >= 0 ? c : null;
+        }
+        function indexar(lista) {
+            var m = {};
+            (lista || []).forEach(function (l) { if (!l) return; var k = clave(l.unidad); if (k && (!m[k] || num(m[k].lecturaActual) == null)) m[k] = l; });
+            return m;
+        }
+        function enCola(k) {
+            for (var i = st.cola.length - 1; i >= 0; i--) if (st.cola[i].mes === st.mes && st.cola[i].k === k) return st.cola[i];
+            return null;
+        }
+        function armar() {
+            var act = indexar(st.datos), vistos = {}, orden = [];
+            function sumar(u) { var k = clave(u); if (k && !vistos[k]) { vistos[k] = String(u).trim(); orden.push(k); } }
+            st.datos.forEach(function (l) { if (l) sumar(l.unidad); });
+            st.hist.forEach(function (h) { Object.keys(h.m).forEach(function (k) { sumar(h.m[k].unidad); }); });
+            st.cola.forEach(function (c) { if (c.mes === st.mes) sumar(c.unidad); });
+            var pl = Object.keys(mapaPlano());
+            st.base = orden.length;
+            var usaPlano = st.todas || orden.length < 20;
+            if (usaPlano) {
+                var ent = !st.todas && st.entregadas && Object.keys(st.entregadas).length >= 20 ? st.entregadas : null;
+                pl.forEach(function (k) { if (!ent || ent[k]) sumar(k); });
+            }
+            st.extras.forEach(sumar);
+            st.hayMas = pl.some(function (k) { return !vistos[k]; });
+
+            var todos = [];
+            st.porK = {};
+            st.unidades = orden.map(function (k) {
+                var l = act[k] || null, ref = null, refMes = '', consumos = [];
+                st.hist.forEach(function (h) {
+                    var x = h.m[k];
+                    if (!x) return;
+                    var fin = num(x.lecturaActual);
+                    if (ref == null && fin != null) { ref = fin; refMes = h.mes; }
+                    var c = consumoDe(x);
+                    if (c != null) { consumos.push(c); if (c > 0) todos.push(c); }
+                });
+                if (ref == null) {
+                    for (var i = 0; i < st.hist.length; i++) {
+                        var y = st.hist[i].m[k], ya = y ? num(y.lecturaAnterior) : null;
+                        if (ya != null && ya > 0) { ref = ya; refMes = st.hist[i].mes; break; }
+                    }
+                }
+                var tabla = l ? num(l.lecturaAnterior) : null;
+                var actual = l ? num(l.lecturaActual) : null;
+                var ant = ref, alt = null;
+                if (ref == null) ant = tabla != null && (tabla > 0 || actual != null) ? tabla : null;
+                else if (tabla != null && r3(tabla) !== r3(ref)) {
+                    if (actual != null) ant = tabla;
+                    else if (tabla > 0) alt = tabla;
+                }
+                var u = {
+                    k: k, u: vistos[k], piso: pisoDe(k), ant: ant, alt: alt, refMes: ant === ref ? refMes : '',
+                    actual: actual, obs: l ? String(l.observaciones || l.comentarios || '') : '',
+                    alerta: l ? String(l.alerta || '') : '', por: l ? String(l.registradoPor || '') : '',
+                    prom: consumos.length ? consumos.reduce(function (s, c) { return s + c; }, 0) / consumos.length : null,
+                    nHist: consumos.length, ult: consumos.length ? consumos[0] : null, pend: false, conflicto: ''
+                };
+                var c = enCola(k);
+                if (c) { u.ant = c.ant; u.actual = c.actual; u.obs = c.obs; u.alerta = c.alerta; u.pend = true; u.conflicto = c.conflicto || ''; }
+                u.cons = u.ant != null && u.actual != null ? r3(u.actual - u.ant) : null;
+                st.porK[k] = u;
+                return u;
+            }).sort(function (a, b) { return cmp(a.u, b.u); });
+            todos.sort(function (a, b) { return a - b; });
+            st.mediana = todos.length >= 5 ? todos[Math.floor(todos.length / 2)] : 0;
+            if (!st.mediana) {
+                var hoy = st.unidades.map(function (u) { return u.cons; }).filter(function (c) { return c > 0; }).sort(function (a, b) { return a - b; });
+                if (hoy.length >= 8) st.mediana = hoy[Math.floor(hoy.length / 2)];
+            }
+            var ps = {};
+            st.unidades.forEach(function (u) { ps[u.piso] = 1; });
+            st.pisos = Object.keys(ps).sort(function (a, b) {
+                if (a === 'otros') return 1; if (b === 'otros') return -1;
+                return st.desc ? b - a : a - b;
+            });
+        }
+        function delPiso(p) { return st.unidades.filter(function (u) { return u.piso === p; }); }
+        function hecha(u) { return u.actual != null; }
+        function revisar(u) { return !!u.conflicto || (hecha(u) && (!!u.alerta || (u.cons != null && u.cons < 0))); }
+        function cuenta(l) { return l.filter(hecha).length; }
+        function primera(l) { return l.filter(function (u) { return !u.obs; })[0] || l[0]; }
+        function siguiente(desde) {
+            var ruta = [];
+            st.pisos.forEach(function (p) { ruta = ruta.concat(delPiso(p)); });
+            var i = desde ? ruta.findIndex(function (u) { return u.k === desde; }) : -1;
+            for (var j = 1; j <= ruta.length; j++) {
+                var u = ruta[(i + j + ruta.length) % ruta.length];
+                if (!hecha(u) && !u.obs && u.k !== desde) return u;
+            }
+            for (j = 1; j <= ruta.length; j++) { u = ruta[(i + j + ruta.length) % ruta.length]; if (!hecha(u) && u.k !== desde) return u; }
+            return null;
+        }
+
+        /* ---------- Validación ---------- */
+        function parsear(t) {
+            var s = String(t || '').trim().replace(/\s/g, '').replace(',', '.');
+            if (!s) return { vacio: true };
+            if (!/^\d{1,8}(\.\d{0,3})?$/.test(s) && !/^\.\d{1,3}$/.test(s)) return { error: /^\d+\.\d{4,}$/.test(s) ? 'Use como máximo 3 decimales.' : 'Ingrese solo números, por ejemplo 1234,5.' };
+            return { v: r3(parseFloat(s)) };
+        }
+        function evaluar(u, ant, v) {
+            var r = { err: '', avisos: [], sug: null, cons: null };
+            if (ant == null) return r;
+            var c = r.cons = r3(v - ant);
+            var med = st.mediana;
+            var base = u.prom != null && u.prom > 0 ? u.prom : med;
+            var piso = med ? med * 0.5 : 5;
+            var limite = base > 0 ? Math.max(base * 2.5, base + piso) : 30;
+            if (med) limite = Math.max(limite, Math.min(med * 1.5, base * 4 || med * 1.5));
+            if (c < 0) {
+                r.err = 'La lectura es menor que la anterior (' + fmt(ant) + '). Revise el medidor. Si se cambió el medidor, deje una observación y corríjalo desde la tabla mensual.';
+                return r;
+            }
+            if (c > limite) {
+                var ent = String(Math.floor(ant)).length, entV = String(Math.floor(v)).length;
+                if (entV > ent && ant >= 10) {
+                    [10, 100, 1000].some(function (d) {
+                        var s = r3(v / d), cs = s - ant;
+                        if (cs >= 0 && cs <= limite) { r.sug = s; return true; }
+                        return false;
+                    });
+                }
+                if (r.sug != null) r.avisos.push('Parece que falta la coma decimal.');
+                else if (entV > ent && ant >= 100) r.avisos.push('La lectura tiene más dígitos que la anterior. Revise si sobra un número.');
+                else r.avisos.push(u.prom != null && u.prom > 0
+                    ? 'Consumo muy alto: ' + fmtC(c) + ' frente a un promedio de ' + fmtC(u.prom) + ' en esta unidad.'
+                    : 'Consumo muy alto (' + fmtC(c) + ')' + (med ? ' comparado con el resto del edificio (' + fmtC(med) + ').' : '.'));
+            } else if (c === 0 && u.prom != null && u.prom > 0 && (!med || u.prom >= med * 0.3)) {
+                r.avisos.push('Consumo cero, aunque esta unidad suele consumir ' + fmtC(u.prom) + '.');
+            }
+            return r;
+        }
+
+        /* ---------- Datos ---------- */
+        function docId(mes) { return KEY + '_' + mes; }
+        function ref(id) { return db.collection('comunidad').doc(id); }
+        function firmaDe(l) { return JSON.stringify((l || []).map(function (x) { return x && [x.id, x.unidad, x.lecturaAnterior, x.lecturaActual, x.observaciones || '']; }).sort(function (a, b) { return cmp(a && a[0], b && b[0]); })); }
+
+        async function periodo() {
+            var actual = obtenerMesActual();
+            if (window.mesEnConsulta && window.mesEnConsulta !== actual) {
+                return { mes: window.mesEnConsulta, bloqueo: window.mesReabierto ? '' : 'Está consultando un mes archivado. Vuelva al mes actual para registrar lecturas.' };
+            }
+            var arch = await nubeLeer(KEY + '_archivo_' + actual);
+            if (arch.datos && arch.datos.length) {
+                var sig = obtenerMesSiguiente(actual);
+                return { mes: sig, aviso: obtenerNombreMes(actual) + ' ya está cerrado. Las lecturas se registran en ' + obtenerNombreMes(sig) + '.' };
+            }
+            return { mes: actual };
+        }
+
+        async function cargar() {
+            st.cargando = true; st.error = ''; st.bloqueo = ''; st.aviso = '';
+            pintar();
+            try {
+                if (!firebaseInitialized || !db) throw new Error('sin conexión');
+                var p = await conTiempo(periodo(), 15000);
+                st.mes = p.mes; st.bloqueo = p.bloqueo || ''; st.aviso = p.aviso || '';
+                var meses = [], m = st.mes;
+                for (var i = 0; i < 4; i++) { m = obtenerMesAnterior(m); meses.push(m); }
+                var res = await conTiempo(Promise.all([
+                    obtenerDatosMesEspecifico(KEY, st.mes),
+                    verificarLecturasAguaListas(st.mes)
+                ].concat(meses.map(function (x) { return obtenerDatosMesEspecifico(KEY, x).catch(function () { return []; }); }))), 20000);
+                st.datos = listaDatosSegura(res[0]).filter(Boolean);
+                if (res[1] && !st.bloqueo) st.bloqueo = 'Las lecturas de ' + obtenerNombreMes(st.mes) + ' están marcadas como listas. Reábralas desde el módulo para modificarlas.';
+                st.hist = meses.map(function (x, i) { return { mes: x, m: indexar(listaDatosSegura(res[i + 2])) }; }).filter(function (h) { return Object.keys(h.m).length; });
+                st.extras = leerLS('extras_' + st.mes, []);
+                armar();
+                if (st.base < 20 && !st.entregadas && typeof mapaUnidadesEntregadasParaReporte === 'function') {
+                    try { st.entregadas = await conTiempo(mapaUnidadesEntregadasParaReporte(), 6000); } catch (e) { st.entregadas = null; }
+                    armar();
+                }
+                escuchar(st.mes);
+            } catch (e) {
+                console.warn('[agua móvil]', e);
+                st.error = 'No se pudieron cargar las lecturas. Revise su conexión e intente de nuevo.';
+            }
+            st.cargando = false;
+            pintar();
+            enviar();
+        }
+
+        function dejarDeEscuchar() {
+            if (st.unsub) st.unsub();
+            if (st.unsubL) st.unsubL();
+            st.unsub = st.unsubL = null; st.escuchaMes = '';
+        }
+        function escuchar(mes) {
+            if (st.escuchaMes === mes || !firebaseInitialized || !db) return;
+            dejarDeEscuchar();
+            st.escuchaMes = mes;
+            st.unsub = ref(docId(mes)).onSnapshot(async function (snap) {
+                if (st.escuchaMes !== mes) return;
+                var d = snap.exists ? snap.data() || {} : {};
+                var l = d.partido ? (await nubeLeer(docId(mes))).datos : nubeNormalizarLista(d);
+                if (!l.length && mes !== obtenerMesActual()) return;
+                l = l.filter(Boolean);
+                if (st.abierto && st.mes === mes) {
+                    st.datos = l; armar();
+                    if (st.vista !== 'unidad') pintar(true);
+                    else pintarTop();
+                }
+                if (mes === obtenerMesPeriodoVista() && firmaDe(l) !== st.firma) refrescarTabla();
+            }, function (e) { console.warn('[agua móvil] escucha', e); dejarDeEscuchar(); });
+            st.unsubL = ref(KEY + '_listas_' + mes).onSnapshot(function (snap) {
+                var listas = snap.exists && (snap.data() || {}).listas === true;
+                if (listas) localStorage.setItem(lsKey(KEY + '_listas_' + mes), 'true'); else localStorage.removeItem(lsKey(KEY + '_listas_' + mes));
+                if (st.abierto && st.mes === mes && !st.cargando) {
+                    var txt = 'Las lecturas de ' + obtenerNombreMes(mes) + ' están marcadas como listas. Reábralas desde el módulo para modificarlas.';
+                    if (listas && !st.bloqueo) { st.bloqueo = txt; ir('pisos'); }
+                    else if (!listas && st.bloqueo === txt) { st.bloqueo = ''; pintar(true); }
+                }
+                if (st.listas != null && st.listas !== listas && mes === obtenerMesPeriodoVista()) refrescarTabla();
+            }, function () {});
+        }
+        function refrescarTabla() {
+            clearTimeout(st.tTabla);
+            st.tTabla = setTimeout(fondo(async function () {
+                if (st.abierto) { st.tablaSucia = true; return; }
+                var a = document.activeElement, tb = $('tbodyLecturasAgua');
+                if (a && tb && tb.contains(a)) { refrescarTabla(); return; }
+                var antes = st.valores || {};
+                try { await cargarLecturasAgua(); } catch (e) { return; }
+                var ahora = st.valores || {};
+                Array.prototype.forEach.call(tb ? tb.querySelectorAll('tr[data-id]') : [], function (tr) {
+                    var id = tr.getAttribute('data-id');
+                    if (antes[id] !== ahora[id]) tr.classList.add('am-flash');
+                });
+            }), 700);
+        }
+        function tabActiva() { var t = $('lecturasAgua'); return !!t && t.classList.contains('active'); }
+        function vigilar() {
+            if (st.abierto) return;
+            if (tabActiva() && !(window.mesEnConsulta && !window.mesReabierto)) escuchar(obtenerMesPeriodoVista());
+            else dejarDeEscuchar();
+        }
+
+        /* ---------- Guardado ---------- */
+        function guardarCola() { guardarLS('cola', st.cola); }
+        function aplicar(lista, ops) {
+            var out = lista.slice(), conflictos = [], hechas = [];
+            ops.forEach(function (op) {
+                var i = out.findIndex(function (l) { return l && clave(l.unidad) === op.k; });
+                var prev = i >= 0 ? out[i] : null;
+                var prevAct = prev ? num(prev.lecturaActual) : null;
+                if (prev && prev.movilOp === op.op) { hechas.push(op); return; }
+                if (!op.forzar && prevAct != null && prevAct !== op.base && prevAct !== op.actual) {
+                    conflictos.push({ op: op, txt: 'Otra persona registró ' + fmt(prevAct) + (prev.registradoPor ? ' (' + prev.registradoPor + ')' : '') + '. Usted ingresó ' + fmt(op.actual) + '.' });
+                    return;
+                }
+                var n = Object.assign({}, prev || { id: generarId(), unidad: op.unidad });
+                n.lecturaAnterior = op.ant == null && op.actual != null ? op.actual : op.ant;
+                n.lecturaActual = op.actual;
+                n.consumo = op.ant != null && op.actual != null ? Math.max(0, r3(op.actual - op.ant)) : 0;
+                n.observaciones = op.obs || (op.ant == null && op.actual != null ? 'Lectura inicial' : '');
+                n.fechaRegistro = op.fecha;
+                n.mes = op.mes;
+                n.origen = 'movil';
+                n.registradoPor = op.por || '';
+                n.registradoEn = op.en;
+                n.alerta = op.alerta || '';
+                n.movilOp = op.op;
+                if (i >= 0) out[i] = n; else out.push(n);
+                hechas.push(op);
+            });
+            return { lista: out, conflictos: conflictos, hechas: hechas };
+        }
+        async function escribir(mes, ops) {
+            var id = docId(mes);
+            var campos = function () { return { modulo: KEY, mes: mes, reabierto: mes < obtenerMesActual(), actualizado: firebase.firestore.FieldValue.serverTimestamp(), partido: false, partes: 0 }; };
+            var r = await db.runTransaction(async function (tx) {
+                var lk = await tx.get(ref(KEY + '_listas_' + mes));
+                var snap = await tx.get(ref(id));
+                if (lk.exists && (lk.data() || {}).listas === true) { var e = new Error('listas'); e.amBloqueo = 'Las lecturas de este mes fueron marcadas como listas.'; throw e; }
+                var d = snap.exists ? snap.data() || {} : {};
+                if (d.partido) return { partido: true };
+                var base = nubeNormalizarLista(d);
+                if (!base.length && mes < obtenerMesActual()) return { partido: true };
+                var res = aplicar(base, ops);
+                if (res.hechas.length) {
+                    var c = campos(); c.datos = nubeAPlano(res.lista);
+                    tx.set(ref(id), c);
+                }
+                return res;
+            });
+            if (r.partido) {
+                r = aplicar(listaDatosSegura(await obtenerDatosMesEspecifico(KEY, mes)), ops);
+                if (r.hechas.length) await guardarDatosMes(KEY, r.lista, mes);
+            }
+            return r;
+        }
+        var enviar = fondo(async function () {
+            clearTimeout(st.reintento);
+            if (st.enviando) return;
+            var libres = st.cola.filter(function (c) { return !c.conflicto; });
+            if (!libres.length) { st.falla = ''; pintarSync(); return; }
+            if (!puede()) { st.falla = 'Su cuenta no tiene permiso para guardar lecturas.'; pintarSync(); return; }
+            if (navigator.onLine === false || !firebaseInitialized || !db) { st.falla = 'sin red'; programar(); pintarSync(); return; }
+            st.enviando = true; pintarSync();
+            var mes = libres[0].mes, ops = libres.filter(function (c) { return c.mes === mes; });
+            try {
+                var r = await conTiempo(escribir(mes, ops), 20000);
+                var ok = {}; r.hechas.forEach(function (o) { ok[o.op] = 1; });
+                var cf = {}; r.conflictos.forEach(function (c) { cf[c.op.op] = c.txt; });
+                st.cola = st.cola.filter(function (c) { return !ok[c.op]; });
+                st.cola.forEach(function (c) { if (cf[c.op]) c.conflicto = cf[c.op]; });
+                guardarCola();
+                st.hechas += r.hechas.length; st.falla = ''; st.intentos = 0;
+                try { registrarPresenciaMesFuturo(KEY, mes, r.lista); } catch (e) {}
+                if (st.mes === mes) { st.datos = r.lista.filter(Boolean); armar(); }
+                if (r.conflictos.length) toast('Hay lecturas que otra persona ya registró. Revíselas.', true);
+                st.enviando = false;
+                if (st.abierto) { if (st.vista === 'unidad') pintarTop(); else pintar(true); }
+                if (mes === obtenerMesPeriodoVista()) refrescarTabla();
+                enviar();
+                return;
+            } catch (e) {
+                console.warn('[agua móvil] guardado', e);
+                st.enviando = false;
+                if (e && e.amBloqueo) st.falla = e.amBloqueo;
+                else if (errorEsPermisoFirestore(e)) st.falla = 'No tiene permiso para guardar estas lecturas.';
+                else { st.falla = 'sin red'; programar(); }
+            }
+            pintarSync();
+        });
+        function programar() {
+            clearTimeout(st.reintento);
+            st.intentos++;
+            st.reintento = setTimeout(enviar, Math.min(30000, 3000 * st.intentos));
+        }
+        function encolar(u, ant, actual, obs, alerta) {
+            var prev = enCola(u.k);
+            var fila = indexar(st.datos)[u.k];
+            var op = {
+                op: generarId(), mes: st.mes, k: u.k, unidad: u.u, ant: ant, actual: actual, obs: obs, alerta: alerta,
+                base: prev ? (st.enviando ? prev.actual : prev.base) : (fila ? num(fila.lecturaActual) : null),
+                forzar: !!(prev && prev.conflicto) || !!(prev && st.enviando),
+                fecha: obtenerFechaHoy(), en: new Date().toISOString(), por: quien()
+            };
+            st.cola = st.cola.filter(function (c) { return c !== prev || st.enviando; });
+            st.cola.push(op);
+            guardarCola();
+            armar();
+            enviar();
+        }
+
+        /* ---------- Interfaz ---------- */
+        function montar() {
+            if ($('aguaMovil')) return;
+            var el = document.createElement('div');
+            el.id = 'aguaMovil'; el.hidden = true;
+            el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-label', 'Registro de lecturas de agua');
+            el.innerHTML = '<div class="am-app"><header class="am-top" id="amTop"></header><div class="am-sync" id="amSync" hidden role="status"></div><div class="am-body" id="amBody"></div><div class="am-toast" id="amToast" hidden role="status"></div><footer class="am-foot" id="amFoot"></footer></div>';
+            document.body.appendChild(el);
+            el.addEventListener('click', alClic);
+            el.addEventListener('input', alEscribir);
+            el.addEventListener('keydown', function (e) {
+                e.stopPropagation();
+                if (e.key === 'Escape') { atras(); return; }
+                if (e.key === 'Enter' && e.target.tagName === 'INPUT') {
+                    e.preventDefault();
+                    if (st.vista === 'unidad') aRevision();
+                    else if (e.target.id === 'amQ') { var b = el.querySelector('#amRes [data-u]'); if (b) b.click(); }
+                }
+            });
+        }
+        var tToast = 0;
+        function toast(t, err) {
+            var el = $('amToast'); if (!el) return;
+            el.className = 'am-toast' + (err ? ' err' : '');
+            el.innerHTML = ico(err ? 'triangle-exclamation' : 'circle-check') + '<span>' + esc(t) + '</span>';
+            el.hidden = false;
+            clearTimeout(tToast); tToast = setTimeout(function () { el.hidden = true; }, err ? 4500 : 2200);
+        }
+        function pintarSync() {
+            var el = $('amSync'); if (!el) return;
+            var n = st.cola.filter(function (c) { return !c.conflicto; }).length, cf = st.cola.length - n, h = '', err = false;
+            if (cf) { err = true; h = ico('triangle-exclamation') + '<span>' + plural(cf, 'lectura en conflicto', 'lecturas en conflicto') + '</span><button type="button" data-a="conflictos">Revisar</button>'; }
+            else if (n && st.falla && !st.enviando) {
+                if (st.falla === 'sin red') h = ico('wifi') + '<span>Sin conexión. ' + plural(n, 'lectura guardada', 'lecturas guardadas') + ' en el teléfono; se enviarán solas.</span><button type="button" data-a="reintentar">Reintentar</button>';
+                else { err = true; h = ico('lock') + '<span>' + esc(st.falla) + ' ' + plural(n, 'lectura sin enviar', 'lecturas sin enviar') + '.</span><button type="button" data-a="reintentar">Reintentar</button><button type="button" data-a="descartar">Descartar</button>'; }
+            } else if (n) h = ico('cloud-arrow-up') + '<span>Guardando…</span>';
+            el.hidden = !h; el.className = 'am-sync' + (err ? ' err' : ''); el.innerHTML = h;
+        }
+        function pintarTop() {
+            var tot = st.unidades.length, n = cuenta(st.unidades), t = 'Lecturas de agua', s = st.mes ? obtenerNombreMes(st.mes) : 'Cargando…';
+            if (st.vista === 'piso') { t = nombrePiso(st.piso); var l = delPiso(st.piso); s = cuenta(l) + ' de ' + l.length + ' registradas'; }
+            if (st.vista === 'unidad') { var u = st.porK[st.unidad]; t = u ? (u.piso === 'otros' ? '' : 'Depto. ') + u.u : ''; s = (u ? nombrePiso(u.piso) + ' · ' : '') + obtenerNombreMes(st.mes); }
+            if (st.vista === 'resumen') t = 'Revisión del mes';
+            var pct = tot ? Math.round(n / tot * 100) : 0;
+            $('amTop').innerHTML = '<div class="am-top-row">' +
+                (st.vista !== 'pisos' ? '<button type="button" class="am-ico" data-a="atras" aria-label="Volver">' + ico('arrow-left') + '</button>' : '') +
+                '<div class="am-tit"><h2>' + esc(t) + '</h2><p>' + esc(s) + '</p></div>' +
+                '<button type="button" class="am-ico" data-a="cerrar" aria-label="Salir del registro">' + ico('xmark') + '</button></div>' +
+                (tot && !st.cargando ? '<div class="am-prog"><div class="am-bar"><i style="width:' + pct + '%"></i></div><span>' + n + '/' + tot + ' · ' + pct + '%</span></div>' : '');
+            pintarSync();
+        }
+        function filaU(u) {
+            var cls = u.conflicto ? 'err' : revisar(u) ? 'warn' : u.pend ? 'pend' : hecha(u) ? 'ok' : '';
+            var mid, val;
+            if (hecha(u)) {
+                mid = fmt(u.ant) + ' → <strong>' + fmt(u.actual) + '</strong>' + (u.conflicto ? '<small>' + esc(u.conflicto) + '</small>' : u.pend ? '<small>Pendiente de envío</small>' : u.alerta ? '<small>' + esc(u.alerta) + '</small>' : '') + (u.obs ? '<small>' + esc(u.obs) + '</small>' : '');
+                val = fmtC(u.cons) + '<small>consumo</small>';
+            } else {
+                mid = 'Anterior: <strong>' + fmt(u.ant) + '</strong>' + (u.obs ? '<small>' + esc(u.obs) + '</small>' : u.prom != null ? '<small>Promedio ' + fmtC(u.prom) + '</small>' : '');
+                val = ico('chevron-right');
+            }
+            return '<button type="button" class="am-u ' + cls + '" data-u="' + esc(u.k) + '"><b>' + esc(u.u) + '</b><span class="am-u-mid">' + mid + '</span><span class="am-u-val">' + val + '</span></button>';
+        }
+        function btn(a, t, i, c) { return '<button type="button" class="am-btn ' + (c || '') + '" data-a="' + a + '">' + (i ? ico(i) : '') + '<span>' + esc(t) + '</span></button>'; }
+        function chips(a, act, l) { return '<div class="am-chips">' + l.map(function (c) { return '<button type="button" class="am-chip' + (act === c[0] ? ' on' : '') + '" data-a="' + a + '" data-v="' + c[0] + '">' + esc(c[1]) + '</button>'; }).join('') + '</div>'; }
+        function msg(c, t, extra) { return '<div class="am-msg ' + c + '">' + ico(c === 'err' ? 'circle-xmark' : c === 'warn' ? 'triangle-exclamation' : c === 'ok' ? 'circle-check' : 'circle-info') + '<div>' + esc(t) + (extra || '') + '</div></div>'; }
+
+        function resultados() {
+            var q = st.q.trim().toLowerCase();
+            if (q) {
+                var l = st.unidades.filter(function (u) { return u.u.toLowerCase().indexOf(q) >= 0; }).slice(0, 30);
+                var h = '<div class="am-list">' + l.map(filaU).join('') + '</div>';
+                if (!l.length) h = '<p class="am-vacio">No hay unidades que coincidan con «' + esc(st.q) + '».</p>';
+                if (!st.porK[clave(q)] && !st.bloqueo) h += '<div style="margin-top:12px">' + btn('agregar', 'Agregar unidad ' + st.q.trim(), 'plus', 'sec full') + '</div>';
+                return h;
+            }
+            var g = st.pisos.map(function (p) {
+                var l = delPiso(p), n = cuenta(l), d = n === l.length;
+                return '<button type="button" class="am-piso' + (d ? ' done' : '') + (p === 'otros' ? ' wide' : '') + '" data-p="' + esc(p) + '">' +
+                    (p === 'otros' ? '<b style="font-size:17px">Otras unidades</b>' : '<small>Piso</small><b>' + esc(p) + '</b>') +
+                    '<span>' + (d ? ico('check') + ' ' : '') + n + '/' + l.length + '</span><i class="am-fill" style="width:' + Math.round(n / l.length * 100) + '%"></i></button>';
+            }).join('');
+            return '<div class="am-pisos">' + g + '</div>' +
+                (st.hayMas && !st.todas ? '<div style="text-align:center;margin-top:14px"><button type="button" class="am-link" data-a="todas">Mostrar también las unidades sin historial</button></div>' : '') +
+                (st.todas ? '<div style="text-align:center;margin-top:14px"><button type="button" class="am-link" data-a="todas">Mostrar solo las unidades habituales</button></div>' : '');
+        }
+
+        function pintar(mantener) {
+            if (!st.abierto) return;
+            var body = $('amBody'), foot = $('amFoot'), top = body.scrollTop, h = '', f = '';
+            pintarTop();
+            if (mantener && document.activeElement && document.activeElement.id === 'amQ' && $('amRes')) { $('amRes').innerHTML = resultados(); return; }
+            if (st.cargando) h = '<div class="am-vacio">' + ico('spinner fa-spin') + '<p>Cargando lecturas…</p></div>';
+            else if (st.error) h = '<div class="am-vacio">' + ico('wifi') + '<p>' + esc(st.error) + '</p>' + btn('recargar', 'Reintentar', 'rotate-right', 'auto') + '</div>';
+            else if (st.vista === 'pisos') {
+                if (st.bloqueo) h += msg('warn', st.bloqueo);
+                if (st.aviso) h += msg('', st.aviso);
+                if (!st.hist.length && !st.bloqueo) h += msg('', 'No hay lecturas de meses anteriores. En cada unidad podrá indicar la lectura anterior o registrar esta como lectura inicial.');
+                h += '<div class="am-tools"><input type="search" id="amQ" inputmode="search" autocomplete="off" placeholder="Buscar departamento" aria-label="Buscar departamento" value="' + esc(st.q) + '">' +
+                    '<button type="button" class="am-btn sec auto" data-a="orden" title="Cambiar el orden del recorrido">' + ico(st.desc ? 'arrow-down-wide-short' : 'arrow-up-short-wide') + '<span>' + (st.desc ? 'Bajando' : 'Subiendo') + '</span></button></div><div id="amRes">' + resultados() + '</div>';
+                var n = cuenta(st.unidades), sig = siguiente(leerLS('ultima_' + st.mes, ''));
+                f = btn('resumen', 'Revisar', 'list-check', 'sec auto') + (sig && !st.bloqueo ? btn('seguir', n ? 'Continuar en ' + sig.u : 'Comenzar en ' + sig.u, 'play') : '');
+            } else if (st.vista === 'piso') {
+                var l = delPiso(st.piso), pend = l.filter(function (u) { return !hecha(u); });
+                var vis = st.filtro === 'pend' ? pend : st.filtro === 'ok' ? l.filter(hecha) : l;
+                h = chips('filtro', st.filtro, [['todas', 'Todas ' + l.length], ['pend', 'Pendientes ' + pend.length], ['ok', 'Listas ' + (l.length - pend.length)]]) +
+                    (vis.length ? '<div class="am-list">' + vis.map(filaU).join('') + '</div>' : '<p class="am-vacio">' + (st.filtro === 'pend' ? 'Todas las unidades de este piso están registradas.' : 'Aún no hay lecturas en este piso.') + '</p>');
+                var ix = st.pisos.indexOf(st.piso), nx = st.pisos[ix + 1];
+                if (pend.length && !st.bloqueo) f = btn('seguirPiso', 'Registrar ' + primera(pend).u, 'pen');
+                else if (nx) f = btn('otroPiso', 'Ir a ' + nombrePiso(nx), 'arrow-right', 'ok');
+                else f = btn('resumen', 'Revisar el mes', 'list-check', 'ok');
+            } else if (st.vista === 'resumen') {
+                var ok = st.unidades.filter(hecha), rv = st.unidades.filter(revisar), pe = st.unidades.filter(function (u) { return !hecha(u); });
+                var tot = ok.reduce(function (s, u) { return s + Math.max(0, u.cons || 0); }, 0);
+                var lst = st.filtroRev === 'rev' ? rv : st.filtroRev === 'pend' ? pe : ok;
+                h = '<div class="am-kpis"><div class="am-kpi"><b>' + ok.length + '</b><small>Registradas</small></div><div class="am-kpi"><b>' + pe.length + '</b><small>Pendientes</small></div><div class="am-kpi hl"><b>' + fmtC(tot) + '</b><small>Consumo total</small></div></div>' +
+                    chips('filtroRev', st.filtroRev, [['todas', 'Registradas ' + ok.length], ['rev', 'Con alerta ' + rv.length], ['pend', 'Pendientes ' + pe.length]]);
+                if (!lst.length) h += '<p class="am-vacio">No hay unidades en esta lista.</p>';
+                st.pisos.forEach(function (p) {
+                    var g = lst.filter(function (u) { return u.piso === p; });
+                    if (g.length) h += '<h3 class="am-sec">' + esc(nombrePiso(p)) + '</h3><div class="am-list">' + g.map(filaU).join('') + '</div>';
+                });
+                f = btn('cerrar', 'Terminar y ver la tabla', 'table', 'ok');
+            } else if (st.vista === 'unidad') {
+                var r = vistaUnidad(); h = r.h; f = r.f;
+            }
+            body.innerHTML = h; foot.innerHTML = f;
+            body.scrollTop = mantener ? top : 0;
+            if (st.vista === 'unidad' && st.ed && !st.ed.rev) vivo();
+        }
+
+        function antEd(u) {
+            if (!st.ed.manual) return u.ant;
+            var p = parsear(st.ed.ant);
+            return p.v != null ? p.v : null;
+        }
+        function vistaUnidad() {
+            var u = st.porK[st.unidad], e = st.ed, h = '', f = '';
+            if (st.bloqueo) {
+                return { h: msg('warn', st.bloqueo) + kpis(u.ant, u.actual, u.cons, '') + (u.obs ? '<div class="am-card">' + esc(u.obs) + '</div>' : ''), f: '' };
+            }
+            var ant = antEd(u);
+            if (e.rev) {
+                var r = e.res;
+                h = '<div class="am-card am-rev"><p class="am-mut">Lectura actual · ' + esc((u.piso === 'otros' ? '' : 'Depto. ') + u.u) + '</p><b>' + (e.v == null ? 'Sin lectura' : fmt(e.v)) + '</b></div>' +
+                    kpis(ant, e.v, r.cons, r.avisos.length ? 'warn' : '') +
+                    (u.prom != null ? '<p class="am-mut" style="text-align:center;margin:-4px 0 12px">Consumo habitual de esta unidad: ' + fmtC(u.prom) + '</p>' : '') +
+                    r.avisos.map(function (a) { return msg('warn', a); }).join('') +
+                    (r.sug != null ? '<div class="am-campo">' + btn('sug', 'Usar ' + fmt(r.sug), 'wand-magic-sparkles', 'sec full') + '</div>' : '') +
+                    (ant == null && e.v != null ? msg('', 'Se guardará como lectura inicial, sin consumo este mes.') : '') +
+                    (hecha(u) && u.actual !== e.v ? msg('', 'Reemplazará la lectura ' + fmt(u.actual) + ' registrada antes.') : '') +
+                    (e.obs ? '<div class="am-card"><span class="am-mut">Observación</span><p>' + esc(e.obs) + '</p></div>' : '');
+                f = btn('corregir', 'Corregir', 'pen', 'sec auto') + btn('confirmar', r.avisos.length ? 'Es correcta, guardar' : 'Confirmar y guardar', 'check', r.avisos.length ? 'warn' : 'ok');
+                return { h: h, f: f };
+            }
+            if (u.conflicto) h += msg('err', u.conflicto, '<br><button type="button" class="am-link" data-a="mantener">Mantener la otra lectura</button>');
+            else if (hecha(u)) h += msg('ok', 'Ya registrada' + (u.por ? ' por ' + u.por : '') + '. Puede corregirla aquí.');
+            if (e.manual) h += '<div class="am-campo"><label for="amAnt">Lectura anterior</label><input type="text" id="amAnt" inputmode="decimal" autocomplete="off" placeholder="Déjela vacía si es la primera lectura" value="' + esc(e.ant) + '"></div>';
+            else h += '<div class="am-kpis" style="grid-template-columns:1fr 1fr"><div class="am-kpi"><b>' + fmt(ant) + '</b><small>' + (u.refMes ? 'Lectura final de ' + mesCorto(u.refMes) : 'Lectura anterior') + '</small></div><div class="am-kpi"><b>' + fmtC(u.prom) + '</b><small>Consumo habitual</small></div></div>' +
+                (u.alt != null ? msg('warn', 'En la tabla de este mes figura ' + fmt(u.alt) + ' como lectura anterior.', '<br><button type="button" class="am-link" data-a="alt">Usar ' + fmt(u.alt) + '</button>') : '');
+            h += '<div class="am-campo"><label for="amVal">Lectura actual del medidor</label><input type="text" class="am-big" id="amVal" inputmode="decimal" enterkeyhint="done" autocomplete="off" placeholder="0" value="' + esc(e.txt) + '"></div>' +
+                '<div id="amVivo" aria-live="polite"></div>' +
+                '<div class="am-campo"><label for="amObs">Observación (opcional)</label><input type="text" id="amObs" maxlength="160" autocomplete="off" value="' + esc(e.obs) + '"><div class="am-rapidas">' +
+                RAPIDAS.map(function (o) { return '<button type="button" class="am-chip" data-a="obs" data-v="' + esc(o) + '">' + esc(o) + '</button>'; }).join('') + '</div></div>';
+            f = btn('saltar', 'Saltar', 'forward', 'sec auto') + btn('revisar', 'Revisar', 'arrow-right');
+            return { h: h, f: f };
+        }
+        function kpis(a, b, c, cls) {
+            return '<div class="am-kpis"><div class="am-kpi"><b>' + fmt(a) + '</b><small>Anterior</small></div><div class="am-kpi"><b>' + fmt(b) + '</b><small>Actual</small></div><div class="am-kpi hl ' + cls + '"><b>' + fmtC(c) + '</b><small>Consumo</small></div></div>';
+        }
+        function vivo() {
+            var box = $('amVivo'), inp = $('amVal'); if (!box || !inp) return;
+            var u = st.porK[st.unidad], e = st.ed, p = parsear(e.txt), ant = antEd(u), h = '', cls = '';
+            var pa = e.manual ? parsear(e.ant) : {};
+            var b = $('amFoot').querySelector('[data-a="revisar"]');
+            if (pa.error) h = msg('err', 'Lectura anterior: ' + pa.error);
+            else if (p.error) { h = msg('err', p.error); cls = 'err'; }
+            else if (p.vacio) {
+                if (ant != null) h = '<div style="text-align:center;margin:-6px 0 8px"><button type="button" class="am-link" data-a="igual">Sin consumo (misma lectura)</button></div>';
+            } else if (ant != null) {
+                var r = evaluar(u, ant, p.v);
+                /* Mientras se escribe, una lectura corta todavía no es un error. */
+                var corta = r.err && !e.intento && String(Math.floor(p.v)).length < String(Math.floor(ant)).length;
+                cls = r.err ? (corta ? '' : 'err') : r.avisos.length ? 'warn' : '';
+                if (!corta) {
+                    h = '<div class="am-kpis" style="grid-template-columns:1fr"><div class="am-kpi hl ' + cls + '"><b>' + (r.cons > 0 ? '+' : '') + fmtC(r.cons) + '</b><small>Consumo del mes</small></div></div>';
+                    if (r.err) h += msg('err', r.err);
+                    r.avisos.forEach(function (a) { h += msg('warn', a, r.sug != null ? '<br><button type="button" class="am-link" data-a="sug">¿Quiso decir ' + fmt(r.sug) + '?</button>' : ''); });
+                }
+            }
+            box.innerHTML = h;
+            inp.className = 'am-big ' + cls;
+            if (b) b.disabled = !!(p.error || pa.error || (p.vacio && !e.obs.trim()));
+        }
+        function enfocar() {
+            var i = $(st.ed && st.ed.manual && !st.ed.ant ? 'amAnt' : 'amVal');
+            if (i) { try { i.focus({ preventScroll: true }); } catch (e) { i.focus(); } }
+        }
+        function abrirU(k, volver) {
+            var u = st.porK[k]; if (!u) return;
+            st.unidad = k; st.piso = u.piso; st.volver = volver || 'piso';
+            var ini = !u.refMes && u.obs === 'Lectura inicial' && u.ant === u.actual;
+            st.ed = { txt: u.actual != null ? fmt(u.actual) : '', obs: ini ? '' : u.obs, manual: u.ant == null || ini, ant: '', rev: false, intento: false };
+            st.vista = 'unidad';
+            pintar();
+            if (!hecha(u) && !st.bloqueo) enfocar();
+        }
+        function aRevision() {
+            var u = st.porK[st.unidad], e = st.ed;
+            if (!e || e.rev || st.bloqueo) return;
+            var p = parsear(e.txt), pa = e.manual ? parsear(e.ant) : {};
+            e.intento = true;
+            if (p.error || pa.error || (p.vacio && !e.obs.trim())) { vivo(); if (p.vacio) toast('Ingrese la lectura o una observación.', true); return; }
+            var ant = antEd(u);
+            var r = p.vacio ? { err: '', avisos: [], sug: null, cons: null } : evaluar(u, ant, p.v);
+            if (r.err) { vivo(); enfocar(); return; }
+            e.v = p.vacio ? null : p.v; e.res = r; e.obs = e.obs.trim(); e.rev = true;
+            pintar();
+        }
+        function avanzar() {
+            var u = st.porK[st.unidad];
+            if (st.volver === 'resumen') { ir('resumen'); return; }
+            var l = delPiso(u.piso), i = l.indexOf(u), sig = null;
+            for (var j = 1; j < l.length; j++) { var x = l[(i + j) % l.length]; if (!hecha(x) && !x.obs) { sig = x; break; } }
+            if (sig && !(st.salto && sig.k === st.salto)) { abrirU(sig.k); return; }
+            st.salto = '';
+            if (cuenta(l) === l.length) toast(nombrePiso(u.piso) + ' completo');
+            ir('piso');
+        }
+        function ir(v) { st.vista = v; if (v !== 'unidad') st.ed = null; pintar(); }
+        function atras() {
+            if (st.vista === 'unidad') {
+                if (st.ed && st.ed.rev) { st.ed.rev = false; pintar(); enfocar(); return; }
+                ir(st.volver);
+            } else if (st.vista !== 'pisos') ir('pisos');
+            else cerrar();
+        }
+        function alEscribir(ev) {
+            var t = ev.target;
+            if (t.id === 'amQ') { st.q = t.value; $('amRes').innerHTML = resultados(); return; }
+            if (!st.ed) return;
+            if (t.id === 'amVal') { st.ed.txt = t.value; st.ed.intento = false; }
+            if (t.id === 'amAnt') st.ed.ant = t.value;
+            if (t.id === 'amObs') st.ed.obs = t.value;
+            vivo();
+        }
+        function alClic(ev) {
+            var b = ev.target.closest('button'); if (!b || b.disabled) return;
+            if (b.dataset.p) { st.piso = b.dataset.p; st.filtro = 'todas'; ir('piso'); return; }
+            if (b.dataset.u) { st.salto = ''; abrirU(b.dataset.u, st.vista); return; }
+            var a = b.dataset.a, v = b.dataset.v, u = st.porK[st.unidad], e = st.ed, s;
+            switch (a) {
+                case 'cerrar': cerrar(); break;
+                case 'atras': atras(); break;
+                case 'recargar': cargar(); break;
+                case 'reintentar': st.intentos = 0; enviar(); break;
+                case 'descartar': confirmarAccion('¿Descartar las lecturas que no se pudieron enviar?', 'Descartar lecturas').then(function (ok) { if (!ok) return; st.cola = st.cola.filter(function (c) { return c.conflicto; }); guardarCola(); st.falla = ''; armar(); pintar(true); }); break;
+                case 'conflictos': st.filtroRev = 'rev'; ir('resumen'); break;
+                case 'orden': st.desc = !st.desc; guardarLS('desc', st.desc); armar(); pintar(true); break;
+                case 'todas': st.todas = !st.todas; guardarLS('todas', st.todas); armar(); pintar(true); break;
+                case 'agregar': st.extras.push(st.q.trim().slice(0, 30)); guardarLS('extras_' + st.mes, st.extras); s = clave(st.extras[st.extras.length - 1]); st.q = ''; armar(); abrirU(s, 'pisos'); break;
+                case 'resumen': st.filtroRev = st.unidades.some(revisar) ? 'rev' : 'todas'; ir('resumen'); break;
+                case 'seguir': s = siguiente(leerLS('ultima_' + st.mes, '')); if (s) { st.salto = ''; abrirU(s.k); } break;
+                case 'seguirPiso': s = primera(delPiso(st.piso).filter(function (x) { return !hecha(x); })); if (s) { st.salto = ''; abrirU(s.k); } break;
+                case 'otroPiso': st.piso = st.pisos[st.pisos.indexOf(st.piso) + 1]; st.filtro = 'todas'; ir('piso'); break;
+                case 'filtro': st.filtro = v; pintar(true); break;
+                case 'filtroRev': st.filtroRev = v; pintar(true); break;
+                case 'igual': e.txt = fmt(antEd(u)); $('amVal').value = e.txt; vivo(); break;
+                case 'alt': e.manual = true; e.ant = fmt(u.alt); pintar(); break;
+                case 'obs': e.obs = v; $('amObs').value = v; if (v === 'Sin consumo' && !e.txt && antEd(u) != null) { e.txt = fmt(antEd(u)); $('amVal').value = e.txt; } vivo(); break;
+                case 'sug':
+                    s = e.rev ? e.res.sug : evaluar(u, antEd(u), parsear(e.txt).v).sug;
+                    e.txt = fmt(s);
+                    if (e.rev) { e.rev = false; aRevision(); } else { $('amVal').value = e.txt; vivo(); }
+                    break;
+                case 'mantener': st.cola = st.cola.filter(function (c) { return !(c.mes === st.mes && c.k === u.k); }); guardarCola(); armar(); ir(st.volver); break;
+                case 'saltar': if (!st.salto) st.salto = u.k; avanzar(); break;
+                case 'revisar': aRevision(); break;
+                case 'corregir': atras(); break;
+                case 'confirmar':
+                    if (!e || !e.rev || st.bloqueo) return;
+                    b.disabled = true;
+                    var ant = antEd(u);
+                                        encolar(u, ant, e.v, e.obs, e.res.avisos.join(' '));
+                    guardarLS('ultima_' + st.mes, u.k);
+                    st.salto = '';
+                    try { if (navigator.vibrate) navigator.vibrate(40); } catch (x) {}
+                    toast('Lectura de ' + u.u + ' guardada' + (e.res.cons != null ? ' · consumo ' + fmtC(e.res.cons) : ''));
+                    avanzar();
+                    break;
+            }
+        }
+
+        function abrir() {
+            if (!puede()) { mostrarAlerta('No está autorizado para registrar lecturas de agua.', 'Permisos'); return; }
+            montar();
+            st.abierto = true; st.vista = 'pisos'; st.q = ''; st.ed = null; st.hechas = 0; st.unidades = []; st.mes = '';
+            st.desc = !!leerLS('desc', false); st.todas = !!leerLS('todas', false);
+            $('aguaMovil').hidden = false;
+            document.body.classList.add('agua-movil-on');
+            cargar();
+        }
+        function cerrar() {
+            if (!st.abierto) return;
+            st.abierto = false;
+            $('aguaMovil').hidden = true;
+            document.body.classList.remove('agua-movil-on');
+            if (st.hechas && typeof window.registrarMovimiento === 'function') {
+                try { Promise.resolve(window.registrarMovimiento('crear', KEY, 'Registro móvil de agua (' + obtenerNombreMes(st.mes) + '): ' + plural(st.hechas, 'lectura', 'lecturas'))).catch(function () {}); } catch (e) {}
+            }
+            st.hechas = 0;
+            vigilar();
+            fondo(async function () {
+                try {
+                    if (st.mes && st.mes !== obtenerMesPeriodoVista() && esMesFuturo(st.mes)) await mostrarMesDelRegistro(st.mes);
+                    await cargarLecturasAgua();
+                    if (window.ModulosInteligentes) ModulosInteligentes.ir('lecturasAgua', 'lista');
+                } catch (e) { console.warn('[agua móvil]', e); }
+            })();
+        }
+        window.addEventListener('online', function () { st.intentos = 0; enviar(); });
+        document.addEventListener('visibilitychange', function () { if (!document.hidden && st.cola.length) enviar(); });
+
+        var directo = /[#&]agua-movil\b/.test(location.hash || '');
+        window.AguaMovil = {
+            abrir: abrir,
+            alCargar: function (lista, listas) {
+                st.firma = firmaDe(lista);
+                st.listas = !!listas;
+                st.valores = {};
+                (lista || []).forEach(function (l) { if (l) st.valores[l.id] = [l.unidad, l.lecturaAnterior, l.lecturaActual, l.observaciones || ''].join('|'); });
+                var b = $('btnAguaMovil');
+                if (b) b.hidden = !!(window.mesEnConsulta && !window.mesReabierto);
+                vigilar();
+                if (st.cola.length) enviar();
+                if (directo) {
+                    directo = false;
+                    var n = 0, t = setInterval(function () {
+                        if (++n > 60) { clearInterval(t); return; }
+                        if (!puede() || document.body.classList.contains('bienvenida-usuario-on') || document.body.classList.contains('permisos-cargando')) return;
+                        clearInterval(t);
+                        try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {}
+                        showTab('lecturasAgua'); abrir();
+                    }, 500);
+                }
+            }
+        };
+        st.cola = leerLS('cola', []);
+        if (!Array.isArray(st.cola)) st.cola = [];
+        var tab = $('lecturasAgua');
+        if (tab) new MutationObserver(vigilar).observe(tab, { attributes: true, attributeFilter: ['class'] });
     })();
     </script>
 </body>
